@@ -2,8 +2,19 @@
 // Utilisée par l'accueil, Santé, RH, Équipe (photos, JSON-LD) et, via authors.ts, par le blog.
 // Les rôles sont volontairement différents d'un contexte à l'autre : ne pas les harmoniser
 // sans le vouloir, ils sont affichés tels quels.
+//
+// MASCOTTE : Gaïa est rangée ici (`mascot: true`) mais ne fait PAS partie de l'équipe.
+// `team`, `membersIn`, ORDER_GRID et ORDER_STACK ne contiennent que les 4 personnes : tout ce qui
+// lit ce fichier l'exclut donc par défaut (barre collante, bandeaux finaux, blog, contact, pages
+// Services, JSON-LD…). Seuls 3 emplacements l'affichent, explicitement, via ORDER_GRID_WITH_MASCOT
+// et rosterIn() : la section équipe de l'accueil, le schéma du hero et le carrousel de l'Équipe.
 
+/** Les 4 personnes de l'équipe (sans la mascotte). */
 export type MemberKey = 'gauthier' | 'kevin' | 'emma' | 'ludo';
+/** La mascotte de l'agence. */
+export type MascotKey = 'gaia';
+/** Personnes et mascotte. */
+export type RosterKey = MemberKey | MascotKey;
 
 /**
  * Cadrage d'une photo ronde.
@@ -21,6 +32,8 @@ export interface RoundFraming {
 
 export interface TeamMember {
   key: MemberKey;
+  /** Jamais défini pour une personne de l'équipe (voir Mascot) */
+  mascot?: undefined;
   firstName: string;
   fullName: string;
   /** Nom du fichier dans /public/images, sans extension (.webp) */
@@ -50,6 +63,35 @@ export interface TeamMember {
   /** Courte bio de la signature des articles du blog (authors.ts) */
   authorBio?: string;
 }
+
+/**
+ * Mascotte : mêmes champs d'affichage qu'une personne (photo, cadrage, rôles des 3 emplacements),
+ * sans lien LinkedIn, sans lien de contact, sans identité JSON-LD et sans signature de blog.
+ */
+export interface Mascot {
+  key: MascotKey;
+  /** Marqueur explicite : la mascotte n'est pas une membre de l'équipe */
+  mascot: true;
+  firstName: string;
+  fullName: string;
+  /** Texte alternatif de la photo */
+  alt: string;
+  /** Nom du fichier dans /public/images, sans extension (.webp) */
+  img: string;
+  width: number;
+  height: number;
+  round: RoundFraming;
+  cardPhotoPos: string;
+  roles: {
+    /** Vignette de l'accueil */
+    home: string;
+    /** Fiche du carrousel de la page Équipe */
+    card: string;
+  };
+}
+
+/** Personne ou mascotte (composants d'affichage partagés : photo ronde…). */
+export type RosterEntry = TeamMember | Mascot;
 
 export const team: Record<MemberKey, TeamMember> = {
   gauthier: {
@@ -133,8 +175,39 @@ export const team: Record<MemberKey, TeamMember> = {
   },
 };
 
+/**
+ * Gaïa, mascotte de l'agence. Photo détourée posée sur le même dégradé que les photos de
+ * l'équipe (intégré à l'image, format 671 × 822 comme Kevin et Emma).
+ */
+export const gaia: Mascot = {
+  key: 'gaia',
+  mascot: true,
+  firstName: 'Gaïa',
+  fullName: 'Gaïa',
+  alt: "Gaïa, bouledogue française et mascotte de l'agence WOOP",
+  img: 'gaia',
+  width: 671,
+  height: 822,
+  // Rond centré sur le visage (ligne des yeux), les deux oreilles entières : pas d'agrandissement.
+  round: { objectPosition: '50% 85.8%', zoom: 1 },
+  cardPhotoPos: '50% 30%',
+  roles: {
+    home: 'Directrice du moral des troupes',
+    card: 'Directrice du moral des troupes',
+  },
+};
+
+/** Personnes et mascotte, par clé. */
+const roster: Record<RosterKey, RosterEntry> = { ...team, gaia };
+
 /** Ordre des grilles : vignettes de l'accueil, schéma et carrousel de l'Équipe. */
 export const ORDER_GRID: MemberKey[] = ['gauthier', 'kevin', 'emma', 'ludo'];
+
+/**
+ * Ordre des 3 emplacements qui montrent aussi la mascotte, en dernière position : vignettes de
+ * l'accueil, schéma du hero et carrousel de l'Équipe. Ne pas l'utiliser ailleurs.
+ */
+export const ORDER_GRID_WITH_MASCOT: RosterKey[] = [...ORDER_GRID, 'gaia'];
 
 /**
  * Ordre des rangées de photos qui se chevauchent (bandeau final, barre collante) : chaque photo
@@ -142,11 +215,17 @@ export const ORDER_GRID: MemberKey[] = ['gauthier', 'kevin', 'emma', 'ludo'];
  */
 export const ORDER_STACK: MemberKey[] = ['gauthier', 'kevin', 'ludo', 'emma'];
 
-/** Membres dans un ordre donné. */
+/** Membres de l'équipe dans un ordre donné (jamais la mascotte). */
 export const membersIn = (order: MemberKey[]): TeamMember[] => order.map((k) => team[k]);
 
+/** Personnes et mascotte dans un ordre donné : réservé aux 3 emplacements de la mascotte. */
+export const rosterIn = (order: RosterKey[]): RosterEntry[] => order.map((k) => roster[k]);
+
+/** Est-ce la mascotte ? */
+export const isMascot = (m: RosterEntry): m is Mascot => m.mascot === true;
+
 /** Chemin de la photo (sans le préfixe base). */
-export const photoPath = (m: TeamMember): string => `/images/${m.img}.webp`;
+export const photoPath = (m: RosterEntry): string => `/images/${m.img}.webp`;
 
 /** La photo a-t-elle un cadrage propre (objectPosition / zoom) ? */
 export const isFramed = (f: RoundFraming): boolean => f.objectPosition !== undefined || f.zoom !== undefined;

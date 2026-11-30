@@ -10,10 +10,10 @@
 // - alt vide écrit alt="" (une valeur vide dynamique donnerait un attribut alt sans valeur).
 // - espaces : la version div (vignettes de l'accueil) avait une espace avant et après l'image dans
 //   le HTML compilé, reproduite par {' '} ; la version span est écrite d'un seul tenant.
-import { isFramed, framingStyle, type TeamMember } from '../../data/team';
+import { isFramed, framingStyle, type RosterEntry } from '../../data/team';
 
 interface Props {
-  member: TeamMember;
+  member: RosterEntry;
   /** Élément conteneur (span par défaut) */
   as?: 'span' | 'div';
   class?: string;
