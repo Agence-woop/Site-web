@@ -3,8 +3,8 @@
 // collante, menu burger après défilement, parcours animé du hero (Santé, RH), carrousel de
 // l'Équipe, alternance de la section 02 de la page Image de marque, illustrations animées de la page
 // Création de site web, animations de la page Conseil en expérience patient, FAQ (fermées à
-// l'arrivée, accordéon exclusif, clavier), pagination du blog,
-// ancres et liens internes.
+// l'arrivée, accordéon exclusif, clavier), pagination du blog, Gaïa (mascotte) seulement dans
+// ses 3 emplacements, ancres et liens internes.
 // Les envois vers Formspree sont simulés (aucune donnée n'est envoyée) et GA4 / Meta sont
 // remplacés par des espions qui notent les événements.
 //
@@ -225,17 +225,44 @@ async function teamCarousel(browser, base) {
   s = await state(pg); ok(s.panel === 'eq-panel-emma' && !s.stopped && !s.paused, 'Équipe : clic sur un onglet → profil affiché, défilement continu');
   await pg.waitForFunction(() => document.querySelector('.eq-sp__tab[aria-selected=true]').id === 'eq-tab-ludo', null, { timeout: 12000 });
   ok((Date.now() - t0) / 1000 > 9.5, `Équipe : profil suivant ${((Date.now() - t0) / 1000).toFixed(1)} s après le clic`);
+  const nb = await pg.evaluate(() => ({ tabs: document.querySelectorAll('[data-eq-tab]').length, panels: document.querySelectorAll('[data-eq-panel]').length }));
+  ok(nb.tabs === 5 && nb.panels === 5, `Équipe : 5 onglets et 5 fiches (${nb.tabs} / ${nb.panels})`);
+  // Rotation : Ludo → Gaïa (5e fiche) après 10 s, puis retour à Gauthier après 10 s
+  const t1 = Date.now();
+  await pg.waitForFunction(() => document.querySelector('.eq-sp__tab[aria-selected=true]').id === 'eq-tab-gaia', null, { timeout: 12000 });
+  s = await state(pg);
+  ok(s.panel === 'eq-panel-gaia' && s.run === 'eq-tab-gaia' && !s.paused && (Date.now() - t1) / 1000 > 9.5, `Équipe : Ludo → Gaïa en rotation automatique (${((Date.now() - t1) / 1000).toFixed(1)} s)`);
+  const t2 = Date.now();
+  await pg.waitForFunction(() => document.querySelector('.eq-sp__tab[aria-selected=true]').id === 'eq-tab-gauthier', null, { timeout: 12000 });
+  ok((Date.now() - t2) / 1000 > 9.5, `Équipe : Gaïa → retour à Gauthier après ${((Date.now() - t2) / 1000).toFixed(1)} s`);
+  // Fiche de Gaïa : onglet, rôle, texte, ni LinkedIn ni bouton de contact
+  await pg.click('#eq-tab-gaia');
+  const g = await pg.evaluate(() => { const p = document.getElementById('eq-panel-gaia'); return { tab: document.getElementById('eq-tab-gaia').textContent.trim(), on: p.classList.contains('is-active'), rl: p.querySelector('.eq-sp__rl').textContent.trim(), h: p.querySelector('h3').textContent.trim(), bio: p.querySelector('.eq-sp__bio').textContent.trim(), alt: p.querySelector('.eq-sp__ph img').alt, links: p.querySelectorAll('.eq-sp__links, .eq-sp__li, a.cta').length }; });
+  ok(g.on && g.tab === 'Moral des troupes' && g.rl === 'Directrice du moral des troupes' && g.h === 'Gaïa' && g.bio.startsWith('Gaïa, bouledogue française') && g.alt === "Gaïa, bouledogue française et mascotte de l'agence WOOP" && g.links === 0,
+    `Équipe : fiche de Gaïa (onglet « ${g.tab} », rôle, texte, texte alternatif), sans LinkedIn ni bouton de contact (${g.links})`);
+  s = await state(pg); ok(s.run === 'eq-tab-gaia' && !s.paused && !s.stopped, 'Équipe : clic sur l\'onglet de Gaïa → sa fiche, défilement continu');
   const hover = async (sel) => { const b = await pg.locator(sel).first().boundingBox(); await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 3 }); await pg.waitForTimeout(120); };
   await hover('.eq-sp__panel.is-active .eq-sp__role'); s = await state(pg); ok(!s.paused, 'Équipe : pas de pause au survol du bloc « Sur votre projet »');
   await hover('.eq-sp__panel.is-active .eq-sp__ph'); s = await state(pg); ok(s.paused, 'Équipe : pause au survol de la fiche');
   await pg.mouse.move(2, 2); await pg.waitForTimeout(120);
   await pg.click('[data-eq-pause]'); s = await state(pg); ok(s.user && s.label === 'Reprendre le défilement automatique', 'Équipe : bouton Pause → état Lecture');
   await pg.click('[data-eq-pause]'); s = await state(pg); ok(!s.user && !s.paused, 'Équipe : bouton Lecture → reprise');
+  await pg.click('#eq-tab-gaia'); await hover('.eq-sp__panel.is-active .eq-sp__ph'); s = await state(pg); ok(s.paused, 'Équipe : pause au survol de la fiche de Gaïa');
+  await pg.mouse.move(2, 2); await pg.waitForTimeout(120);
+  await pg.click('#eq-tab-gauthier');
   await pg.focus('.eq-sp__tab[aria-selected=true]'); await pg.keyboard.press('End');
-  s = await state(pg); ok(s.panel === 'eq-panel-ludo' && !s.paused, 'Équipe : touche Fin → Ludo, défilement continu');
-  const hs = [];
-  for (const k of ['gauthier', 'kevin', 'emma', 'ludo']) { await pg.evaluate((k) => document.getElementById('eq-tab-' + k).click(), k); hs.push(await pg.evaluate(() => Math.round(document.querySelector('[data-eq-sp]').getBoundingClientRect().height))); }
-  ok(new Set(hs).size === 1, `Équipe : hauteur du carrousel constante (${hs[0]} px)`);
+  s = await state(pg); ok(s.panel === 'eq-panel-gaia' && !s.paused, 'Équipe : touche Fin → Gaïa, défilement continu');
+  await pg.keyboard.press('ArrowRight');
+  s = await state(pg); ok(s.panel === 'eq-panel-gauthier', 'Équipe : → depuis Gaïa → Gauthier');
+  for (const w of [1440, 1100, 900, 390, 360]) {
+    await pg.setViewportSize({ width: w, height: 900 }); await pg.waitForTimeout(150);
+    const hs = [];
+    for (const k of ['gauthier', 'kevin', 'emma', 'ludo', 'gaia']) { await pg.evaluate((k) => document.getElementById('eq-tab-' + k).click(), k); hs.push(await pg.evaluate(() => Math.round(document.querySelector('.eq-sp__stage').getBoundingClientRect().height))); }
+    // La cellule commune prend la hauteur de la fiche la plus haute : Gaïa (texte plus court) ne l'agrandit pas
+    // Hauteur propre de chaque fiche (rôle + fiche, empilés ou côte à côte selon la largeur)
+    const own = await pg.evaluate(() => [...document.querySelectorAll('[data-eq-panel]')].map((p) => { const cs = getComputedStyle(p), r = p.querySelector('.eq-sp__role').getBoundingClientRect().height, c = p.querySelector('.eq-sp__card').getBoundingClientRect().height; return Math.round(cs.gridTemplateColumns.split(' ').length > 1 ? Math.max(r, c) : r + parseFloat(cs.rowGap) + c); }));
+    ok(new Set(hs).size === 1 && Math.max(...own) <= hs[0] && own[4] < Math.max(...own.slice(0, 4)) + 1, `Équipe ${w}px : hauteur commune des 5 fiches constante (${hs[0]} px), fixée par la plus haute (Gaïa : ${own[4]} px)`);
+  }
   await ctx.close();
   ctx = await L.newContext(browser, base, { width: 390, height: 844, reducedMotion: 'no-preference', isMobile: true, hasTouch: true });
   pg = await ctx.newPage(); await pg.goto(base + '/equipe/');
@@ -252,7 +279,7 @@ async function teamCarousel(browser, base) {
   ctx = await L.newContext(browser, base, { javaScriptEnabled: false });
   pg = await ctx.newPage(); await pg.goto(base + '/equipe/');
   const nj = await pg.evaluate(() => ({ bar: getComputedStyle(document.querySelector('[data-eq-bar]')).display, vis: [...document.querySelectorAll('.eq-sp__panel')].filter((p) => p.getBoundingClientRect().height > 0).length }));
-  ok(nj.bar === 'none' && nj.vis === 4, 'Équipe : sans JavaScript, onglets cachés et 4 fiches affichées');
+  ok(nj.bar === 'none' && nj.vis === 5, 'Équipe : sans JavaScript, onglets cachés et 5 fiches affichées');
   await ctx.close();
 }
 
@@ -587,6 +614,61 @@ async function blogPager(browser, base) {
   await ctx.close();
 }
 
+// Gaïa, la mascotte (src/data/team.ts, mascot: true) : présente seulement dans ses 3 emplacements
+// (vignettes de l'accueil, schéma du hero et carrousel de l'Équipe) ; absente de la barre collante,
+// des bandes finales (AvatarStack, FinalBand), du formulaire de contact, des JSON-LD et de toute
+// autre page.
+async function mascot(browser, base, dist) {
+  const RE = /ga[iï]a/i;
+  const ALLOWED = { '/': ['#equipe .hp-team'], '/equipe/': ['.eq-hub', '[data-eq-sp]'] };
+  const found = [];
+  let ld = 0, ldBad = [], popBad = [], finalBad = [], stackBad = [], placeBad = [];
+  const ctx = await L.newContext(browser, base);
+  for (const url of L.listPages(dist)) {
+    const html = fs.readFileSync(path.join(dist, url, 'index.html'), 'utf8');
+    for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) { ld++; if (RE.test(m[1]) || /mascot/i.test(m[1])) ldBad.push(url); }
+    if (!RE.test(html)) continue;
+    const pg = await ctx.newPage(); await pg.goto(base + url);
+    const r = await pg.evaluate(({ RE, allowed }) => {
+      const re = new RegExp(RE, 'i');
+      const hits = [];
+      // Éléments (attributs), textes et commentaires HTML
+      const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT | NodeFilter.SHOW_COMMENT);
+      for (let n = walker.currentNode; n; n = walker.nextNode()) {
+        const el = n.nodeType === 1 ? n : n.parentElement;
+        const what = n.nodeType === 1 ? ([...n.attributes].map((a) => a.value).find((v) => re.test(v)) || null) : (re.test(n.nodeValue) ? n.nodeValue.trim() : null);
+        if (!what) continue;
+        hits.push({ ok: allowed.some((s) => el.closest(s)), tag: el.tagName.toLowerCase(), what: what.slice(0, 60) });
+      }
+      const has = (sel) => [...document.querySelectorAll(sel)].some((e) => re.test(e.outerHTML));
+      return { hits, pop: has('[data-hp-pop]'), final: has('[data-hp-final]'), stack: has('.hp-avs') };
+    }, { RE: RE.source, allowed: ALLOWED[url] || [] });
+    await pg.close();
+    r.hits.forEach((h) => { found.push(`${url} <${h.tag}> ${h.what}`); if (!h.ok) placeBad.push(`${url} <${h.tag}> ${h.what}`); });
+    if (r.pop) popBad.push(url); if (r.final) finalBad.push(url); if (r.stack) stackBad.push(url);
+  }
+  // Pages avec barre collante et bandeau final : vérifiées aussi dans le DOM rendu, même sans occurrence dans le HTML
+  for (const url of STICKY_PAGES) {
+    const pg = await ctx.newPage(); await pg.goto(base + url);
+    const r = await pg.evaluate(() => ({ pop: [...document.querySelectorAll('[data-hp-pop] img')].map((i) => i.getAttribute('src')), final: [...document.querySelectorAll('[data-hp-final] img')].map((i) => i.getAttribute('src')) }));
+    await pg.close();
+    if (!r.pop.length || r.pop.some((s) => /gaia/i.test(s))) popBad.push(`${url} (${r.pop.length} photos)`);
+    if (!r.final.length || r.final.some((s) => /gaia/i.test(s))) finalBad.push(`${url} (${r.final.length} photos)`);
+  }
+  ok(!placeBad.length, `Gaïa : ${found.length} occurrences, toutes dans les 3 emplacements prévus${placeBad.length ? ' (hors emplacement : ' + placeBad.slice(0, 5).join(' | ') + ')' : ''}`);
+  const pages = [...new Set(found.map((f) => f.split(' ')[0]))];
+  ok(pages.length === 2 && pages.includes('/') && pages.includes('/equipe/'), `Gaïa : présente seulement sur l'accueil et la page Équipe (${pages.join(', ')})`);
+  ok(!popBad.length, `Gaïa : absente de la barre collante (${STICKY_PAGES.length} pages)${popBad.length ? ' : ' + popBad.join(', ') : ''}`);
+  ok(!finalBad.length && !stackBad.length, `Gaïa : absente des bandes finales et des rangées d'avatars (FinalBand, AvatarStack)${finalBad.length || stackBad.length ? ' : ' + [...finalBad, ...stackBad].join(', ') : ''}`);
+  ok(ld > 0 && !ldBad.length, `Gaïa : absente des ${ld} blocs JSON-LD du site${ldBad.length ? ' (présente : ' + ldBad.join(', ') + ')' : ''}`);
+  // Formulaire de contact : aucune option Gaïa, ?personne=gaia ne présélectionne rien
+  const pg = await ctx.newPage(); await pg.goto(`${base}/contact/?personne=gaia`);
+  const c = await pg.evaluate(() => { const s = document.getElementById('personne-souhaitee'); return { opts: [...s.options].map((o) => o.value + '|' + o.textContent), val: s.value }; });
+  ok(!c.opts.some((o) => /ga[iï]a/i.test(o)) && c.val === 'Peu importe', `Gaïa : absente du formulaire de contact (options : ${c.opts.map((o) => o.split('|')[0]).join(', ')}), ?personne=gaia → « ${c.val} »`);
+  await ctx.close();
+  return found;
+}
+
 function anchorsAndLinks(dist) {
   let missing = [], noSlash = [];
   for (const url of L.listPages(dist)) {
@@ -612,8 +694,8 @@ function anchorsAndLinks(dist) {
   try {
     anchorsAndLinks(dist);
     // Une erreur (délai dépassé…) dans un groupe compte comme un échec, sans arrêter les suivants
-    for (const t of [contact, quiz, stickyBar, burgerMenu, heroFlow, teamCarousel, brandSwitch, siteAnimations, experience, faq, blogPager]) {
-      try { await t(browser, server.url); } catch (e) { ok(false, `${t.name} : erreur (${String(e.message || e).split('\n')[0]})`); }
+    for (const t of [contact, quiz, stickyBar, burgerMenu, heroFlow, teamCarousel, brandSwitch, siteAnimations, experience, faq, blogPager, mascot]) {
+      try { await t(browser, server.url, dist); } catch (e) { ok(false, `${t.name} : erreur (${String(e.message || e).split('\n')[0]})`); }
     }
   } finally {
     await browser.close(); await server.close();

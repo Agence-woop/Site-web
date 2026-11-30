@@ -8,7 +8,7 @@ import VisibilityTeaser from '../components/VisibilityTeaser.astro';
 import FinalBand from '../components/FinalBand.astro';
 import StickyBar from '../components/StickyBar.astro';
 import TeamAvatar from '../components/team/TeamAvatar.astro';
-import { team, membersIn, ORDER_GRID, type MemberKey, type TeamMember } from '../data/team';
+import { team, gaia, membersIn, ORDER_GRID, type MemberKey, type RosterKey, type RosterEntry, type TeamMember } from '../data/team';
 import { NB } from '../utils/typo';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -77,13 +77,15 @@ const jsonLd = [
 type Segment = string | { text: string; href: string };
 
 type Profile = {
-  key: MemberKey;
-  member: TeamMember;
+  key: RosterKey;
+  member: RosterEntry;
   expertise: string;
   hub: string;
   first: string;
   name: string;
   role: string;
+  /** Texte alternatif de la photo de la fiche */
+  alt: string;
   img: string;
   width: number;
   height: number;
@@ -92,7 +94,7 @@ type Profile = {
   bio: Segment[][];
   linkedin?: string;
   contact?: string;
-  hubPos: 'a' | 'b' | 'c' | 'd';
+  hubPos: 'a' | 'b' | 'c' | 'd' | 'e';
 };
 
 // Données d'identité lues dans src/data/team.ts ; l'expertise, la bulle, la bio et la place dans
@@ -106,6 +108,7 @@ const profileOf = (key: MemberKey, own: Pick<Profile, 'expertise' | 'hub' | 'bio
     first: m.firstName,
     name: m.fullName,
     role: m.roles.card,
+    alt: m.fullName,
     img: m.img,
     width: m.width,
     height: m.height,
@@ -153,6 +156,27 @@ const profiles: Profile[] = [
     ],
     hubPos: 'd',
   }),
+  // Gaïa, la mascotte (src/data/team.ts, mascot: true) : ajoutée explicitement en dernière position
+  // du schéma et du carrousel. Ni LinkedIn, ni bouton de contact, ni JSON-LD (personLd ne lit que
+  // les 4 personnes).
+  {
+    key: gaia.key,
+    member: gaia,
+    expertise: 'Moral des troupes',
+    hub: 'Moral des troupes',
+    bio: [
+      ["Gaïa, bouledogue française, assiste à toutes nos réunions sans jamais prendre de notes. Elle veille sur le moral des troupes entre deux siestes, et engloutit ses croquettes plus vite qu'une campagne ne dépense son budget."],
+    ],
+    hubPos: 'e',
+    first: gaia.firstName,
+    name: gaia.fullName,
+    role: gaia.roles.card,
+    alt: gaia.alt,
+    img: gaia.img,
+    width: gaia.width,
+    height: gaia.height,
+    photoPos: gaia.cardPhotoPos,
+  },
 ];
 
 // 02 · Notre méthode. `hot` : 4e carte en dégradé.
@@ -240,9 +264,10 @@ const SLIDE_MS = 10000;
         </div>
 
         <!-- Schéma décoratif : votre projet au centre, relié aux 4 personnes -->
+        {/* La mascotte (5e bulle, hubPos « e ») est centrée sous « Votre projet » : commentaire Astro, absent du HTML */}
         <div class="eq-hub" aria-hidden="true">
-          <svg class="eq-hub__lines" viewBox="0 0 560 420" preserveAspectRatio="none">
-            <path d="M280 210 L110 80 M280 210 L450 80 M280 210 L110 340 M280 210 L450 340" vector-effect="non-scaling-stroke" />
+          <svg class="eq-hub__lines" viewBox="0 0 560 500" preserveAspectRatio="none">
+            <path d="M280 210 L110 80 M280 210 L450 80 M280 210 L110 340 M280 210 L450 340 M280 210 L280 447" vector-effect="non-scaling-stroke" />
           </svg>
           <div class="eq-hub__core">
             <span class="eq-hub__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z"/></svg></span>
@@ -260,7 +285,7 @@ const SLIDE_MS = 10000;
     </div>
   </section>
 
-  <!-- 2. QUI FAIT QUOI ? (carrousel à onglets ; sans JavaScript, les 4 fiches s'affichent l'une sous l'autre) -->
+  <!-- 2. QUI FAIT QUOI ? (carrousel à onglets ; sans JavaScript, les 5 fiches s'affichent l'une sous l'autre) -->
   <section class="hp-block hp-sec eq-sec--sp" id="qui-fait-quoi" data-reveal-clip>
     <div class="container">
       <SectionHead over={`01 · Qui fait quoi${NB}?`} intro="Un rôle, une personne. Voici qui travaille sur votre projet.">Chacun son <span class="gradient-accent">expertise</span>.</SectionHead>
@@ -300,7 +325,7 @@ const SLIDE_MS = 10000;
               </div>
               <article class="eq-sp__card">
                 <div class="eq-sp__ph">
-                  <img src={`${base}/images/${p.img}.webp`} alt={p.name} width={p.width} height={p.height} loading="lazy" decoding="async" style={`object-position: ${p.photoPos};`} />
+                  <img src={`${base}/images/${p.img}.webp`} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" style={`object-position: ${p.photoPos};`} />
                 </div>
                 <div class="eq-sp__tx">
                   <p class="eq-sp__rl">{p.role}</p>
@@ -676,17 +701,18 @@ const SLIDE_MS = 10000;
 
   .md-hero__sub.eq-hero__sub { max-width: 560px; }
 
-  /* Schéma décoratif « Votre projet » */
+  /* Schéma décoratif « Votre projet » : les 4 personnes aux coins, Gaïa centrée en dessous
+     (rangée ajoutée en bas : 70 px sur téléphone, 80 px au-delà ; le reste ne bouge pas) */
   .eq-hub {
     position: relative;
     width: 100%;
     max-width: 560px;
-    height: 360px;
+    height: 430px;
     margin: 0 auto;
   }
 
   @media (min-width: 621px) {
-    .eq-hub { height: 420px; }
+    .eq-hub { height: 500px; }
   }
 
   @media (min-width: 1024px) {
@@ -713,7 +739,7 @@ const SLIDE_MS = 10000;
   .eq-hub__core {
     position: absolute;
     left: 50%;
-    top: 50%;
+    top: 180px;
     z-index: 2;
     display: flex;
     flex-direction: column;
@@ -729,7 +755,7 @@ const SLIDE_MS = 10000;
   }
 
   @media (min-width: 621px) {
-    .eq-hub__core { width: 200px; padding: 22px 18px; }
+    .eq-hub__core { top: 210px; width: 200px; padding: 22px 18px; }
   }
 
   .eq-hub__ico {
@@ -784,14 +810,17 @@ const SLIDE_MS = 10000;
 
   .eq-hub__n--a { left: 0; top: 0; }
   .eq-hub__n--b { right: 0; top: 0; animation-delay: -2s; }
-  .eq-hub__n--c { left: 0; bottom: 0; animation-delay: -4s; }
-  .eq-hub__n--d { right: 0; bottom: 0; animation-delay: -5s; }
+  .eq-hub__n--c { left: 0; bottom: 70px; animation-delay: -4s; }
+  .eq-hub__n--d { right: 0; bottom: 70px; animation-delay: -5s; }
+  /* Gaïa : centrée sans transform (réservé au flottement) */
+  .eq-hub__n--e { left: 0; right: 0; bottom: 0; width: fit-content; margin: 0 auto; animation-delay: -3s; }
 
   @media (min-width: 621px) {
     .eq-hub__n--a { left: 20px; top: 40px; }
     .eq-hub__n--b { right: 10px; top: 40px; }
-    .eq-hub__n--c { left: 20px; bottom: 40px; }
-    .eq-hub__n--d { right: 10px; bottom: 40px; }
+    .eq-hub__n--c { left: 20px; bottom: 120px; }
+    .eq-hub__n--d { right: 10px; bottom: 120px; }
+    .eq-hub__n--e { bottom: 20px; }
   }
 
   @keyframes eq-float {
@@ -850,7 +879,7 @@ const SLIDE_MS = 10000;
     .eq-sp { padding: 50px; }
   }
 
-  /* Onglets : 2 × 2 au-dessus de la fiche sur téléphone et tablette, en ligne sous la fiche sur ordinateur */
+  /* Onglets : 2 par ligne au-dessus de la fiche sur téléphone et tablette, en ligne sous la fiche sur ordinateur */
   .eq-sp__bar {
     display: flex;
     align-items: flex-end;
@@ -870,7 +899,7 @@ const SLIDE_MS = 10000;
   }
 
   @media (min-width: 900px) {
-    .eq-sp__tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .eq-sp__tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   }
 
   .eq-sp__tab {
@@ -969,7 +998,7 @@ const SLIDE_MS = 10000;
     gap: 40px;
   }
 
-  /* Avec JavaScript : les 4 fiches occupent la même cellule ; la cellule prend la hauteur
+  /* Avec JavaScript : les 5 fiches occupent la même cellule ; la cellule prend la hauteur
      de la fiche la plus haute, donc la page ne saute pas au changement de profil. */
   .eq-sp.is-enhanced .eq-sp__stage {
     display: grid;
@@ -1322,7 +1351,7 @@ const SLIDE_MS = 10000;
   // - Démarre seulement quand le carrousel est visible.
   // - prefers-reduced-motion : aucun défilement automatique tant que la personne n'appuie
   //   pas sur Lecture.
-  // - Sans JavaScript : onglets cachés, les 4 fiches affichées l'une sous l'autre.
+  // - Sans JavaScript : onglets cachés, les 5 fiches affichées l'une sous l'autre.
   (function () {
     const root = document.querySelector<HTMLElement>('[data-eq-sp]');
     if (!root) return;

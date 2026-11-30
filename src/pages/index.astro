@@ -7,7 +7,7 @@ import VisibilityTeaser from '../components/VisibilityTeaser.astro';
 import FinalBand from '../components/FinalBand.astro';
 import StickyBar from '../components/StickyBar.astro';
 import TeamAvatar from '../components/team/TeamAvatar.astro';
-import { membersIn, ORDER_GRID } from '../data/team';
+import { rosterIn, isMascot, ORDER_GRID_WITH_MASCOT } from '../data/team';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -60,8 +60,10 @@ const agenda = [
   { time: '17:00', title: 'Massothérapie', note: 'Réservé en ligne' },
 ];
 
-// Équipe (src/data/team.ts) : vignettes dans l'ordre des grilles
-const gridMembers = membersIn(ORDER_GRID);
+// Équipe (src/data/team.ts) : vignettes dans l'ordre des grilles, puis Gaïa, la mascotte (ajoutée
+// explicitement, seule sur sa rangée et centrée). Les 4 personnes gardent leur apparition.
+const gridMembers = rosterIn(ORDER_GRID_WITH_MASCOT);
+const peopleCount = gridMembers.filter((m) => !isMascot(m)).length;
 
 const roles = ['Stratège', 'Créatif', 'Spécialiste Paid Media', 'Analyste'];
 
@@ -474,11 +476,11 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
       <ul class="hp-team">
         {gridMembers.map((m, i) => (
           <li
-            class="hp-m"
-            data-reveal={i === 0 ? 'left' : i === gridMembers.length - 1 ? 'right' : 'up'}
-            data-reveal-step={i === 0 ? undefined : String(i)}
+            class:list={['hp-m', { 'hp-m--mascot': isMascot(m) }]}
+            data-reveal={isMascot(m) ? 'up' : i === 0 ? 'left' : i === peopleCount - 1 ? 'right' : 'up'}
+            data-reveal-step={isMascot(m) || i === 0 ? undefined : String(i)}
           >
-            <TeamAvatar member={m} as="div" class="hp-m__ph" alt={m.firstName} />
+            <TeamAvatar member={m} as="div" class="hp-m__ph" alt={isMascot(m) ? m.alt : m.firstName} />
             <div class="hp-m__txt">
               <b class="hp-m__name">{m.firstName}</b>
               <span class="hp-m__role">{m.roles.home}</span>
@@ -2081,6 +2083,23 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
 
   @media (min-width: 1024px) {
     .hp-team { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  /* Gaïa (5e vignette) : seule sur sa rangée, centrée, à la largeur d'une colonne */
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .hp-m--mascot {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: calc((100% - 22px) / 2);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hp-m--mascot {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: calc((100% - 3 * 22px) / 4);
+    }
   }
 
   .hp-m {
