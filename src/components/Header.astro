@@ -33,6 +33,7 @@ const navItems: NavItem[] = [
     children: liveServices().map((s) => ({ label: s.label, href: `${base}${s.href}`, hint: s.hint })),
   },
   { label: 'Test de visibilité', href: `${base}/acquisition-client/` },
+  { label: 'Portfolio', href: `${base}/portfolio/` },
   { label: 'Équipe', href: `${base}/equipe/` },
   { label: 'Contact', href: `${base}/contact/` },
   {
@@ -45,6 +46,10 @@ const navItems: NavItem[] = [
     ],
   },
 ];
+
+// Lien actif : la page elle-même ou l'une de ses sous-pages (Portfolio sur /portfolio/sillage/)
+const here = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const isCurrent = (href?: string) => !!href && href !== `${base}/` && here.startsWith(href);
 ---
 <header class="header" id="header">
   <nav class="header__nav container" aria-label="Navigation principale">
@@ -69,7 +74,7 @@ const navItems: NavItem[] = [
           <li class:list={['header__item', item.children && 'header__item--has-children', !item.href && 'header__item--trigger']}>
             <div class="header__item-head">
               {item.href ? (
-                <a href={item.href} class="header__link">{item.label}</a>
+                <a href={item.href} class="header__link" aria-current={isCurrent(item.href) ? (here === item.href ? 'page' : 'true') : undefined}>{item.label}</a>
               ) : (
                 <button
                   type="button"
@@ -266,6 +271,12 @@ const navItems: NavItem[] = [
     color: var(--text-primary);
   }
 
+  /* Lien de la page en cours (ou de sa rubrique) : blanc, souligné du dégradé de la charte */
+  .header__link[aria-current] {
+    color: var(--text-primary);
+    background: var(--woop-gradient) no-repeat left bottom / 100% 2px;
+  }
+
   /* « Secteurs d'activité » : bouton qui a l'apparence d'un lien du menu, avec son chevron */
   .header__trigger {
     background: none;
@@ -456,6 +467,7 @@ const navItems: NavItem[] = [
   }
 
   /* Menu complet à partir de 1280 px (en dessous, menu burger) : aucun libellé sur deux lignes.
+     Avec « Portfolio » : écarts de 20 px entre les liens (28 px avant), 24 px à partir de 1400 px.
      (1170 px avant l'entrée « Services » : avec elle, le menu complet ne tient sur une ligne
      qu'à partir de 1240 px environ.) */
   @media (min-width: 1280px) {
@@ -466,17 +478,20 @@ const navItems: NavItem[] = [
     .header__menu {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 20px;
       flex: 1;
       justify-content: flex-end;
     }
 
+    /* Écarts resserrés depuis l'entrée « Portfolio » : chaque libellé reste sur une ligne dès 1280 px */
     .header__links {
       flex-direction: row;
       align-items: center;
-      gap: 28px;
+      gap: 20px;
       width: auto;
     }
+
+    .header__link { white-space: nowrap; }
 
     .header__item {
       position: relative;
@@ -485,6 +500,10 @@ const navItems: NavItem[] = [
     .header__link {
       font-size: 13px;
       padding: 8px 0;
+    }
+
+    @media (min-width: 1400px) {
+      .header__links { gap: 24px; }
     }
 
     /*

@@ -2,6 +2,9 @@
 import { liveServices } from '../data/services';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Début de la ligne du bas : « © 2026 Agence WOOP » par défaut ; les pages du portfolio y ajoutent
+// la mention de droits d'auteur (texte simple).
+const { copyright } = Astro.props as { copyright?: string };
 // Rubrique « Services » : les pages Services en ligne, dans l'ordre du menu de l'en-tête
 const services = liveServices();
 ---
@@ -18,6 +21,7 @@ const services = liveServices();
         <h5 class="footer__heading">Pages</h5>
         <a href={`${base}/`} class="footer__link">Accueil</a>
         <a href={`${base}/acquisition-client/`} class="footer__link">Test de visibilit&eacute;</a>
+        <a href={`${base}/portfolio/`} class="footer__link">Portfolio</a>
         <a href={`${base}/equipe/`} class="footer__link">&Eacute;quipe</a>
         <a href={`${base}/blog/`} class="footer__link">Blog</a>
         <a href={`${base}/contact/`} class="footer__link">Contact</a>
@@ -66,7 +70,7 @@ const services = liveServices();
       </div>
     </div>
     <div class="footer__bottom">
-      <span>&copy; 2026 Agence WOOP &middot; <a href={`${base}/confidentialite-et-conditions/`} class="footer__bottom-link">Politique de confidentialit&eacute;</a> &middot; <a href="#" class="footer__bottom-link cky-banner-element">G&eacute;rer les t&eacute;moins</a></span>
+      <span>{copyright ?? <Fragment set:html="&copy; 2026 Agence WOOP" />} &middot; <a href={`${base}/confidentialite-et-conditions/`} class="footer__bottom-link">Politique de confidentialit&eacute;</a> &middot; <a href="#" class="footer__bottom-link cky-banner-element">G&eacute;rer les t&eacute;moins</a></span>
     </div>
   </div>
 </footer>
