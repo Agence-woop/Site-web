@@ -66,5 +66,7 @@ Points d'attention :
   stories à la une) ; `couleurs.suivre` = couleur foncée de la marque, `couleurs.message` = couleur
   claire.
 - `palette` : `couleur` ne sert qu'à peindre la pastille, elle n'est jamais affichée en texte.
+- `universFond` / `universTexte` (facultatifs) : fond clair et texte foncé de l'écran « Univers de
+  marque » (section 03). Par défaut, les couleurs `fond` et `texte` du profil Instagram.
 
 Puis `npm run build` et vérifier `/portfolio/` et `/portfolio/<slug>/`.

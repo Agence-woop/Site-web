@@ -97,3 +97,23 @@ export async function imageSize(slug: string, file: string): Promise<{ width: nu
   const { width = 0, height = 0 } = await sharp(join(process.cwd(), 'public', 'images', 'portfolio', slug, file)).metadata();
   return { width, height };
 }
+
+/**
+ * Couleur du fond d'une carte logo, lue au build au milieu de ses bords gauche et droit (les coins
+ * peuvent garder une trace de l'arrondi de la charte) : la case de l'écran « Univers de marque »
+ * prend cette couleur autour du logo, qui garde ses proportions.
+ */
+export async function imageEdgeColor(slug: string, file: string): Promise<string> {
+  const { default: sharp } = await import('sharp');
+  const { join } = await import('node:path');
+  const { data, info } = await sharp(join(process.cwd(), 'public', 'images', 'portfolio', slug, file)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const at = (x: number, y: number) => {
+    const i = (y * info.width + x) * info.channels;
+    return [data[i], data[i + 1], data[i + 2]];
+  };
+  const m = 3;
+  const mid = Math.round(info.height / 2);
+  const corners = [at(m, mid - 20), at(m, mid + 20), at(info.width - 1 - m, mid - 20), at(info.width - 1 - m, mid + 20)];
+  const avg = [0, 1, 2].map((k) => Math.round(corners.reduce((sum, c) => sum + c[k], 0) / corners.length));
+  return `rgb(${avg.join(' ')})`;
+}

@@ -12,7 +12,7 @@ import Breadcrumb from '../../components/portfolio/Breadcrumb.astro';
 import Laptop from '../../components/portfolio/Laptop.astro';
 import Phone from '../../components/portfolio/Phone.astro';
 import Protect from '../../components/portfolio/Protect.astro';
-import { SIZES, fontFaces, fontFamily, getProjets, img, imageSize, projetHref, secteurLabel, type Projet } from '../../data/portfolio';
+import { SIZES, fontFaces, fontFamily, getProjets, img, imageEdgeColor, imageSize, projetHref, secteurLabel, type Projet } from '../../data/portfolio';
 import { NB } from '../../utils/typo';
 
 export async function getStaticPaths() {
@@ -44,8 +44,18 @@ const siteMobile = (cle?: string) => img(p.slug, `site-mobile${cle ? `-${cle}` :
 const desktopSize = await imageSize(p.slug, v0 ? `site-desktop-${v0.cle}.webp` : 'site-desktop.webp');
 const mobileSize = await imageSize(p.slug, v0 ? `site-mobile-${v0.cle}.webp` : 'site-mobile.webp');
 
-// Cartes logo : largeur et hauteur réelles (formats différents), pour une rangée de même hauteur
-const logos = await Promise.all([1, 2, 3].map(async (n) => ({ src: img(p.slug, `logo-${n}.webp`), ...(await imageSize(p.slug, `logo-${n}.webp`)) })));
+// Cartes logo : taille réelle (width, height) et couleur de fond (la carte garde ses proportions,
+// le reste de la case prend sa couleur)
+const logos = await Promise.all(
+  [1, 2, 3].map(async (n) => ({
+    src: img(p.slug, `logo-${n}.webp`),
+    fond: await imageEdgeColor(p.slug, `logo-${n}.webp`),
+    ...(await imageSize(p.slug, `logo-${n}.webp`)),
+  })),
+);
+// Écran « Univers de marque » : couleur claire de la marque en fond, couleur foncée pour le texte
+const universFond = p.universFond ?? ig.couleurs.fond;
+const universTexte = p.universTexte ?? ig.couleurs.texte;
 const LOGO_ALTS = [
   `Logo ${p.nom}, version principale`,
   `Logo ${p.nom}, version inversée sur fond foncé`,
@@ -280,42 +290,51 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     </div>
   </section>
 
-  <!-- 03 · UNIVERS DE MARQUE : logos, palette, polices (pas de PDF ni d'écran de charte) -->
+  <!-- 03 · UNIVERS DE MARQUE : logos, palette et polices dans un écran d'ordinateur simulé.
+       L'intérieur (container-type: inline-size) est dimensionné en cqw : il rétrécit d'un bloc,
+       sans jamais s'empiler, à toutes les largeurs. -->
   <section class="hp-block pj-sec" id="univers">
     <div class="container">
       <SectionHead over="03 · Univers de marque">{p.universTitre}</SectionHead>
 
-      <ul class="pj-logos" data-reveal="up">
-        {logos.map((l, i) => (
-          <li style={`flex:${(l.width / l.height).toFixed(4)} 1 0`}>
-            <img src={l.src} alt={LOGO_ALTS[i]} width={l.width} height={l.height} loading="lazy" decoding="async" draggable="false" data-pf-protect />
-          </li>
-        ))}
-      </ul>
+      <figure class="uv" data-reveal="up" aria-label={`${p.nom} · Univers de marque`}>
+        <div class="uv__bar" aria-hidden="true">{p.nom} · Univers de marque</div>
+        <div class="uv__in" style={`--uv-bg:${universFond};--uv-fg:${universTexte}`}>
+          <div class="uv__content">
+            <ul class="uv-logos">
+              {logos.map((l, i) => (
+                <li style={`background:${l.fond}`}>
+                  <img src={l.src} alt={LOGO_ALTS[i]} width={l.width} height={l.height} loading="lazy" decoding="async" draggable="false" data-pf-protect />
+                </li>
+              ))}
+            </ul>
 
-      <ul class="pj-palette" aria-label="Palette de couleurs" data-reveal="up">
-        {p.palette.map((c) => (
-          <li>
-            <span class="pj-swatch" style={`background:${c.couleur}`} aria-hidden="true"></span>
-            <b>{c.nom}</b>
-            <span>{c.usage}</span>
-          </li>
-        ))}
-      </ul>
+            <ul class="uv-palette" aria-label="Palette de couleurs">
+              {p.palette.map((c) => (
+                <li>
+                  <span class="uv-swatch" style={`background:${c.couleur}`} aria-hidden="true"></span>
+                  <b>{c.nom}</b>
+                  <span>{c.usage}</span>
+                </li>
+              ))}
+            </ul>
 
-      <div class="pj-typos" data-reveal="up">
-        <div class="pj-typo">
-          <p class="pj-typo__label">{p.polices.titre.role} · {p.polices.titre.nom}</p>
-          <p class="pj-typo__title" style={`font-family:'${titreFamily}',var(--font-body);font-weight:${p.polices.titre.graisse};font-stretch:${p.polices.titre.etirement}%`}>{p.polices.titre.phrase}</p>
+            <div class="uv-typos">
+              <div class="uv-typo">
+                <p class="uv-typo__label">{p.polices.titre.role} · {p.polices.titre.nom}</p>
+                <p class="uv-typo__title" style={`font-family:'${titreFamily}',var(--font-body);font-weight:${p.polices.titre.graisse};font-stretch:${p.polices.titre.etirement}%`}>{p.polices.titre.phrase}</p>
+              </div>
+              <div class="uv-typo">
+                <p class="uv-typo__label">{p.polices.texte.role} · {p.polices.texte.nom}</p>
+                <p class="uv-typo__text" style={`font-family:'${texteFamily}',var(--font-body);font-weight:${p.polices.texte.graisse};font-stretch:${p.polices.texte.etirement}%`}>{p.polices.texte.phrase}</p>
+                <p class="uv-typo__abc" style={`font-family:'${texteFamily}',var(--font-body);font-weight:${p.polices.texte.graisse};font-stretch:${p.polices.texte.etirement}%`} aria-hidden="true">{ALPHABET}<br />0123456789</p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="pj-typo">
-          <p class="pj-typo__label">{p.polices.texte.role} · {p.polices.texte.nom}</p>
-          <p class="pj-typo__text" style={`font-family:'${texteFamily}',var(--font-body);font-weight:${p.polices.texte.graisse};font-stretch:${p.polices.texte.etirement}%`}>{p.polices.texte.phrase}</p>
-          <p class="pj-typo__abc" style={`font-family:'${texteFamily}',var(--font-body);font-weight:${p.polices.texte.graisse};font-stretch:${p.polices.texte.etirement}%`} aria-hidden="true">{ALPHABET}<br />0123456789</p>
-        </div>
-      </div>
+      </figure>
 
-      <p class="pj-note pj-note--charte">Extraits de l'univers de marque. La charte complète (règles d'usage, composants, direction photo) est remise au client.</p>
+      <p class="uv-note">Extraits de l'univers de marque. La charte complète est remise au client.</p>
     </div>
   </section>
 
@@ -893,127 +912,176 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     color: rgba(255, 255, 255, 0.85);
   }
 
-  /* ===== 03 · UNIVERS DE MARQUE ===== */
-  .pj-logos {
+  /* ===== 03 · UNIVERS DE MARQUE : écran d'ordinateur simulé =====
+     Cadre identique à l'écran de la section 01 (#16161E, filet 1 px, ombre légère), coins de 16 px,
+     barre de titre de 40 px sans les 3 ronds. Intérieur : fond clair de la marque, toutes les tailles
+     en cqw (container-type: inline-size), mêmes colonnes à toutes les largeurs. */
+  .uv {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #16161e;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  .uv__bar {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+    color: #6e6e7a;
+  }
+
+  @media (max-width: 600px) {
+    .uv { border-radius: 10px; }
+
+    .uv__bar {
+      height: 22px;
+      padding: 0 9px;
+      font-size: 9px;
+    }
+  }
+
+  /* Zone intérieure : conteneur de requête (1cqw = 1 % de sa largeur). Un élément ne se mesure pas
+     lui-même : la marge et les écarts en cqw sont donc portés par le bloc .uv__content. */
+  .uv__in {
+    container-type: inline-size;
+    background: var(--uv-bg);
+    color: var(--uv-fg);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .uv__content {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 1.6cqw;
+    padding: 3cqw;
+  }
+
+  .uv__in ul {
     margin: 0;
     padding: 0;
+    list-style: none;
   }
 
-  @media (min-width: 768px) {
-    .pj-logos { flex-direction: row; gap: 20px; }
-  }
-
-  .pj-logos li { min-width: 0; }
-
-  .pj-logos img {
-    width: 100%;
-    border-radius: 20px;
-  }
-
-  .pj-palette {
+  /* 3 cartes logo côte à côte : le logo garde ses proportions, la case prend la couleur de sa carte */
+  .uv-logos {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 16px;
-    margin: 40px 0 0;
-    padding: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.6cqw;
   }
 
-  @media (min-width: 480px) {
-    .pj-palette { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Filet fin : une carte de la couleur du fond de l'écran (le lin de Sillage) reste visible */
+  .uv-logos li {
+    height: 15cqw;
+    overflow: hidden;
+    border: max(1px, 0.08cqw) solid color-mix(in srgb, var(--uv-fg) 14%, transparent);
+    border-radius: 1.4cqw;
   }
 
-  /* Ordinateur : une seule rangée, qui s'adapte au nombre de couleurs */
-  @media (min-width: 960px) {
-    .pj-palette { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .uv-logos img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 
-  .pj-palette li {
+  /* Palette : toutes les pastilles sur une rangée, quel que soit leur nombre */
+  .uv-palette {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 1.6cqw;
+  }
+
+  .uv-palette li {
     display: flex;
     flex-direction: column;
-    gap: 4px;
     min-width: 0;
   }
 
-  .pj-swatch {
+  .uv-swatch {
     display: block;
-    height: 88px;
-    margin-bottom: 10px;
-    border-radius: 16px;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    height: 10cqw;
+    margin-bottom: 0.9cqw;
+    border-radius: 1.4cqw;
+    box-shadow: inset 0 0 0 max(1px, 0.08cqw) color-mix(in srgb, var(--uv-fg) 14%, transparent);
   }
 
-  .pj-palette b {
-    font-size: 15px;
+  .uv-palette b {
+    font-size: 1.7cqw;
     font-weight: 700;
-    color: var(--text-primary);
+    line-height: 1.2;
   }
 
-  .pj-palette span:not(.pj-swatch) {
-    font-size: 13px;
-    line-height: 1.45;
-    color: var(--text-secondary);
+  .uv-palette span:not(.uv-swatch) {
+    margin-top: 0.3cqw;
+    font-size: 1cqw;
+    line-height: 1.35;
+    color: color-mix(in srgb, var(--uv-fg) 78%, var(--uv-bg));
   }
 
-  .pj-typos {
+  /* 2 cartes typo côte à côte, dans les polices de la marque */
+  .uv-typos {
     display: grid;
-    gap: 20px;
-    margin-top: 40px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6cqw;
   }
 
-  @media (min-width: 900px) {
-    .pj-typos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-
-  .pj-typo {
+  .uv-typo {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding: 28px;
-    border-radius: 20px;
-    background: var(--bg-card);
-    box-shadow: inset 0 0 0 1px var(--border-subtle);
+    gap: 1.2cqw;
+    padding: 2.2cqw 2.4cqw;
+    border-radius: 1.4cqw;
+    background: color-mix(in srgb, #fff 55%, var(--uv-bg));
+    box-shadow: inset 0 0 0 max(1px, 0.08cqw) color-mix(in srgb, var(--uv-fg) 10%, transparent);
   }
 
-  @media (min-width: 768px) {
-    .pj-typo { padding: 36px; }
-  }
-
-  .pj-typo__label {
-    font-size: 12px;
+  .uv-typo__label {
+    font-size: 0.8cqw;
     font-weight: 700;
+    line-height: 1.3;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--woop-pink) 70%, var(--text-primary));
+    color: color-mix(in srgb, var(--uv-fg) 78%, var(--uv-bg));
   }
 
-  .pj-typo__title {
-    font-size: 40px;
+  .uv-typo__title {
+    font-size: 3.4cqw;
     line-height: 1.05;
-    color: var(--text-primary);
     overflow-wrap: anywhere;
   }
 
-  @media (min-width: 1100px) {
-    .pj-typo__title { font-size: 52px; }
-  }
-
-  .pj-typo__text {
-    font-size: 20px;
+  .uv-typo__text {
+    font-size: 1.5cqw;
     line-height: 1.5;
-    color: var(--text-primary);
   }
 
-  .pj-typo__abc {
-    font-size: 15px;
-    line-height: 1.7;
+  .uv-typo__abc {
+    font-size: 1.1cqw;
+    line-height: 1.6;
     letter-spacing: 0.04em;
-    color: var(--text-secondary);
+    color: color-mix(in srgb, var(--uv-fg) 78%, var(--uv-bg));
   }
 
-  .pj-note--charte { margin-top: 32px; }
+  .uv-note {
+    margin-top: 20px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #a8a8b3;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .uv-note { margin-top: 14px; font-size: 13px; }
+  }
 
   /* ===== PROJET SUIVANT ===== */
   .pj-next {

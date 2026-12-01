@@ -46,7 +46,7 @@ const LOGO_PAGE = 2; // « 01 · Le logo »
 const LOGO_DPI = 200;
 // Pixels rognés sur chaque bord de carte : le filet, l'anticrénelage et les coins arrondis
 // (rogner d'au moins 0,3 × le rayon ne laisse plus voir le fond de la page dans les coins).
-const LOGO_INSET = 14;
+const LOGO_INSET = 20;
 
 const list = (dir, re) => (existsSync(dir) ? readdirSync(dir).filter((f) => re.test(f)).sort() : []);
 

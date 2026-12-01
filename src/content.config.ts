@@ -110,6 +110,11 @@ const portfolio = defineCollection({
       couleurs: z.object({ fond: couleur(), texte: couleur(), suivre: couleur(), message: couleur() }),
     }),
 
+    /** Écran « Univers de marque » : fond (couleur claire de la marque) et texte (couleur foncée).
+        Par défaut, les couleurs fond et texte du profil Instagram. */
+    universFond: couleur().optional(),
+    universTexte: couleur().optional(),
+
     /** Palette : la couleur sert seulement à peindre la pastille, elle n'est jamais affichée en texte */
     palette: z.array(z.object({ nom: z.string(), couleur: couleur(), usage: z.string() })).min(1),
 
