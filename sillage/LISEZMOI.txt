@@ -1,0 +1,12 @@
+SILLAGE — Studio de yoga (projet portfolio Agence WOOP)
+
+site/       Site complet en HTML autonome. Ouvrir site/index.html. Chemins relatifs, polices et images incluses (WebP).
+            S'affiche à 1440 px (ordinateur) et 390 px (téléphone). Modes jour / soir / nuit selon l'heure.
+captures/   Captures pleine page en deux versions, jour et soir : ordinateur 1440 px (rendu ×2)
+            et téléphone 390 px (rendu ×3). Fichiers suffixés _jour et _soir.
+reseaux/    6 publications 1080×1350 (01 = la plus récente), 2 stories 1080×1920, avatar 320×320,
+            sillage_profil.txt (bio, statistiques simulées, stories à la une, ordre du fil).
+charte/     Charte graphique 2027 (6 pages, même structure que celle de GAIA).
+
+Palette : lin #F2EDE3 · sable #E2D8C6 · sauge #A3B18A · mousse #5F7356 · olive profond #2F3A2B · paille #E3C878
+Polices : Qurova (titres, logo) · DM Sans (texte)
