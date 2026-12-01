@@ -27,4 +27,110 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+// Portfolio : un dossier par projet (src/content/portfolio/<slug>/index.md, frontmatter seul).
+// Les images sont dans public/images/portfolio/<slug>/ (scripts/portfolio-images.mjs) et les
+// polices dans public/fonts/portfolio/<slug>/. Ajouter un projet ne demande aucune modification
+// des pages : voir src/content/portfolio/README.md.
+const couleur = () => z.string().regex(/^(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\))$/, 'couleur CSS (#hex ou rgb/rgba)');
+// Une police de la marque : famille affichée, fichier dans public/fonts/portfolio/<slug>/, graisse
+// et largeur (font-stretch, en %) à utiliser.
+const fichierPolice = () => z.string().regex(/^[\w.-]+\.(woff2?|ttf|otf)$/, 'nom de fichier de police (woff2, woff, ttf, otf)');
+
+const portfolio = defineCollection({
+  loader: glob({ pattern: '*/index.md', base: './src/content/portfolio' }),
+  schema: z.object({
+    // Identité du projet
+    nom: z.string(),
+    slug: z.string().regex(/^[a-z0-9-]+$/),
+    /** Ordre du carrousel et de la grille (croissant) */
+    ordre: z.number(),
+    secteur: z.enum(['sante', 'medico-esthetique', 'bien-etre', 'rh']),
+    /** Affiche le badge « Projet concept » */
+    concept: z.boolean().default(false),
+
+    // Textes du projet
+    accroche: texte(),
+    lieu: z.string(),
+    defi: texte(),
+    services: z.array(z.string()).min(1),
+    /** Nom de domaine fictif affiché dans la barre de l'ordinateur (section 01) */
+    domaine: z.string(),
+
+    // Carrousel de /portfolio/
+    carrousel: z.object({
+      fond: couleur(),
+      texte: couleur(),
+      pillFond: couleur(),
+      /** Nom du projet stylé comme son logo */
+      logoStyle: z.object({
+        /** Texte affiché, avec sa casse (« sillage », « GAIA ») */
+        texte: z.string(),
+        police: z.string(),
+        fichier: fichierPolice(),
+        graisse: z.number().int().min(1).max(1000).default(400),
+        /** font-stretch, en % (100 = normal) */
+        etirement: z.number().default(100),
+        /** letter-spacing, en em */
+        espacement: z.number().default(0),
+        /** Lettre d'une autre couleur (1re occurrence), p. ex. le O de ROUND */
+        lettre: z.object({ caractere: z.string().length(1), couleur: couleur() }).optional(),
+      }),
+      /** Petite ligne sous le nom (« YOGA · MONTRÉAL ») */
+      signature: z.string(),
+      /** Police de la signature (sinon Inter) */
+      signaturePolice: z.object({ police: z.string(), fichier: fichierPolice(), graisse: z.number().int().default(400) }).optional(),
+      phrase: texte(),
+    }),
+
+    // Carte de la grille
+    descriptionCarte: texte(),
+
+    // Titres des sections de la page projet
+    siteTitre: texte(),
+    reseauxTitre: texte(),
+    reseauxTexte: texte(),
+    universTitre: texte(),
+
+    /** Variantes des captures du site (bouton segmenté), p. ex. jour et soir :
+        site-desktop-<cle>.webp et site-mobile-<cle>.webp */
+    capturesVariantes: z.array(z.object({ cle: z.string().regex(/^[a-z0-9-]+$/), libelle: z.string() })).min(2).optional(),
+
+    // Profil Instagram reconstruit (données de profil.txt)
+    profilInstagram: z.object({
+      compte: z.string(),
+      nomAffiche: z.string(),
+      bio: z.array(z.string()).min(1),
+      publications: z.number().int(),
+      abonnes: z.string(),
+      suivis: z.string(),
+      storiesUne: z.array(z.string()).max(6),
+      /** Couleurs de l'écran : fond, texte, bouton « Suivre » (foncée), bouton « Message » (claire) */
+      couleurs: z.object({ fond: couleur(), texte: couleur(), suivre: couleur(), message: couleur() }),
+    }),
+
+    /** Palette : la couleur sert seulement à peindre la pastille, elle n'est jamais affichée en texte */
+    palette: z.array(z.object({ nom: z.string(), couleur: couleur(), usage: z.string() })).min(1),
+
+    // Polices (cartes typo)
+    polices: z.object({
+      titre: z.object({
+        nom: z.string(),
+        role: z.string(),
+        phrase: texte(),
+        fichier: fichierPolice(),
+        graisse: z.number().int().default(400),
+        etirement: z.number().default(100),
+      }),
+      texte: z.object({
+        nom: z.string(),
+        role: z.string(),
+        phrase: texte(),
+        fichier: fichierPolice(),
+        graisse: z.number().int().default(400),
+        etirement: z.number().default(100),
+      }),
+    }),
+  }),
+});
+
+export const collections = { blog, portfolio };
