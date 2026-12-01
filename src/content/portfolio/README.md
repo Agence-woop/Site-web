@@ -1,0 +1,72 @@
+# Portfolio : ajouter un projet
+
+Les pages `/portfolio/` et `/portfolio/<slug>/` sont générées à partir des fiches de ce dossier.
+Ajouter un projet ne demande **aucune modification du code des pages** : le carrousel, les filtres
+(et leurs compteurs), la grille, la page projet, le lien « Projet suivant », le sitemap et les
+données structurées se mettent à jour seuls.
+
+## 1. Déposer les sources
+
+Sur GitHub, glisser le dossier décompressé du projet dans `portfolio-sources/`, sous le nom du
+slug (minuscules, chiffres et tirets, p. ex. `portfolio-sources/atelier-nord/`). Structure attendue :
+
+```
+portfolio-sources/<slug>/
+  site/fonts/     polices du site (woff2, woff, ttf ou otf) et leurs licences (*.txt)
+  captures/       <slug>_site_desktop.png (1440 px rendu ×2) et <slug>_site_mobile.png (390 px rendu ×3)
+                  En variantes : <slug>_site_desktop_jour.png, <slug>_site_desktop_soir.png, etc.
+  reseaux/        <slug>_post_01.png à _06.png (1080 × 1350), <slug>_story_01.png et _02.png
+                  (1080 × 1920), <slug>_avatar.png, <slug>_profil.txt
+  charte/         la charte en PDF ; la page 2 est « 01 · Le logo », avec les 3 cartes logo
+```
+
+`portfolio-sources/` n'est jamais servi par le site : il n'est ni dans `public/` ni importé par une
+page. Seuls les fichiers générés à l'étape 2 sont publiés.
+
+## 2. Générer les images
+
+```bash
+node scripts/portfolio-images.mjs <slug>
+```
+
+(Sans argument, tous les projets sont régénérés.) Le script a besoin de `sharp` (installé par
+`npm install`) et de `pdftoppm` (paquet poppler-utils). Il écrit :
+
+- `public/images/portfolio/<slug>/` : `hero.webp`, `hero-mobile.webp`, `site-desktop.webp`,
+  `site-mobile.webp` (ou `site-desktop-<variante>.webp`…), `post-01` à `post-06.webp`,
+  `story-01.webp`, `story-02.webp`, `avatar.webp`, `logo-1` à `logo-3.webp` ;
+- `public/fonts/portfolio/<slug>/` : les polices citées par la fiche (champs `fichier:`) et les
+  licences. Sans fiche, toutes les polices de `site/fonts/` sont copiées : relancer le script après
+  l'étape 3 pour ne garder que celles qui servent ;
+- `src/content/portfolio/<slug>/profil.txt` : la copie du profil Instagram.
+
+**Contrôler visuellement** `hero.webp` et `hero-mobile.webp` (la barre ou le bouton de réservation
+doit être dans le cadre) et les 3 `logo-*.webp` (cartes entières, sans bord de page). Si la page des
+logos n'a pas 3 cartes en rangée, le script s'arrête avec un message.
+
+## 3. Écrire la fiche
+
+Créer `src/content/portfolio/<slug>/index.md` (frontmatter seul), en partant d'une fiche existante
+(`sillage/index.md` a des variantes de captures, `round/index.md` une lettre de couleur dans son
+logo). Le schéma est dans `src/content.config.ts` : le build échoue avec un message clair si un
+champ manque ou a un mauvais format.
+
+Points d'attention :
+
+- `ordre` : un nombre ; il règle l'ordre du carrousel, de la grille et du « Projet suivant ».
+- `secteur` : `sante`, `medico-esthetique`, `bien-etre` ou `rh`.
+- `concept: true` affiche le badge « Projet concept ».
+- `carrousel.logoStyle.fichier`, `polices.titre.fichier`, `polices.texte.fichier` : noms exacts des
+  fichiers de `site/fonts/` (une police variable sert pour plusieurs graisses et largeurs).
+- `carrousel.pillTexte` : seulement si la couleur `texte` n'atteint pas le contraste AA (4,5:1) sur
+  `pillFond`.
+- `capturesVariantes` : seulement si les captures existent en plusieurs versions ; affiche le
+  bouton segmenté (p. ex. Jour / Soir).
+- `profilInstagram` : reprendre `profil.txt` (compte, nom affiché, bio ligne par ligne, chiffres,
+  stories à la une) ; `couleurs.suivre` = couleur foncée de la marque, `couleurs.message` = couleur
+  claire.
+- `palette` : `couleur` ne sert qu'à peindre la pastille, elle n'est jamais affichée en texte.
+- `universFond` / `universTexte` (facultatifs) : fond clair et texte foncé de l'écran « Univers de
+  marque » (section 03). Par défaut, les couleurs `fond` et `texte` du profil Instagram.
+
+Puis `npm run build` et vérifier `/portfolio/` et `/portfolio/<slug>/`.

@@ -1,0 +1,61 @@
+---
+// Fil d'Ariane visible (le JSON-LD BreadcrumbList est écrit par la page).
+// items : du plus général au plus précis ; le dernier est la page en cours (sans lien).
+interface Props {
+  items: { label: string; href?: string }[];
+  /** Séparateur affiché entre deux niveaux */
+  sep?: string;
+}
+
+const { items, sep = '›' } = Astro.props;
+---
+<nav class="pf-crumb" aria-label="Fil d'Ariane">
+  <ol>
+    {items.map((it, i) => (
+      <li>
+        {i > 0 && <span class="pf-crumb__sep" aria-hidden="true">{sep}</span>}
+        {it.href && i < items.length - 1 ? <a href={it.href}>{it.label}</a> : <span aria-current="page">{it.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .pf-crumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+
+  .pf-crumb li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pf-crumb__sep { color: var(--text-muted); }
+
+  .pf-crumb a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: 4px;
+    transition: color 200ms ease;
+  }
+
+  .pf-crumb a:hover { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--woop-pink); text-underline-offset: 4px; }
+
+  .pf-crumb a:focus-visible {
+    outline: 2px solid var(--woop-pink);
+    outline-offset: 3px;
+    color: var(--text-primary);
+  }
+
+  .pf-crumb [aria-current] { color: var(--text-primary); }
+</style>

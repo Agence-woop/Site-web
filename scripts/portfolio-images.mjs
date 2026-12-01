@@ -1,0 +1,249 @@
+#!/usr/bin/env node
+// Portfolio : prépare les fichiers servis par le site à partir des sources d'un projet.
+//
+//   node scripts/portfolio-images.mjs            → tous les projets de portfolio-sources/
+//   node scripts/portfolio-images.mjs <slug> …   → un ou plusieurs projets
+//
+// Lit portfolio-sources/<slug>/ (jamais servi par le site) et écrit :
+//   public/images/portfolio/<slug>/   images WebP, sans métadonnées, aux noms fixes ci-dessous
+//   public/fonts/portfolio/<slug>/    polices de la marque et leurs fichiers de licence
+//   src/content/portfolio/<slug>/profil.txt   copie du profil Instagram (données de la fiche)
+//
+// Images (WebP, métadonnées retirées : sharp n'en écrit aucune sans withMetadata()) :
+//   hero.webp            haut de la capture ordinateur, 16:10, 1440 × 900, q80
+//   hero-mobile.webp     haut de la capture téléphone, 9:19,5, 390 × 845, q80
+//   site-desktop.webp    page complète ordinateur, 1800 px de large, q78
+//   site-mobile.webp     page complète téléphone, 600 px de large, q78
+//     (captures en variantes, p. ex. *_jour.png / *_soir.png : site-desktop-jour.webp, etc. ;
+//      le hero est tiré de la 1re variante, par ordre alphabétique)
+//   post-01…06.webp      publications, 400 px de large, q80
+//   story-01, 02.webp    stories, 600 px de large, q80
+//   avatar.webp          160 × 160, q80
+//   logo-1, 2, 3.webp    les 3 cartes de la page « 01 · Le logo » de la charte (page 2 du PDF),
+//                        rendue à 200 dpi avec pdftoppm, puis découpées ; 900 px de large max., q85
+//
+// Polices : si src/content/portfolio/<slug>/index.md existe, seuls les fichiers qu'il cite
+// (champs « fichier: ») sont copiés ; sinon, toutes les polices de site/fonts/. Les fichiers de
+// licence (*.txt) sont toujours copiés.
+//
+// Prérequis : sharp (devDependency) et pdftoppm (poppler-utils).
+
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+sharp.cache(false);
+// Les captures pleine page dépassent la limite de pixels par défaut de sharp.
+const LIMIT = { limitInputPixels: false };
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SOURCES = path.join(ROOT, 'portfolio-sources');
+
+const LOGO_PAGE = 2; // « 01 · Le logo »
+const LOGO_DPI = 200;
+// Pixels rognés sur chaque bord de carte : le filet, l'anticrénelage et les coins arrondis
+// (rogner d'au moins 0,3 × le rayon ne laisse plus voir le fond de la page dans les coins).
+const LOGO_INSET = 20;
+
+const list = (dir, re) => (existsSync(dir) ? readdirSync(dir).filter((f) => re.test(f)).sort() : []);
+
+async function toWebp(input, output, { resize, extract, quality }) {
+  let img = sharp(input, LIMIT);
+  if (extract) img = img.extract(extract);
+  if (resize) img = img.resize(resize);
+  await img.webp({ quality, effort: 5 }).toFile(output);
+  console.log('  ✓', path.relative(ROOT, output));
+}
+
+/** Variante d'une capture : sillage_site_desktop_jour.png → « jour » ; sans suffixe → '' */
+const variantOf = (file, kind) => {
+  const m = file.match(new RegExp(`_site_${kind}(?:_([a-z0-9-]+))?\\.png$`, 'i'));
+  return m ? (m[1] ?? '') : null;
+};
+
+async function captures(src, out) {
+  const dir = path.join(src, 'captures');
+  for (const kind of ['desktop', 'mobile']) {
+    const files = list(dir, new RegExp(`_site_${kind}(_[a-z0-9-]+)?\\.png$`, 'i'));
+    if (!files.length) {
+      console.warn(`  ! aucune capture ${kind}`);
+      continue;
+    }
+    // Pages complètes, pour le défilement
+    for (const f of files) {
+      const v = variantOf(f, kind);
+      const name = `site-${kind}${v ? `-${v}` : ''}.webp`;
+      await toWebp(path.join(dir, f), path.join(out, name), { resize: { width: kind === 'desktop' ? 1800 : 600 }, quality: 78 });
+    }
+    // Hero : haut de la 1re capture, au bon ratio
+    const first = path.join(dir, files[0]);
+    const { width, height } = await sharp(first, LIMIT).metadata();
+    const ratio = kind === 'desktop' ? 10 / 16 : 19.5 / 9;
+    const h = Math.min(height, Math.round(width * ratio));
+    const size = kind === 'desktop' ? { width: 1440, height: 900 } : { width: 390, height: 845 };
+    await toWebp(first, path.join(out, kind === 'desktop' ? 'hero.webp' : 'hero-mobile.webp'), {
+      extract: { left: 0, top: 0, width, height: h },
+      resize: { ...size, fit: 'cover', position: 'top' },
+      quality: 80,
+    });
+  }
+}
+
+async function reseaux(src, out) {
+  const dir = path.join(src, 'reseaux');
+  for (const f of list(dir, /_post_\d+\.png$/i)) {
+    const n = f.match(/_post_(\d+)\.png$/i)[1].padStart(2, '0');
+    await toWebp(path.join(dir, f), path.join(out, `post-${n}.webp`), { resize: { width: 400 }, quality: 80 });
+  }
+  for (const f of list(dir, /_story_\d+\.png$/i)) {
+    const n = f.match(/_story_(\d+)\.png$/i)[1].padStart(2, '0');
+    await toWebp(path.join(dir, f), path.join(out, `story-${n}.webp`), { resize: { width: 600 }, quality: 80 });
+  }
+  const avatar = list(dir, /_avatar\.png$/i)[0];
+  if (avatar) {
+    await toWebp(path.join(dir, avatar), path.join(out, 'avatar.webp'), { resize: { width: 160, height: 160, fit: 'cover' }, quality: 80 });
+  }
+}
+
+/**
+ * Repère les 3 cartes logo sur la page rendue, par leurs bords (une carte peut avoir la couleur du
+ * fond et seulement un filet, comme chez Sillage) :
+ * 1. les lignes où un bord horizontal court sur plus de 45 % de la largeur sont le haut et le bas
+ *    de la rangée de cartes (le texte ne fait jamais de si longs bords) ;
+ * 2. juste sous le haut de la rangée (au-dessus des logos), les bords verticaux, regroupés quand ils
+ *    sont proches, donnent 6 groupes : gauche et droite de chacune des 3 cartes.
+ */
+function findCards(data, width, height, channels) {
+  const TOL = 8;
+  const diff = (a, b) => {
+    const i = a * channels;
+    const j = b * channels;
+    return Math.max(Math.abs(data[i] - data[j]), Math.abs(data[i + 1] - data[j + 1]), Math.abs(data[i + 2] - data[j + 2])) > TOL;
+  };
+
+  // 1. Lignes de bord horizontal (pixel différent de celui du dessus)
+  const edgeRows = [];
+  for (let y = 1; y < height; y++) {
+    let n = 0;
+    for (let x = 0; x < width; x++) if (diff(y * width + x, (y - 1) * width + x)) n++;
+    if (n > width * 0.45) edgeRows.push(y);
+  }
+  // Groupes de lignes consécutives : le 1er est le haut des cartes, le suivant le bas
+  const groups = [];
+  for (const y of edgeRows) {
+    const g = groups.at(-1);
+    if (g && y - g.end <= 6) g.end = y;
+    else groups.push({ start: y, end: y });
+  }
+  if (groups.length < 2) throw new Error('rangée de cartes logo introuvable');
+  const top = groups[0].start;
+  const bottom = groups[1].end;
+  if (bottom - top < height * 0.15) throw new Error('rangée de cartes logo trop basse');
+
+  // 2. Bords verticaux sur une ligne proche du haut des cartes
+  const y = top + Math.round((bottom - top) * 0.06);
+  const xs = [];
+  for (let x = 1; x < width; x++) if (diff(y * width + x, y * width + x - 1)) xs.push(x);
+  const cols = [];
+  for (const x of xs) {
+    const c = cols.at(-1);
+    if (c && x - c.end <= 8) c.end = x;
+    else cols.push({ start: x, end: x });
+  }
+  if (cols.length !== 6) throw new Error(`${cols.length} bords verticaux trouvés au lieu de 6`);
+
+  return [0, 2, 4].map((k) => ({
+    left: cols[k].start,
+    top,
+    width: cols[k + 1].end - cols[k].start + 1,
+    height: bottom - top,
+  }));
+}
+
+async function logos(src, out) {
+  const pdf = list(path.join(src, 'charte'), /\.pdf$/i)[0];
+  if (!pdf) {
+    console.warn('  ! aucune charte PDF');
+    return;
+  }
+  const tmp = mkdtempSync(path.join(tmpdir(), 'portfolio-'));
+  try {
+    const base = path.join(tmp, 'page');
+    execFileSync('pdftoppm', ['-r', String(LOGO_DPI), '-f', String(LOGO_PAGE), '-l', String(LOGO_PAGE), '-singlefile', '-png', path.join(src, 'charte', pdf), base], {
+      stdio: ['ignore', 'ignore', 'ignore'],
+    });
+    const page = `${base}.png`;
+    const { data, info } = await sharp(page).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const cards = findCards(data, info.width, info.height, info.channels);
+    for (const [i, c] of cards.entries()) {
+      const extract = {
+        left: c.left + LOGO_INSET,
+        top: c.top + LOGO_INSET,
+        width: c.width - 2 * LOGO_INSET,
+        height: c.height - 2 * LOGO_INSET,
+      };
+      await toWebp(page, path.join(out, `logo-${i + 1}.webp`), {
+        extract,
+        resize: { width: 900, withoutEnlargement: true },
+        quality: 85,
+      });
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+function fonts(src, slug) {
+  const dir = path.join(src, 'site', 'fonts');
+  const all = list(dir, /\.(woff2?|ttf|otf)$/i);
+  if (!all.length) return;
+  const out = path.join(ROOT, 'public', 'fonts', 'portfolio', slug);
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+
+  const md = path.join(ROOT, 'src', 'content', 'portfolio', slug, 'index.md');
+  let wanted = all;
+  if (existsSync(md)) {
+    const cited = new Set([...readFileSync(md, 'utf8').matchAll(/fichier:\s*['"]?([^'"\s,}]+)/g)].map((m) => m[1]));
+    wanted = all.filter((f) => cited.has(f));
+    const missing = [...cited].filter((f) => !all.includes(f));
+    if (missing.length) console.warn(`  ! polices citées mais absentes de site/fonts/ : ${missing.join(', ')}`);
+  }
+  for (const f of [...wanted, ...list(dir, /\.txt$/i)]) {
+    copyFileSync(path.join(dir, f), path.join(out, f));
+    console.log('  ✓', path.relative(ROOT, path.join(out, f)));
+  }
+}
+
+function profil(src, slug) {
+  const f = list(path.join(src, 'reseaux'), /_profil\.txt$/i)[0];
+  if (!f) return;
+  const out = path.join(ROOT, 'src', 'content', 'portfolio', slug);
+  mkdirSync(out, { recursive: true });
+  copyFileSync(path.join(src, 'reseaux', f), path.join(out, 'profil.txt'));
+  console.log('  ✓', path.relative(ROOT, path.join(out, 'profil.txt')));
+}
+
+async function run(slug) {
+  const src = path.join(SOURCES, slug);
+  if (!existsSync(src)) throw new Error(`portfolio-sources/${slug}/ introuvable`);
+  console.log(`\n${slug}`);
+  // Dossier vidé d'abord : il ne contient que ce que les sources produisent
+  const out = path.join(ROOT, 'public', 'images', 'portfolio', slug);
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  await captures(src, out);
+  await reseaux(src, out);
+  await logos(src, out);
+  fonts(src, slug);
+  profil(src, slug);
+}
+
+const slugs = process.argv.slice(2).length
+  ? process.argv.slice(2)
+  : readdirSync(SOURCES, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+
+for (const slug of slugs) await run(slug);

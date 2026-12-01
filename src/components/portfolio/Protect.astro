@@ -1,0 +1,24 @@
+---
+// Protection des visuels du portfolio : clic droit bloqué sur les images marquées data-pf-protect
+// (et seulement elles), glisser-déposer désactivé (draggable="false" sur chaque image, et ici en
+// CSS pour Safari). Les écrans simulés ont user-select: none (composants Laptop et Phone).
+---
+<style is:global>
+  img[data-pf-protect] {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+</style>
+
+<script>
+  document.addEventListener('contextmenu', (event) => {
+    const t = event.target as Element | null;
+    if (t instanceof HTMLImageElement && t.hasAttribute('data-pf-protect')) event.preventDefault();
+  });
+  document.addEventListener('dragstart', (event) => {
+    const t = event.target as Element | null;
+    if (t instanceof HTMLImageElement && t.hasAttribute('data-pf-protect')) event.preventDefault();
+  });
+</script>

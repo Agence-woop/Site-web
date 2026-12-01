@@ -1,0 +1,40 @@
+---
+// Téléphone simulé aux proportions d'un iPhone (écran 9:19,5), sans encoche : cadre #16161E et filet
+// de 1 px, comme l'ordinateur. Le contenu de l'écran est dans l'emplacement par défaut.
+// La largeur se règle par la variable --pf-phone-w (ou width) sur l'élément.
+interface Props {
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { class: className, ...rest } = Astro.props;
+---
+<div class:list={['pf-phone', className]} {...rest}>
+  <div class="pf-phone__screen">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .pf-phone {
+    --pf-phone-pad: 8px;
+    box-sizing: border-box;
+    width: var(--pf-phone-w, 300px);
+    padding: var(--pf-phone-pad);
+    border-radius: calc(var(--pf-phone-w, 300px) * 0.165);
+    background: #16161e;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .pf-phone__screen {
+    position: relative;
+    aspect-ratio: 9 / 19.5;
+    overflow: hidden;
+    border-radius: calc(var(--pf-phone-w, 300px) * 0.165 - var(--pf-phone-pad));
+    background: var(--bg-deep);
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+// Écran d'ordinateur simulé : barre de titre (3 ronds de couleur, nom de domaine éventuel), cadre
+// #16161E à filet de 1 px. Le contenu de l'écran est dans l'emplacement par défaut.
+// L'écran n'est pas sélectionnable (user-select: none) : protection des visuels.
+interface Props {
+  domain?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { domain, class: className, ...rest } = Astro.props;
+---
+<div class:list={['pf-laptop', className]} {...rest}>
+  <div class="pf-laptop__bar" aria-hidden="true">
+    <span class="pf-dot pf-dot--r"></span><span class="pf-dot pf-dot--y"></span><span class="pf-dot pf-dot--g"></span>
+    {domain && <em>{domain}</em>}
+  </div>
+  <div class="pf-laptop__screen">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .pf-laptop {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #16161e;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .pf-laptop__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    height: 28px;
+    padding: 0 12px;
+  }
+
+  .pf-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  .pf-dot--r { background: #ff5f57; }
+  .pf-dot--y { background: #febc2e; }
+  .pf-dot--g { background: #28c840; }
+
+  .pf-laptop__bar em {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 60%;
+    padding: 2px 14px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 11px;
+    font-style: normal;
+    line-height: 1.4;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--text-secondary);
+  }
+
+  .pf-laptop__screen {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    margin: 0 6px 6px;
+    border-radius: 4px;
+    background: var(--bg-deep);
+  }
+</style>

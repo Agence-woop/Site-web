@@ -618,14 +618,25 @@ async function blogPager(browser, base) {
 // (vignettes de l'accueil, schéma du hero et carrousel de l'Équipe) ; absente de la barre collante,
 // des bandes finales (AvatarStack, FinalBand), du formulaire de contact, des JSON-LD et de toute
 // autre page.
+// Pages du portfolio (/portfolio/…) : « Gaïa » y est aussi le nom d'un projet client (clinique
+// médico-esthétique), homonyme de la mascotte. Le nom n'y est donc pas compté ; on y vérifie
+// seulement que la mascotte elle-même (sa photo /images/gaia.webp, « mascotte », « bouledogue »)
+// n'y apparaît pas, ni dans les JSON-LD.
 async function mascot(browser, base, dist) {
   const RE = /ga[iï]a/i;
   const ALLOWED = { '/': ['#equipe .hp-team'], '/equipe/': ['.eq-hub', '[data-eq-sp]'] };
+  const HOMONYM = (url) => url.startsWith('/portfolio/');
+  const MASCOT_RE = /\/images\/gaia\.webp|mascotte|bouledogue/i;
   const found = [];
   let ld = 0, ldBad = [], popBad = [], finalBad = [], stackBad = [], placeBad = [];
   const ctx = await L.newContext(browser, base);
   for (const url of L.listPages(dist)) {
     const html = fs.readFileSync(path.join(dist, url, 'index.html'), 'utf8');
+    if (HOMONYM(url)) {
+      for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) { ld++; if (MASCOT_RE.test(m[1]) || /mascot/i.test(m[1])) ldBad.push(url); }
+      if (MASCOT_RE.test(html)) placeBad.push(`${url} (mascotte présente sur une page du portfolio)`);
+      continue;
+    }
     for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) { ld++; if (RE.test(m[1]) || /mascot/i.test(m[1])) ldBad.push(url); }
     if (!RE.test(html)) continue;
     const pg = await ctx.newPage(); await pg.goto(base + url);
