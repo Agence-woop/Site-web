@@ -1,0 +1,99 @@
+// Portfolio : secteurs, lecture de la collection et polices des marques.
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export type Projet = CollectionEntry<'portfolio'>['data'];
+export type SecteurKey = Projet['secteur'];
+
+/** Secteurs, dans l'ordre des filtres de /portfolio/ */
+export const SECTEURS: { key: SecteurKey; label: string }[] = [
+  { key: 'sante', label: 'Santé & médical' },
+  { key: 'medico-esthetique', label: 'Médico-esthétique' },
+  { key: 'bien-etre', label: 'Sport & bien-être' },
+  { key: 'rh', label: 'Recrutement & RH' },
+];
+
+export const secteurLabel = (key: SecteurKey): string => SECTEURS.find((s) => s.key === key)?.label ?? key;
+
+/** Tous les projets, triés par « ordre » (carrousel, grille, projet suivant) */
+export async function getProjets(): Promise<Projet[]> {
+  const entries = await getCollection('portfolio');
+  return entries.map((e) => e.data).sort((a, b) => a.ordre - b.ordre || a.nom.localeCompare(b.nom, 'fr'));
+}
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+/** Chemin d'une image du projet (public/images/portfolio/<slug>/) */
+export const img = (slug: string, file: string): string => `${base}/images/portfolio/${slug}/${file}`;
+
+/** Lien de la page projet */
+export const projetHref = (slug: string): string => `${base}/portfolio/${slug}/`;
+
+// Dimensions des images générées (scripts/portfolio-images.mjs), pour width et height
+export const SIZES = {
+  hero: { width: 1440, height: 900 },
+  heroMobile: { width: 390, height: 845 },
+  post: { width: 400, height: 500 },
+  story: { width: 600, height: 1067 },
+  avatar: { width: 160, height: 160 },
+} as const;
+
+/**
+ * Polices des marques : chaque fichier reçoit sa propre famille CSS (pf-<slug>-<fichier>), pour
+ * ne jamais entrer en conflit avec Inter ou Ganky du site, ni d'un projet à l'autre. La plage de
+ * graisses et de largeurs couvre tout : une police statique est utilisée telle quelle (pas de gras
+ * simulé), une police variable prend la graisse et la largeur demandées.
+ */
+export const fontFamily = (slug: string, fichier: string): string =>
+  `pf-${slug}-${fichier.replace(/\.[a-z0-9]+$/i, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+
+const FORMATS: Record<string, string> = { woff2: 'woff2', woff: 'woff', ttf: 'truetype', otf: 'opentype' };
+
+/** @font-face des polices citées par les projets (font-display: swap), à poser dans le <head> */
+export function fontFaces(projets: Projet[], { carrouselOnly = false } = {}): string {
+  const seen = new Set<string>();
+  const rules: string[] = [];
+  for (const p of projets) {
+    const files = [p.carrousel.logoStyle.fichier, p.carrousel.signaturePolice?.fichier];
+    if (!carrouselOnly) files.push(p.polices.titre.fichier, p.polices.texte.fichier);
+    for (const f of files) {
+      if (!f) continue;
+      const family = fontFamily(p.slug, f);
+      if (seen.has(family)) continue;
+      seen.add(family);
+      const ext = f.split('.').pop()!.toLowerCase();
+      rules.push(
+        `@font-face{font-family:'${family}';src:url('${base}/fonts/portfolio/${p.slug}/${f}') format('${FORMATS[ext]}');font-weight:1 1000;font-stretch:50% 200%;font-style:normal;font-display:swap}`,
+      );
+    }
+  }
+  return rules.join('\n');
+}
+
+/** Styles en ligne du nom du projet, dessiné comme son logo */
+export function logoCss(p: Projet): string {
+  const l = p.carrousel.logoStyle;
+  return [
+    `font-family:'${fontFamily(p.slug, l.fichier)}',var(--font-body)`,
+    `font-weight:${l.graisse}`,
+    `font-stretch:${l.etirement}%`,
+    `letter-spacing:${l.espacement}em`,
+  ].join(';');
+}
+
+/** Nom du logo découpé : la lettre en couleur (1re occurrence) isolée */
+export function logoParts(p: Projet): { before: string; letter?: string; after: string; color?: string } {
+  const l = p.carrousel.logoStyle;
+  if (!l.lettre) return { before: l.texte, after: '' };
+  const i = l.texte.indexOf(l.lettre.caractere);
+  if (i < 0) return { before: l.texte, after: '' };
+  return { before: l.texte.slice(0, i), letter: l.texte[i], after: l.texte.slice(i + 1), color: l.lettre.couleur };
+}
+
+/** Largeur et hauteur réelles d'une image du projet (lues au build, pour width et height) */
+export async function imageSize(slug: string, file: string): Promise<{ width: number; height: number }> {
+  const { default: sharp } = await import('sharp');
+  const { join } = await import('node:path');
+  // Chemin depuis la racine du projet (le build est lancé depuis la racine du dépôt)
+  const { width = 0, height = 0 } = await sharp(join(process.cwd(), 'public', 'images', 'portfolio', slug, file)).metadata();
+  return { width, height };
+}

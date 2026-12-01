@@ -1,0 +1,911 @@
+---
+// Page /portfolio/ : carrousel des projets, filtres par secteur et grille de cartes.
+// Tout vient de la collection « portfolio » (src/content/portfolio/<slug>/index.md) : ajouter un
+// projet ne demande aucune modification de cette page.
+import Layout from '../../layouts/Layout.astro';
+import ScrollReveal from '../../components/ScrollReveal.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import FinalBand from '../../components/FinalBand.astro';
+import ChevronRight from '../../components/ChevronRight.astro';
+import Breadcrumb from '../../components/portfolio/Breadcrumb.astro';
+import Laptop from '../../components/portfolio/Laptop.astro';
+import Phone from '../../components/portfolio/Phone.astro';
+import Protect from '../../components/portfolio/Protect.astro';
+import { SECTEURS, SIZES, fontFaces, fontFamily, getProjets, img, logoCss, logoParts, projetHref, secteurLabel } from '../../data/portfolio';
+import { NB } from '../../utils/typo';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const SITE_URL = 'https://agence-woop.ca';
+const PAGE_URL = `${SITE_URL}/portfolio/`;
+
+const projets = await getProjets();
+const first = projets[0];
+
+// Compteurs des filtres
+const counts = Object.fromEntries(SECTEURS.map((s) => [s.key, projets.filter((p) => p.secteur === s.key).length]));
+const plural = (n: number) => `${n}${NB}projet${n > 1 ? 's' : ''}`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${PAGE_URL}#page`,
+    name: 'Portfolio : marques, sites web et réseaux sociaux',
+    url: PAGE_URL,
+    inLanguage: 'fr-CA',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    publisher: { '@id': `${SITE_URL}/#organization`, name: 'Agence WOOP' },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: projets.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'CreativeWork',
+          name: p.nom,
+          url: `${SITE_URL}/portfolio/${p.slug}/`,
+          description: p.descriptionCarte,
+          image: `${SITE_URL}/images/portfolio/${p.slug}/hero.webp`,
+          genre: secteurLabel(p.secteur),
+          creator: { '@id': `${SITE_URL}/#organization`, name: 'Agence WOOP' },
+        },
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Portfolio', item: PAGE_URL },
+    ],
+  },
+];
+---
+<Layout
+  title="Portfolio : marques, sites web et réseaux sociaux | Agence WOOP"
+  description="Identités de marque, sites web et contenus pour les réseaux sociaux conçus par WOOP pour des entreprises en santé, bien-être, esthétique et RH au Québec."
+  ogImage={first ? `/images/portfolio/${first.slug}/hero.webp` : undefined}
+  ogImageWidth={1440}
+  ogImageHeight={900}
+  ogImageType="image/webp"
+  ogImageAlt={first ? `Aperçu du site ${first.nom}, un projet de l'Agence WOOP` : undefined}
+  footerCopyright="© 2026 Agence WOOP. Visuels présentés à titre de démonstration, toute réutilisation est interdite."
+  jsonLd={jsonLd}
+>
+  <style slot="head" is:inline set:html={fontFaces(projets, { carrouselOnly: true })}></style>
+
+  <ScrollReveal />
+  <Protect />
+
+  <!-- EN-TÊTE DE PAGE : fil d'Ariane, H1 sur 3 lignes, intro -->
+  <section class="hp-hero pf-top">
+    <div class="container">
+      <Breadcrumb items={[{ label: 'Accueil', href: `${base}/` }, { label: 'Portfolio' }]} />
+      <h1 class="pf-h1"><span class="pf-h1__l1">Portfolio{NB}:</span> des marques, des sites et des réseaux sociaux pensés <span class="gradient-accent hp-kw">à votre image</span>.</h1>
+      <p class="pf-lead">Identités de marque, sites web et contenus pour les réseaux sociaux, conçus par WOOP pour des entreprises en santé, bien-être, esthétique et RH au Québec.</p>
+    </div>
+  </section>
+
+  <!-- CARROUSEL DES PROJETS (fondu, 3,5 s ; sans JavaScript, la 1re diapositive reste affichée) -->
+  <section class="hp-block pf-car-sec" aria-labelledby="pf-car-title">
+    <div class="container">
+      <h2 id="pf-car-title" class="visually-hidden">Projets à la une</h2>
+      <div class="pf-car" data-pf-car aria-roledescription="carrousel" aria-label="Projets du portfolio">
+        <div class="pf-car__arrows pf-car__ctrl">
+          <button type="button" class="pf-arrow" data-pf-prev aria-label="Projet précédent">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+          </button>
+          <button type="button" class="pf-arrow" data-pf-next aria-label="Projet suivant">
+            <ChevronRight size={18} />
+          </button>
+        </div>
+
+        <div class="pf-car__track" data-pf-track aria-live="off">
+          {projets.map((p, i) => {
+            const parts = logoParts(p);
+            const eager = i === 0;
+            return (
+              <article
+                class:list={['pf-slide', { 'is-active': i === 0 }]}
+                data-pf-slide
+                role="group"
+                aria-roledescription="diapositive"
+                aria-label={`${i + 1} sur ${projets.length} : ${p.nom}`}
+                style={`--pf-bg:${p.carrousel.fond};--pf-fg:${p.carrousel.texte};--pf-pill:${p.carrousel.pillFond};--pf-pill-fg:${p.carrousel.pillTexte ?? p.carrousel.texte}`}
+              >
+                <div class="pf-slide__text">
+                  <div class="pf-pills">
+                    <span class="pf-pill pf-pill--fill">{secteurLabel(p.secteur)}</span>
+                    {p.concept && <span class="pf-pill pf-pill--line">Projet concept</span>}
+                  </div>
+                  <h3 class="pf-slide__name" style={logoCss(p)} aria-label={p.nom}>
+                    {parts.before}{parts.letter && <span style={`color:${parts.color}`}>{parts.letter}</span>}{parts.after}
+                  </h3>
+                  <p
+                    class="pf-slide__sig"
+                    style={p.carrousel.signaturePolice ? `font-family:'${fontFamily(p.slug, p.carrousel.signaturePolice.fichier)}',var(--font-body);font-weight:${p.carrousel.signaturePolice.graisse}` : undefined}
+                  >{p.carrousel.signature}</p>
+                  <p class="pf-slide__phrase">{p.carrousel.phrase}</p>
+                  <ul class="pf-slide__svc" aria-label="Services">
+                    {p.services.map((s) => <li>{s}</li>)}
+                  </ul>
+                  <a class="pf-btn-white" href={projetHref(p.slug)}>Voir le projet<span class="visually-hidden"> {p.nom}</span><ChevronRight size={16} /></a>
+                </div>
+
+                <div class="pf-slide__visual">
+                  <Laptop class="pf-slide__laptop">
+                    <img
+                      src={img(p.slug, 'hero.webp')}
+                      alt={`Page d'accueil du site ${p.nom} sur ordinateur`}
+                      width={SIZES.hero.width}
+                      height={SIZES.hero.height}
+                      loading={eager ? 'eager' : 'lazy'}
+                      fetchpriority={eager ? 'high' : undefined}
+                      decoding="async"
+                      draggable="false"
+                      data-pf-protect
+                    />
+                  </Laptop>
+                  <Phone class="pf-slide__phone">
+                    <img
+                      src={img(p.slug, 'hero-mobile.webp')}
+                      alt={`Page d'accueil du site ${p.nom} sur téléphone`}
+                      width={SIZES.heroMobile.width}
+                      height={SIZES.heroMobile.height}
+                      loading={eager ? 'eager' : 'lazy'}
+                      decoding="async"
+                      draggable="false"
+                      data-pf-protect
+                    />
+                  </Phone>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div class="pf-car__nav pf-car__ctrl">
+          <div class="pf-dots">
+            {projets.map((p, i) => (
+              <button type="button" class="pf-dots__btn" data-pf-dot={i} aria-label={`Afficher le projet ${i + 1} : ${p.nom}`} aria-current={i === 0 ? 'true' : undefined}>
+                <span aria-hidden="true"></span>
+              </button>
+            ))}
+          </div>
+          <button type="button" class="pf-pause" data-pf-pause aria-pressed="false" aria-label="Mettre en pause le défilement des projets">
+            <svg class="pf-pause__ic pf-pause__ic--pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="0.8" fill="currentColor" /><rect x="7.4" y="1.5" width="2.6" height="9" rx="0.8" fill="currentColor" /></svg>
+            <svg class="pf-pause__ic pf-pause__ic--play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z" fill="currentColor" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAR SECTEUR : filtres et grille -->
+  <section class="hp-block pf-grid-sec" id="projets" data-reveal-clip>
+    <div class="container">
+      <SectionHead over="Par secteur">Explorez nos <span class="gradient-accent">projets</span></SectionHead>
+
+      <div class="pf-chips" role="group" aria-label="Filtrer les projets par secteur" data-pf-filters hidden>
+        <button type="button" class="pf-chip" data-pf-filter="tous" aria-pressed="true">
+          Tous les projets <span class="pf-chip__n" aria-hidden="true">{projets.length}</span><span class="visually-hidden"> ({plural(projets.length)})</span>
+        </button>
+        {SECTEURS.map((s) => (
+          <button type="button" class="pf-chip" data-pf-filter={s.key} data-pf-label={s.label} aria-pressed="false">
+            {s.label} <span class="pf-chip__n" aria-hidden="true">{counts[s.key]}</span><span class="visually-hidden"> ({plural(counts[s.key])})</span>
+          </button>
+        ))}
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-pf-status></p>
+
+      <ul class="pf-grid" data-pf-grid>
+        {projets.map((p) => (
+          <li class="pf-grid__item" data-secteur={p.secteur}>
+            <a class="pf-card" href={projetHref(p.slug)}>
+              <span class="pf-card__frame" style={`--pf-bg:${p.carrousel.fond}`}>
+                <img
+                  src={img(p.slug, 'hero.webp')}
+                  alt={`Aperçu du site ${p.nom}`}
+                  width={SIZES.hero.width}
+                  height={SIZES.hero.height}
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  data-pf-protect
+                />
+              </span>
+              <span class="pf-card__meta">{secteurLabel(p.secteur)}{p.concept && ' · Projet concept'}</span>
+              <span class="pf-card__name">{p.nom}</span>
+              <span class="pf-card__desc">{p.descriptionCarte}</span>
+              <span class="pf-card__svc">{p.services.join(' · ')}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <p class="pf-empty" data-pf-empty hidden>
+        Les premiers projets de ce secteur arrivent bientôt. <a href={`${base}/contact/`}>Parlons du vôtre{NB}→</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- BANDEAU FINAL -->
+  <FinalBand
+    title="Parlons de votre projet."
+    text="Un appel découverte de 30 minutes, sans engagement."
+    cta={{ href: `${base}/contact/`, label: 'Réserver un appel découverte' }}
+  />
+</Layout>
+
+<style>
+  /* ===== ESPACEMENTS (mêmes valeurs que les pages Services) ===== */
+  .hp-hero,
+  .hp-block {
+    --home-section-gap: 80px;
+    --home-head-gap: 16px;
+    --home-head-content: 36px;
+  }
+
+  @media (min-width: 768px) {
+    .hp-hero,
+    .hp-block { --home-section-gap: 100px; }
+  }
+
+  @media (min-width: 900px) {
+    .hp-hero,
+    .hp-block {
+      --home-head-gap: 20px;
+      --home-head-content: 46px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hp-hero,
+    .hp-block { --home-section-gap: 120px; }
+  }
+
+  .hp-hero + .hp-block,
+  .hp-block + .hp-block { margin-top: var(--home-section-gap); }
+
+  .hp-hero + .pf-car-sec { margin-top: 48px; }
+
+  p { text-wrap: pretty; }
+
+  /* ===== EN-TÊTE ===== */
+  .pf-top { padding-top: 32px; }
+
+  @media (min-width: 768px) {
+    .pf-top { padding-top: 48px; }
+  }
+
+  .pf-h1 {
+    margin-top: 28px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 38px;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 600px) {
+    .pf-h1 { font-size: 48px; }
+  }
+
+  @media (min-width: 1024px) {
+    .pf-h1 { font-size: 58px; }
+  }
+
+  @media (min-width: 1280px) {
+    .pf-h1 { font-size: 68px; }
+  }
+
+  .pf-h1__l1 { display: block; }
+
+  .hp-kw {
+    letter-spacing: 1px;
+    padding: 0 0.04em;
+  }
+
+  .pf-lead {
+    max-width: 720px;
+    margin-top: 24px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 1024px) {
+    .pf-lead { font-size: 19px; }
+  }
+
+  /* ===== CARROUSEL ===== */
+  .pf-car { position: relative; }
+
+  .pf-car__arrows {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .pf-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: var(--text-primary);
+    color: var(--bg-deep);
+    cursor: pointer;
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+
+  .pf-arrow:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(230, 43, 127, 0.35);
+  }
+
+  .pf-arrow:focus-visible,
+  .pf-dots__btn:focus-visible,
+  .pf-pause:focus-visible {
+    outline: 2px solid var(--woop-pink);
+    outline-offset: 3px;
+  }
+
+  /* Sans JavaScript : ni flèches, ni points, ni pause (la 1re diapositive reste affichée) */
+  .pf-car:not(.is-ready) .pf-car__ctrl { display: none; }
+
+  .pf-car__track { display: grid; }
+
+  .pf-slide {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 32px;
+    padding: 32px 22px 28px;
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--pf-bg);
+    color: var(--pf-fg);
+    transition: opacity 700ms ease, visibility 0s linear 700ms;
+  }
+
+  /* Sans JavaScript : seule la 1re diapositive est affichée */
+  .pf-slide:not(:first-child) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .pf-car.is-ready .pf-slide {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .pf-car.is-ready .pf-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 700ms ease, visibility 0s;
+  }
+
+  @media (min-width: 960px) {
+    .pf-slide {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      align-items: center;
+      gap: 40px;
+      height: 560px;
+      padding: 48px 0 48px 56px;
+    }
+  }
+
+  .pf-slide__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .pf-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pf-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .pf-pill--fill { background: var(--pf-pill); color: var(--pf-pill-fg); }
+
+  .pf-pill--line { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pf-fg) 55%, transparent); }
+
+  .pf-slide__name {
+    margin-top: 26px;
+    font-size: 64px;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 600px) {
+    .pf-slide__name { font-size: 80px; }
+  }
+
+  .pf-slide__sig {
+    margin-top: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .pf-slide__phrase {
+    max-width: 460px;
+    margin-top: 22px;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .pf-slide__svc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 18px 0 0;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .pf-slide__svc li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pf-slide__svc li::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.7;
+  }
+
+  .pf-btn-white {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 28px;
+    padding: 13px 22px 13px 26px;
+    border-radius: var(--radius-button);
+    background: #fff;
+    color: var(--bg-deep);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+
+  .pf-btn-white:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .pf-btn-white:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  /* Écrans : ordinateur, et téléphone qui le chevauche en bas à droite */
+  .pf-slide__visual {
+    position: relative;
+    min-width: 0;
+    padding: 0 34px 40px 0;
+  }
+
+  .pf-slide__laptop { width: 100%; }
+
+  .pf-slide__laptop img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .pf-slide__phone {
+    --pf-phone-w: 96px;
+    --pf-phone-pad: 4px;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+
+  .pf-slide__phone img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  @media (min-width: 600px) {
+    .pf-slide__phone { --pf-phone-w: 130px; --pf-phone-pad: 5px; }
+  }
+
+  @media (min-width: 960px) {
+    .pf-slide__visual { padding: 0 56px 34px 0; }
+    .pf-slide__laptop { width: 100%; max-width: 620px; margin-left: auto; }
+    .pf-slide__phone { --pf-phone-w: 150px; --pf-phone-pad: 6px; right: 28px; bottom: -6px; }
+  }
+
+  /* Points et bouton pause */
+  .pf-car__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .pf-dots { display: flex; align-items: center; }
+
+  .pf-dots__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 30px;
+    padding: 0 3px;
+    border: none;
+    border-radius: 999px;
+    background: none;
+    cursor: pointer;
+  }
+
+  .pf-dots__btn span {
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-primary) 35%, transparent);
+    transition: width 300ms ease, background 300ms ease;
+  }
+
+  .pf-dots__btn:hover span { background: color-mix(in srgb, var(--text-primary) 65%, transparent); }
+
+  .pf-dots__btn[aria-current] span {
+    width: 34px;
+    background: var(--woop-pink);
+  }
+
+  .pf-pause {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid color-mix(in srgb, var(--text-primary) 35%, transparent);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 200ms ease, border-color 200ms ease;
+  }
+
+  .pf-pause:hover { color: var(--text-primary); border-color: var(--text-primary); }
+
+  .pf-pause__ic--play { display: none; }
+  .pf-pause[aria-pressed='true'] .pf-pause__ic--play { display: block; }
+  .pf-pause[aria-pressed='true'] .pf-pause__ic--pause { display: none; }
+
+  /* ===== FILTRES ===== */
+  .pf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .pf-chips[hidden] { display: none; }
+
+  .pf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 10px 8px 16px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(230, 43, 127, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(230, 43, 127, 0.25);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background 200ms ease, box-shadow 200ms ease;
+  }
+
+  .pf-chip:hover { box-shadow: inset 0 0 0 1px rgba(230, 43, 127, 0.6); }
+
+  .pf-chip:focus-visible {
+    outline: 2px solid var(--woop-pink);
+    outline-offset: 3px;
+  }
+
+  .pf-chip__n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Rose plein : #C81E6C, le rose de la charte un peu plus foncé, pour un texte blanc lisible (AA) */
+  .pf-chip[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--woop-pink) 88%, #000);
+    box-shadow: none;
+    color: #fff;
+  }
+
+  .pf-chip[aria-pressed='true'] .pf-chip__n { background: rgba(255, 255, 255, 0.22); }
+
+  /* ===== GRILLE ===== */
+  .pf-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px 28px;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 700px) {
+    .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1100px) {
+    .pf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .pf-grid__item[hidden] { display: none; }
+
+  .pf-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 18px;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .pf-card:focus-visible {
+    outline: 2px solid var(--woop-pink);
+    outline-offset: 6px;
+  }
+
+  .pf-card__frame {
+    display: block;
+    padding: 18px;
+    border-radius: 16px;
+    background: var(--pf-bg);
+    transition: transform 300ms ease, box-shadow 300ms ease;
+  }
+
+  .pf-card__frame img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .pf-card:hover .pf-card__frame {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgba(230, 43, 127, 0.18);
+  }
+
+  .pf-card__meta {
+    margin-top: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--woop-pink) 70%, var(--text-primary));
+  }
+
+  .pf-card__name {
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-size: 34px;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .pf-card__desc {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    text-wrap: pretty;
+  }
+
+  .pf-card__svc {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .pf-empty {
+    padding: 40px 24px;
+    border-radius: 18px;
+    background: var(--bg-card);
+    box-shadow: inset 0 0 0 1px var(--border-subtle);
+    font-size: 17px;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  .pf-empty a {
+    color: color-mix(in srgb, var(--woop-pink) 70%, var(--text-primary));
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .pf-empty a:focus-visible {
+    outline: 2px solid var(--woop-pink);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pf-slide,
+    .pf-car.is-ready .pf-slide.is-active,
+    .pf-arrow,
+    .pf-btn-white,
+    .pf-card__frame,
+    .pf-dots__btn span { transition: none; }
+
+    .pf-arrow:hover,
+    .pf-btn-white:hover,
+    .pf-card:hover .pf-card__frame { transform: none; }
+  }
+</style>
+
+<script>
+  // Carrousel des projets.
+  // - Fondu, une diapositive toutes les 3,5 s ; pas de pause au survol.
+  // - Bouton pause / lecture (aria-pressed et aria-label tenus à jour). Démarre en pause avec
+  //   prefers-reduced-motion. Arrêt quand l'onglet est caché, reprise à son retour.
+  // - Clavier : flèches gauche / droite (et Début / Fin) quand le focus est dans le carrousel ;
+  //   défilement suspendu tant qu'un élément du carrousel a le focus clavier.
+  // - Diapositives masquées : inert (leurs liens ne sont pas atteignables).
+  (function () {
+    const root = document.querySelector<HTMLElement>('[data-pf-car]');
+    if (!root) return;
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-pf-slide]'));
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pf-dot]'));
+    const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pf-pause]');
+    const track = root.querySelector<HTMLElement>('[data-pf-track]');
+    if (slides.length < 2) return;
+
+    const DELAY = 3500;
+    let index = 0;
+    let timer = 0;
+    let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let keyboardFocus = false;
+
+    const show = (n: number) => {
+      index = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => {
+        const on = k === index;
+        s.classList.toggle('is-active', on);
+        s.toggleAttribute('inert', !on);
+        s.setAttribute('aria-hidden', String(!on));
+      });
+      dots.forEach((d, k) => (k === index ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    };
+
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (paused || document.hidden || keyboardFocus) return;
+      timer = window.setTimeout(() => {
+        show(index + 1);
+        schedule();
+      }, DELAY);
+    };
+
+    const setPaused = (p: boolean) => {
+      paused = p;
+      pauseBtn?.setAttribute('aria-pressed', String(p));
+      pauseBtn?.setAttribute('aria-label', p ? 'Reprendre le défilement des projets' : 'Mettre en pause le défilement des projets');
+      // En pause, les changements de diapositive sont annoncés
+      track?.setAttribute('aria-live', p ? 'polite' : 'off');
+      schedule();
+    };
+
+    root.querySelector('[data-pf-prev]')?.addEventListener('click', () => { show(index - 1); schedule(); });
+    root.querySelector('[data-pf-next]')?.addEventListener('click', () => { show(index + 1); schedule(); });
+    dots.forEach((d, k) => d.addEventListener('click', () => { show(k); schedule(); }));
+    pauseBtn?.addEventListener('click', () => setPaused(!paused));
+
+    root.addEventListener('keydown', (e) => {
+      const keys: Record<string, () => number> = {
+        ArrowLeft: () => index - 1,
+        ArrowRight: () => index + 1,
+        Home: () => 0,
+        End: () => slides.length - 1,
+      };
+      if (!(e.key in keys)) return;
+      e.preventDefault();
+      show(keys[e.key]());
+      schedule();
+    });
+
+    root.addEventListener('focusin', (e) => {
+      keyboardFocus = (e.target as Element).matches(':focus-visible');
+      schedule();
+    });
+    root.addEventListener('focusout', (e) => {
+      if (!root.contains(e.relatedTarget as Node | null)) {
+        keyboardFocus = false;
+        schedule();
+      }
+    });
+
+    document.addEventListener('visibilitychange', schedule);
+
+    root.classList.add('is-ready');
+    show(0);
+    setPaused(paused);
+  })();
+
+  // Filtres par secteur : la grille change sur place (sans rechargement ni page de catégorie).
+  // ?secteur=<clé> présélectionne un filtre (lien du fil d'Ariane des pages projet).
+  (function () {
+    const group = document.querySelector<HTMLElement>('[data-pf-filters]');
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-pf-grid] > [data-secteur]'));
+    const empty = document.querySelector<HTMLElement>('[data-pf-empty]');
+    const status = document.querySelector<HTMLElement>('[data-pf-status]');
+    if (!group) return;
+    const chips = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-pf-filter]'));
+
+    const apply = (key: string, announce: boolean) => {
+      let n = 0;
+      items.forEach((it) => {
+        const on = key === 'tous' || it.dataset.secteur === key;
+        it.hidden = !on;
+        if (on) n++;
+      });
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.pfFilter === key)));
+      if (empty) empty.hidden = n > 0;
+      if (status && announce) {
+        const chip = chips.find((c) => c.dataset.pfFilter === key);
+        const label = key === 'tous' ? 'tous les secteurs' : chip?.dataset.pfLabel ?? '';
+        status.textContent = `${n} projet${n > 1 ? 's' : ''} affiché${n > 1 ? 's' : ''} : ${label}`;
+      }
+    };
+
+    chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.pfFilter ?? 'tous', true)));
+    group.hidden = false;
+
+    const wanted = new URLSearchParams(window.location.search).get('secteur');
+    if (wanted && chips.some((c) => c.dataset.pfFilter === wanted)) apply(wanted, false);
+  })();
+</script>

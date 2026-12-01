@@ -61,6 +61,8 @@ const portfolio = defineCollection({
       fond: couleur(),
       texte: couleur(),
       pillFond: couleur(),
+      /** Texte de la pastille secteur, si « texte » n'atteint pas le contraste AA sur pillFond */
+      pillTexte: couleur().optional(),
       /** Nom du projet stylé comme son logo */
       logoStyle: z.object({
         /** Texte affiché, avec sa casse (« sillage », « GAIA ») */

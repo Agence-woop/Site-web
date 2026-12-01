@@ -21,6 +21,8 @@ carrousel:
   fond: "#16336F"
   texte: "#F4F6FB"
   pillFond: "#FE492A"
+  # Charbon sur orange : contraste AA (le blanc froid n'atteint que 3:1)
+  pillTexte: "#1C1C1A"
   logoStyle:
     texte: ROUND
     police: Archivo

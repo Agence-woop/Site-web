@@ -1,0 +1,1129 @@
+---
+// Page projet /portfolio/<slug>/ : une page par fiche de la collection « portfolio ».
+// Fond #0A0A0F sur toute la page (aucune section teintée). Sections : hero, 01 · Site web,
+// 02 · Réseaux sociaux, 03 · Univers de marque, projet suivant, bandeau final.
+import Layout from '../../layouts/Layout.astro';
+import ScrollReveal from '../../components/ScrollReveal.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import HeroPill from '../../components/HeroPill.astro';
+import FinalBand from '../../components/FinalBand.astro';
+import CtaIcon from '../../components/CtaIcon.astro';
+import Breadcrumb from '../../components/portfolio/Breadcrumb.astro';
+import Laptop from '../../components/portfolio/Laptop.astro';
+import Phone from '../../components/portfolio/Phone.astro';
+import Protect from '../../components/portfolio/Protect.astro';
+import { SIZES, fontFaces, fontFamily, getProjets, img, imageSize, projetHref, secteurLabel, type Projet } from '../../data/portfolio';
+import { NB } from '../../utils/typo';
+
+export async function getStaticPaths() {
+  const projets = await getProjets();
+  return projets.map((p, i) => ({
+    params: { slug: p.slug },
+    props: { p, next: projets[(i + 1) % projets.length] },
+  }));
+}
+
+interface Props {
+  p: Projet;
+  next: Projet;
+}
+
+const { p, next } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const SITE_URL = 'https://agence-woop.ca';
+const PAGE_URL = `${SITE_URL}/portfolio/${p.slug}/`;
+const secteur = secteurLabel(p.secteur);
+const secteurHref = `${base}/portfolio/?secteur=${p.secteur}#projets`;
+const ig = p.profilInstagram;
+
+// Captures du site : une version, ou plusieurs (bouton segmenté, p. ex. Jour / Soir)
+const variantes = p.capturesVariantes ?? [];
+const v0 = variantes[0];
+const siteDesktop = (cle?: string) => img(p.slug, `site-desktop${cle ? `-${cle}` : ''}.webp`);
+const siteMobile = (cle?: string) => img(p.slug, `site-mobile${cle ? `-${cle}` : ''}.webp`);
+const desktopSize = await imageSize(p.slug, v0 ? `site-desktop-${v0.cle}.webp` : 'site-desktop.webp');
+const mobileSize = await imageSize(p.slug, v0 ? `site-mobile-${v0.cle}.webp` : 'site-mobile.webp');
+
+// Cartes logo : largeur et hauteur réelles (formats différents), pour une rangée de même hauteur
+const logos = await Promise.all([1, 2, 3].map(async (n) => ({ src: img(p.slug, `logo-${n}.webp`), ...(await imageSize(p.slug, `logo-${n}.webp`)) })));
+const LOGO_ALTS = [
+  `Logo ${p.nom}, version principale`,
+  `Logo ${p.nom}, version inversée sur fond foncé`,
+  `Logo ${p.nom}, version réduite ou monogramme`,
+];
+
+// Bio Instagram : le nom affiché en gras, puis les lignes (sans répéter le nom s'il ouvre la bio)
+const bio = ig.bio[0] === ig.nomAffiche ? ig.bio.slice(1) : ig.bio;
+const posts = [1, 2, 3, 4, 5, 6].map((n) => img(p.slug, `post-${String(n).padStart(2, '0')}.webp`));
+const stories = [1, 2].map((n) => img(p.slug, `story-${String(n).padStart(2, '0')}.webp`));
+
+const titreFamily = fontFamily(p.slug, p.polices.titre.fichier);
+const texteFamily = fontFamily(p.slug, p.polices.texte.fichier);
+
+const description = `${p.nom}${NB}: identité de marque, site web et réseaux sociaux conçus par l'Agence WOOP. ${p.descriptionCarte}`;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    '@id': `${PAGE_URL}#projet`,
+    name: p.nom,
+    headline: `${p.nom} : identité, site web et réseaux sociaux`,
+    description: p.descriptionCarte,
+    abstract: p.defi,
+    url: PAGE_URL,
+    image: `${SITE_URL}/images/portfolio/${p.slug}/hero.webp`,
+    inLanguage: 'fr-CA',
+    genre: secteur,
+    keywords: p.services.join(', '),
+    locationCreated: { '@type': 'Place', name: p.lieu },
+    creator: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Agence WOOP', url: `${SITE_URL}/` },
+    isPartOf: { '@type': 'CollectionPage', '@id': `${SITE_URL}/portfolio/#page`, url: `${SITE_URL}/portfolio/` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Portfolio', item: `${SITE_URL}/portfolio/` },
+      { '@type': 'ListItem', position: 2, name: secteur, item: `${SITE_URL}/portfolio/?secteur=${p.secteur}` },
+      { '@type': 'ListItem', position: 3, name: p.nom, item: PAGE_URL },
+    ],
+  },
+];
+
+const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
+---
+<Layout
+  title={`${p.nom} : identité, site web et réseaux sociaux | Portfolio WOOP`}
+  description={description}
+  ogImage={`/images/portfolio/${p.slug}/hero.webp`}
+  ogImageWidth={1440}
+  ogImageHeight={900}
+  ogImageType="image/webp"
+  ogImageAlt={`Page d'accueil du site ${p.nom}, un projet de l'Agence WOOP`}
+  footerCopyright={`© 2026 Agence WOOP. ${p.nom} est un projet concept. Visuels présentés à titre de démonstration, toute réutilisation est interdite.`}
+  jsonLd={jsonLd}
+>
+  <style slot="head" is:inline set:html={fontFaces([p])}></style>
+
+  <ScrollReveal />
+  <Protect />
+
+  <!-- HERO -->
+  <section class="hp-hero pj-hero">
+    <div class="container">
+      <Breadcrumb sep="/" items={[{ label: 'Portfolio', href: `${base}/portfolio/` }, { label: secteur, href: secteurHref }, { label: p.nom }]} />
+      <div class="pj-hero__grid">
+        <div class="pj-hero__id">
+          <div class="pj-pills">
+            <HeroPill label={secteur} />
+            {p.concept && <p class="pj-pill-line">Projet concept</p>}
+          </div>
+          <h1 class="pj-h1">{p.nom}</h1>
+          <p class="pj-accroche">{p.accroche}</p>
+          <p class="pj-lieu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+            {p.lieu}
+          </p>
+        </div>
+        <div class="pj-hero__defi">
+          <p>{p.defi}</p>
+          <ul class="pj-svc" aria-label="Services">
+            {p.services.map((s) => <li>{s}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 · SITE WEB : captures pleine page qui défilent -->
+  <section class="hp-block pj-sec" id="site-web">
+    <div class="container">
+      <SectionHead over="01 · Site web">{p.siteTitre}</SectionHead>
+
+      {v0 && (
+        <div class="pj-seg" role="group" aria-label="Version du site affichée" data-pj-seg>
+          {variantes.map((v, i) => (
+            <button type="button" class="pj-seg__btn" data-pj-variant={v.cle} data-pj-label={v.libelle} aria-pressed={i === 0 ? 'true' : 'false'}>{v.libelle}</button>
+          ))}
+        </div>
+      )}
+
+      <div class="pj-screens" data-reveal="up">
+        <Laptop class="pj-laptop" domain={p.domaine}>
+          <div class="pj-scroll pj-scroll--desktop">
+            <img
+              src={siteDesktop(v0?.cle)}
+              alt={`Site ${p.nom} sur ordinateur, page d'accueil complète${v0 ? ` (version ${v0.libelle.toLowerCase()})` : ''}`}
+              width={desktopSize.width}
+              height={desktopSize.height}
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              data-pf-protect
+              data-pj-shot="desktop"
+              data-pj-src={variantes.map((v) => `${v.cle}=${siteDesktop(v.cle)}`).join('|') || undefined}
+            />
+          </div>
+        </Laptop>
+        <Phone class="pj-phone-site">
+          <div class="pj-scroll pj-scroll--mobile">
+            <img
+              src={siteMobile(v0?.cle)}
+              alt={`Site ${p.nom} sur téléphone, page d'accueil complète${v0 ? ` (version ${v0.libelle.toLowerCase()})` : ''}`}
+              width={mobileSize.width}
+              height={mobileSize.height}
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              data-pf-protect
+              data-pj-shot="mobile"
+              data-pj-src={variantes.map((v) => `${v.cle}=${siteMobile(v.cle)}`).join('|') || undefined}
+            />
+          </div>
+        </Phone>
+      </div>
+      <p class="pj-note">Survolez un écran pour mettre le défilement en pause.</p>
+    </div>
+  </section>
+
+  <!-- 02 · RÉSEAUX SOCIAUX : profil Instagram reconstruit en HTML, puis 2 stories -->
+  <section class="hp-block pj-sec" id="reseaux-sociaux">
+    <div class="container">
+      <SectionHead over="02 · Réseaux sociaux" intro={p.reseauxTexte}>{p.reseauxTitre}</SectionHead>
+    </div>
+
+    <div class="pj-phones" data-reveal="up" tabindex="0" aria-label="Profil Instagram et stories, défilement horizontal">
+      <!-- Téléphone 1 : le profil -->
+      <Phone class="pj-phone">
+        <div class="ig" style={`--ig-bg:${ig.couleurs.fond};--ig-fg:${ig.couleurs.texte};--ig-follow:${ig.couleurs.suivre};--ig-msg:${ig.couleurs.message}`}>
+          <div class="ig-status" aria-hidden="true">
+            <b>9:41</b>
+            <span class="ig-status__ic">
+              <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><rect x="0" y="6" width="3" height="4" rx="0.8" fill="currentColor" /><rect x="4.3" y="4" width="3" height="6" rx="0.8" fill="currentColor" /><rect x="8.6" y="2" width="3" height="8" rx="0.8" fill="currentColor" /><rect x="12.9" y="0" width="3" height="10" rx="0.8" fill="currentColor" /></svg>
+              <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M7 9.5l2-2.3a2.8 2.8 0 0 0-4 0zM3.4 5.4a5.2 5.2 0 0 1 7.2 0l1.3-1.5a7.2 7.2 0 0 0-9.8 0zM.7 2.4a9 9 0 0 1 12.6 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+              <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><rect x="0.5" y="0.5" width="18" height="9" rx="2.5" fill="none" stroke="currentColor" opacity="0.5" /><rect x="2" y="2" width="13" height="6" rx="1.4" fill="currentColor" /><rect x="19.6" y="3.3" width="1.6" height="3.4" rx="0.8" fill="currentColor" opacity="0.5" /></svg>
+            </span>
+          </div>
+          <div class="ig-top">
+            <b>{ig.compte}</b>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            <span class="ig-top__ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M12 8v8M8 12h8" /></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </span>
+          </div>
+          <div class="ig-head">
+            <span class="ig-avatar">
+              <img src={img(p.slug, 'avatar.webp')} alt={`Photo de profil de ${ig.compte}`} width={SIZES.avatar.width} height={SIZES.avatar.height} loading="lazy" decoding="async" draggable="false" data-pf-protect />
+            </span>
+            <dl class="ig-stats">
+              <div><dt>publications</dt><dd>{ig.publications}</dd></div>
+              <div><dt>abonnés</dt><dd>{ig.abonnes}</dd></div>
+              <div><dt>suivis</dt><dd>{ig.suivis}</dd></div>
+            </dl>
+          </div>
+          <div class="ig-bio">
+            <b>{ig.nomAffiche}</b>
+            {bio.map((line, i) => <span class:list={{ 'ig-bio__link': i === bio.length - 1 && /\//.test(line) }}>{line}</span>)}
+          </div>
+          <div class="ig-btns" aria-hidden="true">
+            <span class="ig-btn ig-btn--follow">Suivre</span>
+            <span class="ig-btn ig-btn--msg">Message</span>
+          </div>
+          <ul class="ig-hl" aria-label="Stories à la une">
+            {ig.storiesUne.map((t, i) => (
+              <li>
+                <span class="ig-hl__ring"><span class="ig-hl__dot" style={`background:${p.palette[(i + 1) % p.palette.length].couleur}`}></span></span>
+                <small>{t}</small>
+              </li>
+            ))}
+          </ul>
+          <div class="ig-tabs" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="1" /><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M10 8.5v7l6-3.5z" /></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="12" cy="10" r="3" /><path d="M6.5 19a6 6 0 0 1 11 0" /></svg>
+          </div>
+          <ul class="ig-grid" aria-label={`Publications de ${ig.compte}`}>
+            {posts.map((src, i) => (
+              <li><img src={src} alt={`Publication ${i + 1} de ${ig.compte}`} width={SIZES.post.width} height={SIZES.post.height} loading="lazy" decoding="async" draggable="false" data-pf-protect /></li>
+            ))}
+          </ul>
+        </div>
+      </Phone>
+
+      <!-- Téléphones 2 et 3 : les stories -->
+      {stories.map((src, i) => (
+        <Phone class="pj-phone">
+          <div class="st">
+            <div class="st-band">
+              <img class="st-band__bg" src={src} alt="" width={SIZES.story.width} height={SIZES.story.height} loading="lazy" decoding="async" draggable="false" data-pf-protect />
+              <div class="st-bars" aria-hidden="true">
+                {stories.map((_, k) => <span><i style={`width:${k < i ? 100 : k === i ? 55 : 0}%`}></i></span>)}
+              </div>
+              <div class="st-user">
+                <img class="st-user__av" src={img(p.slug, 'avatar.webp')} alt="" width="24" height="24" loading="lazy" decoding="async" draggable="false" data-pf-protect />
+                <b>{ig.compte}</b>
+                <span>2{NB}h</span>
+                <svg class="st-user__x" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </div>
+            </div>
+            <img class="st-img" src={src} alt={`Story ${i + 1} de ${ig.compte}`} width={SIZES.story.width} height={SIZES.story.height} loading="lazy" decoding="async" draggable="false" data-pf-protect />
+            <div class="st-foot" aria-hidden="true">
+              <span class="st-foot__msg">Envoyer un message</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-9-9.3C1.9 7.1 4.4 4 7.6 4c1.9 0 3.4 1.1 4.4 2.6C13 5.1 14.5 4 16.4 4c3.2 0 5.7 3.1 4.6 6.7-1.5 4.7-9 9.3-9 9.3z" /></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" /></svg>
+            </div>
+          </div>
+        </Phone>
+      ))}
+    </div>
+  </section>
+
+  <!-- 03 · UNIVERS DE MARQUE : logos, palette, polices (pas de PDF ni d'écran de charte) -->
+  <section class="hp-block pj-sec" id="univers">
+    <div class="container">
+      <SectionHead over="03 · Univers de marque">{p.universTitre}</SectionHead>
+
+      <ul class="pj-logos" data-reveal="up">
+        {logos.map((l, i) => (
+          <li style={`flex:${(l.width / l.height).toFixed(4)} 1 0`}>
+            <img src={l.src} alt={LOGO_ALTS[i]} width={l.width} height={l.height} loading="lazy" decoding="async" draggable="false" data-pf-protect />
+          </li>
+        ))}
+      </ul>
+
+      <ul class="pj-palette" aria-label="Palette de couleurs" data-reveal="up">
+        {p.palette.map((c) => (
+          <li>
+            <span class="pj-swatch" style={`background:${c.couleur}`} aria-hidden="true"></span>
+            <b>{c.nom}</b>
+            <span>{c.usage}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div class="pj-typos" data-reveal="up">
+        <div class="pj-typo">
+          <p class="pj-typo__label">{p.polices.titre.role} · {p.polices.titre.nom}</p>
+          <p class="pj-typo__title" style={`font-family:'${titreFamily}',var(--font-body);font-weight:${p.polices.titre.graisse};font-stretch:${p.polices.titre.etirement}%`}>{p.polices.titre.phrase}</p>
+        </div>
+        <div class="pj-typo">
+          <p class="pj-typo__label">{p.polices.texte.role} · {p.polices.texte.nom}</p>
+          <p class="pj-typo__text" style={`font-family:'${texteFamily}',var(--font-body);font-weight:${p.polices.texte.graisse};font-stretch:${p.polices.texte.etirement}%`}>{p.polices.texte.phrase}</p>
+          <p class="pj-typo__abc" style={`font-family:'${texteFamily}',var(--font-body);font-weight:${p.polices.texte.graisse};font-stretch:${p.polices.texte.etirement}%`} aria-hidden="true">{ALPHABET}<br />0123456789</p>
+        </div>
+      </div>
+
+      <p class="pj-note pj-note--charte">Extraits de l'univers de marque. La charte complète (règles d'usage, composants, direction photo) est remise au client.</p>
+    </div>
+  </section>
+
+  <!-- PROJET SUIVANT (selon l'ordre, retour au premier après le dernier) -->
+  <section class="hp-block pj-next-sec">
+    <div class="container">
+      <a class="pj-next" href={projetHref(next.slug)}>
+        <span class="pj-next__txt">
+          <small>Projet suivant</small>
+          <b>{next.nom}</b>
+          <span>{next.descriptionCarte}</span>
+        </span>
+        <span class="pj-next__img" style={`--pf-bg:${next.carrousel.fond}`}>
+          <img src={img(next.slug, 'hero.webp')} alt="" width={SIZES.hero.width} height={SIZES.hero.height} loading="lazy" decoding="async" draggable="false" data-pf-protect />
+        </span>
+        <CtaIcon dir="right" />
+      </a>
+    </div>
+  </section>
+
+  <!-- BANDEAU FINAL -->
+  <FinalBand
+    title="Parlons de votre projet."
+    text="Un appel découverte de 30 minutes, sans engagement."
+    cta={{ href: `${base}/contact/`, label: 'Réserver un appel découverte' }}
+  />
+</Layout>
+
+<style>
+  /* ===== ESPACEMENTS (mêmes valeurs que les pages Services) ===== */
+  .hp-hero,
+  .hp-block {
+    --home-section-gap: 80px;
+    --home-head-gap: 16px;
+    --home-head-content: 36px;
+  }
+
+  @media (min-width: 768px) {
+    .hp-hero,
+    .hp-block { --home-section-gap: 100px; }
+  }
+
+  @media (min-width: 900px) {
+    .hp-hero,
+    .hp-block {
+      --home-head-gap: 20px;
+      --home-head-content: 46px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hp-hero,
+    .hp-block { --home-section-gap: 120px; }
+  }
+
+  .hp-hero + .hp-block,
+  .hp-block + .hp-block { margin-top: var(--home-section-gap); }
+
+  p { text-wrap: pretty; }
+
+  /* ===== HERO ===== */
+  .pj-hero { padding-top: 32px; }
+
+  @media (min-width: 768px) {
+    .pj-hero { padding-top: 48px; }
+  }
+
+  .pj-hero__grid {
+    display: grid;
+    gap: 32px;
+    margin-top: 32px;
+  }
+
+  @media (min-width: 960px) {
+    .pj-hero__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 64px;
+      align-items: end;
+    }
+  }
+
+  .pj-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pj-pill-line {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 35%, transparent);
+  }
+
+  .pj-h1 {
+    margin-top: 24px;
+    font-family: var(--font-display);
+    font-weight: normal;
+    font-size: 64px;
+    line-height: 0.95;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 600px) {
+    .pj-h1 { font-size: 96px; }
+  }
+
+  @media (min-width: 1280px) {
+    .pj-h1 { font-size: 120px; }
+  }
+
+  .pj-accroche {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-primary);
+  }
+
+  .pj-lieu {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--text-secondary);
+  }
+
+  .pj-lieu svg { color: color-mix(in srgb, var(--woop-pink) 70%, var(--text-primary)); }
+
+  .pj-hero__defi p {
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .pj-svc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0 0;
+    padding: 0;
+  }
+
+  .pj-svc li {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(230, 43, 127, 0.08);
+    border: 1px solid rgba(230, 43, 127, 0.25);
+    color: #ea68a3;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* ===== 01 · SITE WEB ===== */
+  .pj-seg {
+    display: inline-flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 0 0 1px var(--border-subtle);
+  }
+
+  .pj-seg__btn {
+    min-width: 76px;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 200ms ease, color 200ms ease;
+  }
+
+  .pj-seg__btn:hover { color: var(--text-primary); }
+
+  .pj-seg__btn[aria-pressed='true'] {
+    background: var(--text-primary);
+    color: var(--bg-deep);
+  }
+
+  .pj-seg__btn:focus-visible {
+    outline: 2px solid var(--woop-pink);
+    outline-offset: 2px;
+  }
+
+  .pj-screens {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .pj-laptop {
+    width: 100%;
+    height: 460px;
+  }
+
+  .pj-phone-site { --pf-phone-w: 305px; }
+
+  @media (min-width: 960px) {
+    .pj-screens {
+      flex-direction: row;
+      align-items: flex-end;
+    }
+
+    .pj-laptop {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+      height: 640px;
+    }
+
+    /* Même hauteur que l'ordinateur : écran 9:19,5 de 622 px de haut, cadre de 8 px, filet de 1 px */
+    .pj-phone-site { flex: none; }
+  }
+
+  /* Capture pleine page : défilement lent, aller-retour, en pause au survol */
+  .pj-scroll {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+  }
+
+  .pj-scroll img {
+    width: 100%;
+    height: auto;
+    will-change: transform;
+    animation: pj-scroll 46s ease-in-out infinite alternate;
+  }
+
+  .pj-scroll--mobile img { animation-duration: 52s; }
+
+  .pj-scroll:hover img { animation-play-state: paused; }
+
+  @keyframes pj-scroll {
+    0%, 4% { transform: translateY(0); }
+    96%, 100% { transform: translateY(calc(-100% + 100cqh)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pj-scroll img { animation: none; }
+  }
+
+  .pj-note {
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* ===== 02 · RÉSEAUX SOCIAUX ===== */
+  .pj-phones {
+    display: flex;
+    gap: 56px;
+    justify-content: center;
+    padding: 4px 20px 24px;
+  }
+
+  .pj-phones:focus-visible {
+    outline: 2px solid var(--woop-pink);
+    outline-offset: -2px;
+    border-radius: 12px;
+  }
+
+  .pj-phone { --pf-phone-w: 300px; flex: none; }
+
+  /* Téléphone et tablette : défilement horizontal avec accroche */
+  @media (max-width: 1099px) {
+    .pj-phones {
+      justify-content: flex-start;
+      gap: 24px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 20px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .pj-phone { scroll-snap-align: center; }
+  }
+
+  @media (max-width: 1099px) and (min-width: 768px) {
+    .pj-phones { padding-inline: 32px; scroll-padding-inline: 32px; }
+  }
+
+  @media (max-width: 359px) {
+    .pj-phone { --pf-phone-w: 280px; }
+  }
+
+  /* Profil Instagram */
+  .ig {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--ig-bg);
+    color: var(--ig-fg);
+    font-family: var(--font-body);
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .ig-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 30px;
+    padding: 6px 22px 0 26px;
+    font-size: 12px;
+  }
+
+  .ig-status__ic { display: inline-flex; align-items: center; gap: 4px; }
+
+  .ig-top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .ig-top__ic { display: inline-flex; gap: 14px; margin-left: auto; }
+
+  .ig-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 12px 0;
+  }
+
+  .ig-avatar {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    padding: 2px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px var(--ig-follow);
+  }
+
+  .ig-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid var(--ig-bg);
+    object-fit: cover;
+  }
+
+  .ig-stats {
+    display: flex;
+    flex: 1;
+    justify-content: space-around;
+    margin: 0;
+    text-align: center;
+  }
+
+  .ig-stats div { display: flex; flex-direction: column-reverse; }
+
+  .ig-stats dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .ig-stats dt { font-size: 10.5px; }
+
+  .ig-bio {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px 0;
+  }
+
+  .ig-bio b { font-weight: 700; }
+
+  .ig-bio__link { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+  .ig-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 10px 12px 0;
+  }
+
+  .ig-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .ig-btn--follow { background: var(--ig-follow); color: #fff; }
+  .ig-btn--msg { background: var(--ig-msg); color: var(--ig-fg); }
+
+  .ig-hl {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 12px 0;
+    overflow: hidden;
+  }
+
+  .ig-hl li {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 44px;
+  }
+
+  .ig-hl__ring {
+    width: 44px;
+    height: 44px;
+    padding: 3px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ig-fg) 30%, transparent);
+  }
+
+  .ig-hl__dot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ig-fg) 12%, transparent);
+  }
+
+  .ig-hl small {
+    max-width: 52px;
+    overflow: hidden;
+    font-size: 9.5px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .ig-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
+    margin-top: 10px;
+    padding: 8px 0 6px;
+    border-top: 1px solid color-mix(in srgb, var(--ig-fg) 12%, transparent);
+    opacity: 0.55;
+  }
+
+  .ig-tabs svg:first-child { opacity: 1; }
+
+  .ig-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ig-grid img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  /* Stories : bande du haut = la story agrandie et floutée ; la story commence dessous */
+  .st {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+    color: #fff;
+  }
+
+  .st-band {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 44px;
+    overflow: hidden;
+    padding: 8px 10px 0;
+  }
+
+  .st-band__bg {
+    position: absolute;
+    inset: -30px;
+    width: calc(100% + 60px);
+    max-width: none;
+    height: calc(100% + 60px);
+    object-fit: cover;
+    object-position: top;
+    filter: blur(14px) brightness(0.7);
+    transform: scale(1.4);
+  }
+
+  .st-bars {
+    position: relative;
+    display: flex;
+    gap: 3px;
+  }
+
+  .st-bars span {
+    flex: 1;
+    height: 2px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.4);
+  }
+
+  .st-bars i {
+    display: block;
+    height: 100%;
+    background: #fff;
+  }
+
+  .st-user {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 7px;
+    font-size: 11px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+
+  .st-user__av {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+  }
+
+  .st-user span { opacity: 0.85; }
+
+  .st-user__x { margin-left: auto; }
+
+  .st-img {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+  }
+
+  .st-foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    height: 60px;
+    padding: 0 12px 6px;
+    background: #000;
+  }
+
+  .st-foot__msg {
+    flex: 1;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  /* ===== 03 · UNIVERS DE MARQUE ===== */
+  .pj-logos {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .pj-logos { flex-direction: row; gap: 20px; }
+  }
+
+  .pj-logos li { min-width: 0; }
+
+  .pj-logos img {
+    width: 100%;
+    border-radius: 20px;
+  }
+
+  .pj-palette {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+    margin: 40px 0 0;
+    padding: 0;
+  }
+
+  @media (min-width: 480px) {
+    .pj-palette { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  /* Ordinateur : une seule rangée, qui s'adapte au nombre de couleurs */
+  @media (min-width: 960px) {
+    .pj-palette { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  }
+
+  .pj-palette li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .pj-swatch {
+    display: block;
+    height: 88px;
+    margin-bottom: 10px;
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+
+  .pj-palette b {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .pj-palette span:not(.pj-swatch) {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
+
+  .pj-typos {
+    display: grid;
+    gap: 20px;
+    margin-top: 40px;
+  }
+
+  @media (min-width: 900px) {
+    .pj-typos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .pj-typo {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px;
+    border-radius: 20px;
+    background: var(--bg-card);
+    box-shadow: inset 0 0 0 1px var(--border-subtle);
+  }
+
+  @media (min-width: 768px) {
+    .pj-typo { padding: 36px; }
+  }
+
+  .pj-typo__label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--woop-pink) 70%, var(--text-primary));
+  }
+
+  .pj-typo__title {
+    font-size: 40px;
+    line-height: 1.05;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 1100px) {
+    .pj-typo__title { font-size: 52px; }
+  }
+
+  .pj-typo__text {
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+
+  .pj-typo__abc {
+    font-size: 15px;
+    line-height: 1.7;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+
+  .pj-note--charte { margin-top: 32px; }
+
+  /* ===== PROJET SUIVANT ===== */
+  .pj-next {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 20px;
+    border-radius: 24px;
+    background: var(--bg-card);
+    box-shadow: inset 0 0 0 1px var(--border-subtle);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: box-shadow 200ms ease, transform 200ms ease;
+  }
+
+  .pj-next:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px var(--border-accent), 0 14px 40px rgba(230, 43, 127, 0.18);
+  }
+
+  .pj-next:focus-visible {
+    outline: 2px solid var(--woop-pink);
+    outline-offset: 4px;
+  }
+
+  .pj-next__txt {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .pj-next__txt small {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--woop-pink) 70%, var(--text-primary));
+  }
+
+  .pj-next__txt b {
+    font-family: var(--font-display);
+    font-weight: normal;
+    font-size: 40px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .pj-next__txt span {
+    font-size: 15px;
+    color: var(--text-secondary);
+  }
+
+  .pj-next__img {
+    display: none;
+    flex: none;
+    width: 260px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--pf-bg);
+  }
+
+  .pj-next__img img {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  @media (min-width: 768px) {
+    .pj-next { padding: 24px 28px 24px 36px; }
+    .pj-next__img { display: block; }
+  }
+
+  .pj-next :global(.cta__ico) {
+    background: var(--woop-gradient);
+    color: var(--bg-deep);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pj-next { transition: none; }
+    .pj-next:hover { transform: none; }
+    .pj-seg__btn { transition: none; }
+  }
+</style>
+
+<script>
+  // Bouton segmenté des captures (p. ex. Jour / Soir) : change les 2 captures et leur texte
+  // alternatif ; les captures reprennent leur défilement depuis le haut.
+  (function () {
+    const seg = document.querySelector<HTMLElement>('[data-pj-seg]');
+    if (!seg) return;
+    const buttons = Array.from(seg.querySelectorAll<HTMLButtonElement>('[data-pj-variant]'));
+    const shots = Array.from(document.querySelectorAll<HTMLImageElement>('img[data-pj-src]'));
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.pjVariant!;
+        const label = (btn.dataset.pjLabel ?? key).toLowerCase();
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        shots.forEach((shot) => {
+          const map = Object.fromEntries((shot.dataset.pjSrc ?? '').split('|').map((kv) => kv.split('=')));
+          if (!map[key]) return;
+          shot.src = map[key];
+          shot.alt = shot.alt.replace(/\(version [^)]*\)/, `(version ${label})`);
+          // Le défilement repart du haut
+          shot.style.animation = 'none';
+          void shot.offsetWidth;
+          shot.style.animation = '';
+        });
+      }),
+    );
+  })();
+</script>

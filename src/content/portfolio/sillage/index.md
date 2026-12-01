@@ -9,7 +9,7 @@ concept: true
 # Textes
 accroche: Un studio de yoga à Griffintown, Montréal.
 lieu: Griffintown, Montréal
-defi: "Le défi : donner envie de ralentir avant même le premier cours. On a construit une marque sauge et lin, un site qui « respire » et change de lumière selon l'heure, et un fil Instagram calme, sans clichés zen."
+defi: "Le défi : donner envie de ralentir avant même le premier cours. On a construit une marque sauge et lin, un site qui «\u00a0respire\u00a0» et change de lumière selon l'heure, et un fil Instagram calme, sans clichés zen."
 services:
   - Identité de marque
   - Site web
