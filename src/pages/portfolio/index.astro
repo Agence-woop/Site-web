@@ -11,6 +11,7 @@ import Breadcrumb from '../../components/portfolio/Breadcrumb.astro';
 import Laptop from '../../components/portfolio/Laptop.astro';
 import Phone from '../../components/portfolio/Phone.astro';
 import Protect from '../../components/portfolio/Protect.astro';
+import RoundCtrl from '../../components/portfolio/RoundCtrl.astro';
 import { SECTEURS, SIZES, fontFaces, fontFamily, getProjets, img, logoCss, logoParts, projetHref, secteurLabel } from '../../data/portfolio';
 import { NB } from '../../utils/typo';
 
@@ -82,7 +83,7 @@ const jsonLd = [
   <section class="hp-hero pf-top">
     <div class="container">
       <Breadcrumb items={[{ label: 'Accueil', href: `${base}/` }, { label: 'Portfolio' }]} />
-      <h1 class="pf-h1"><span class="pf-h1__l1">Portfolio{NB}:</span> des marques, des sites et des réseaux sociaux pensés <span class="gradient-accent hp-kw">à votre image</span>.</h1>
+      <h1 class="pf-h1"><span class="pf-h1__l1">Portfolio.</span> Des marques, des sites et des réseaux sociaux pensés <span class="gradient-accent hp-kw">à votre image</span>.</h1>
       <p class="pf-lead">Identités de marque, sites web et contenus pour les réseaux sociaux, conçus par WOOP pour des entreprises en santé, bien-être, esthétique et RH au Québec.</p>
     </div>
   </section>
@@ -92,15 +93,6 @@ const jsonLd = [
     <div class="container">
       <h2 id="pf-car-title" class="visually-hidden">Projets à la une</h2>
       <div class="pf-car" data-pf-car aria-roledescription="carrousel" aria-label="Projets du portfolio">
-        <div class="pf-car__arrows pf-car__ctrl">
-          <button type="button" class="pf-arrow" data-pf-prev aria-label="Projet précédent">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-          </button>
-          <button type="button" class="pf-arrow" data-pf-next aria-label="Projet suivant">
-            <ChevronRight size={18} />
-          </button>
-        </div>
-
         <div class="pf-car__track" data-pf-track aria-live="off">
           {projets.map((p, i) => {
             const parts = logoParts(p);
@@ -165,7 +157,9 @@ const jsonLd = [
           })}
         </div>
 
+        <!-- Contrôles sous le carrousel : chevron gauche, points, chevron droit, pause -->
         <div class="pf-car__nav pf-car__ctrl">
+          <RoundCtrl kind="prev" label="Projet précédent" data-pf-prev />
           <div class="pf-dots">
             {projets.map((p, i) => (
               <button type="button" class="pf-dots__btn" data-pf-dot={i} aria-label={`Afficher le projet ${i + 1} : ${p.nom}`} aria-current={i === 0 ? 'true' : undefined}>
@@ -173,10 +167,8 @@ const jsonLd = [
               </button>
             ))}
           </div>
-          <button type="button" class="pf-pause" data-pf-pause aria-pressed="false" aria-label="Mettre en pause le défilement des projets">
-            <svg class="pf-pause__ic pf-pause__ic--pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="0.8" fill="currentColor" /><rect x="7.4" y="1.5" width="2.6" height="9" rx="0.8" fill="currentColor" /></svg>
-            <svg class="pf-pause__ic pf-pause__ic--play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z" fill="currentColor" /></svg>
-          </button>
+          <RoundCtrl kind="next" label="Projet suivant" data-pf-next />
+          <RoundCtrl kind="pause" label="Mettre en pause le défilement des projets" data-pf-pause aria-pressed="false" />
         </div>
       </div>
     </div>
@@ -268,7 +260,8 @@ const jsonLd = [
   .hp-hero + .hp-block,
   .hp-block + .hp-block { margin-top: var(--home-section-gap); }
 
-  .hp-hero + .pf-car-sec { margin-top: 48px; }
+  /* Carrousel remonté (plus de flèches au-dessus) : écart réduit avec le texte d'intro */
+  .hp-hero + .pf-car-sec { margin-top: 32px; }
 
   p { text-wrap: pretty; }
 
@@ -323,40 +316,12 @@ const jsonLd = [
   /* ===== CARROUSEL ===== */
   .pf-car { position: relative; }
 
-  .pf-car__arrows {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  .pf-arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: none;
-    border-radius: 50%;
-    background: var(--text-primary);
-    color: var(--bg-deep);
-    cursor: pointer;
-    transition: transform 200ms ease, box-shadow 200ms ease;
-  }
-
-  .pf-arrow:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(230, 43, 127, 0.35);
-  }
-
-  .pf-arrow:focus-visible,
-  .pf-dots__btn:focus-visible,
-  .pf-pause:focus-visible {
+  .pf-dots__btn:focus-visible {
     outline: 2px solid var(--woop-pink);
     outline-offset: 3px;
   }
 
-  /* Sans JavaScript : ni flèches, ni points, ni pause (la 1re diapositive reste affichée) */
+  /* Sans JavaScript : ni chevrons, ni points, ni pause (la 1re diapositive reste affichée) */
   .pf-car:not(.is-ready) .pf-car__ctrl { display: none; }
 
   .pf-car__track { display: grid; }
@@ -547,12 +512,12 @@ const jsonLd = [
     .pf-slide__phone { --pf-phone-w: 150px; --pf-phone-pad: 6px; right: 28px; bottom: -6px; }
   }
 
-  /* Points et bouton pause */
+  /* Contrôles : chevrons, points et bouton pause (composant RoundCtrl), sur une ligne */
   .pf-car__nav {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 10px;
     margin-top: 20px;
   }
 
@@ -586,26 +551,6 @@ const jsonLd = [
     width: 34px;
     background: var(--woop-pink);
   }
-
-  .pf-pause {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    border: 1px solid color-mix(in srgb, var(--text-primary) 35%, transparent);
-    border-radius: 50%;
-    background: transparent;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: color 200ms ease, border-color 200ms ease;
-  }
-
-  .pf-pause:hover { color: var(--text-primary); border-color: var(--text-primary); }
-
-  .pf-pause__ic--play { display: none; }
-  .pf-pause[aria-pressed='true'] .pf-pause__ic--play { display: block; }
-  .pf-pause[aria-pressed='true'] .pf-pause__ic--pause { display: none; }
 
   /* ===== FILTRES ===== */
   .pf-chips {
@@ -777,12 +722,10 @@ const jsonLd = [
   @media (prefers-reduced-motion: reduce) {
     .pf-slide,
     .pf-car.is-ready .pf-slide.is-active,
-    .pf-arrow,
     .pf-btn-white,
     .pf-card__frame,
     .pf-dots__btn span { transition: none; }
 
-    .pf-arrow:hover,
     .pf-btn-white:hover,
     .pf-card:hover .pf-card__frame { transform: none; }
   }
