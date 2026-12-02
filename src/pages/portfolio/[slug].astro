@@ -130,7 +130,6 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
           </div>
           <h1 class="pj-h1">{p.nom}</h1>
           <p class="pj-accroche">{p.accroche}</p>
-          <p class="pj-lieu">{p.lieu}</p>
         </div>
         <div class="pj-hero__defi">
           <p>{p.defi}</p>
@@ -471,12 +470,6 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     font-weight: 600;
     line-height: 1.4;
     color: var(--text-primary);
-  }
-
-  .pj-lieu {
-    margin-top: 10px;
-    font-size: 15px;
-    color: var(--text-secondary);
   }
 
 
@@ -1145,7 +1138,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
 <script>
   // Section 01 : défilement des captures pleine page, à vitesse constante sur toutes les pages.
   // - Distance = hauteur réelle de l'image affichée − hauteur de l'écran : l'image s'arrête
-  //   exactement en bas, jamais au-delà, puis remonte. Durée = distance ÷ vitesse (40 px/s, la même
+  //   exactement en bas, jamais au-delà, puis remonte. Durée = distance ÷ vitesse (60 px/s, la même
   //   vitesse à l'œil pour l'ordinateur et le téléphone), avec un temps d'arrêt en haut et en bas.
   // - Calculé une fois l'image chargée, recalculé au redimensionnement (la position en cours est
   //   gardée) et au changement Jour / Soir (le défilement repart du haut).
@@ -1153,7 +1146,9 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
   //   aria-label tenus à jour). Avec prefers-reduced-motion, les écrans restent arrêtés (en haut)
   //   jusqu'à ce que le visiteur appuie sur Lecture.
   (function () {
-    const SPEED = 40; // px par seconde
+    // Vitesse de défilement des 2 écrans (ordinateur et téléphone), en pixels par seconde à l'écran.
+    // À ajuster ici seulement : la durée est recalculée d'après la hauteur réelle de chaque capture.
+    const SCROLL_SPEED_PX_PER_S = 60;
     const HOLD = 1500; // ms d'arrêt en haut et en bas
     const pauseBtn = document.querySelector<HTMLButtonElement>('[data-pj-pause]');
     const shots = Array.from(document.querySelectorAll<HTMLImageElement>('[data-pj-shot]'));
@@ -1169,7 +1164,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
       anims.delete(img);
       img.dataset.pjDist = String(dist);
       if (!dist) return;
-      const travel = (dist / SPEED) * 1000;
+      const travel = (dist / SCROLL_SPEED_PX_PER_S) * 1000;
       const total = 2 * travel + 2 * HOLD;
       const o1 = HOLD / total;
       const o2 = (HOLD + travel) / total;

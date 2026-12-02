@@ -44,7 +44,8 @@ const portfolio = defineCollection({
     slug: z.string().regex(/^[a-z0-9-]+$/),
     /** Ordre du carrousel et de la grille (croissant) */
     ordre: z.number(),
-    secteur: z.enum(['sante', 'medico-esthetique', 'bien-etre', 'rh']),
+    /** sante, medico-esthetique, bien-etre, rh, ou autre (projets hors de nos domaines d'expertise) */
+    secteur: z.enum(['sante', 'medico-esthetique', 'bien-etre', 'rh', 'autre']),
     /** Affiche le badge « Projet concept » */
     concept: z.boolean().default(false),
 
