@@ -327,7 +327,10 @@ const variants: { key: 'web' | 'post' | 'doc' | 'card' | 'sign'; name: string }[
       </div>
 
       <div class="md-svc-cta" data-reveal="up">
-        <a class="cta" href={`${base}/contact/`}>Faire le point sur votre marque<CtaIcon /></a>
+        <div class="cta-pair cta-pair--center">
+          <a class="cta" href={`${base}/contact/`}>Faire le point sur votre marque<CtaIcon /></a>
+          <a class="cta cta--line" href={`${base}/portfolio/`}>Découvrir nos identités de marque<CtaIcon /></a>
+        </div>
       </div>
     </div>
   </section>
