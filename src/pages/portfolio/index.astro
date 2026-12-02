@@ -18,9 +18,10 @@ import { NB } from '../../utils/typo';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const SITE_URL = 'https://agence-woop.ca';
 const PAGE_URL = `${SITE_URL}/portfolio/`;
+// Image de partage : la même que le reste du site (image par défaut, 1200 × 630)
+const OG_IMAGE = '/images/og-image.jpg';
 
 const projets = await getProjets();
-const first = projets[0];
 
 // Compteurs des filtres
 const counts = Object.fromEntries(SECTEURS.map((s) => [s.key, projets.filter((p) => p.secteur === s.key).length]));
@@ -46,7 +47,7 @@ const jsonLd = [
           name: p.nom,
           url: `${SITE_URL}/portfolio/${p.slug}/`,
           description: p.descriptionCarte,
-          image: `${SITE_URL}/images/portfolio/${p.slug}/hero.webp`,
+          image: `${SITE_URL}${OG_IMAGE}`,
           genre: secteurLabel(p.secteur),
           creator: { '@id': `${SITE_URL}/#organization`, name: 'Agence WOOP' },
         },
@@ -66,11 +67,7 @@ const jsonLd = [
 <Layout
   title="Portfolio : marques, sites web et réseaux sociaux | Agence WOOP"
   description="Identités de marque, sites web et contenus pour les réseaux sociaux conçus par WOOP pour des entreprises en santé, bien-être, esthétique et RH au Québec."
-  ogImage={first ? `/images/portfolio/${first.slug}/hero.webp` : undefined}
-  ogImageWidth={1440}
-  ogImageHeight={900}
-  ogImageType="image/webp"
-  ogImageAlt={first ? `Aperçu du site ${first.nom}, un projet de l'Agence WOOP` : undefined}
+  ogImage={OG_IMAGE}
   footerCopyright="© 2026 Agence WOOP. Visuels présentés à titre de démonstration, toute réutilisation est interdite."
   jsonLd={jsonLd}
 >

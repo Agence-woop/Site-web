@@ -34,6 +34,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const SITE_URL = 'https://agence-woop.ca';
 const PAGE_URL = `${SITE_URL}/portfolio/${p.slug}/`;
 const secteur = secteurLabel(p.secteur);
+// Image de partage : la même que le reste du site (image par défaut, 1200 × 630)
+const OG_IMAGE = '/images/og-image.jpg';
 const secteurHref = `${base}/portfolio/?secteur=${p.secteur}#projets`;
 const ig = p.profilInstagram;
 
@@ -83,7 +85,7 @@ const jsonLd = [
     description: p.descriptionCarte,
     abstract: p.defi,
     url: PAGE_URL,
-    image: `${SITE_URL}/images/portfolio/${p.slug}/hero.webp`,
+    image: `${SITE_URL}${OG_IMAGE}`,
     inLanguage: 'fr-CA',
     genre: secteur,
     keywords: p.services.join(', '),
@@ -107,11 +109,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
 <Layout
   title={`${p.nom} : identité, site web et réseaux sociaux | Portfolio WOOP`}
   description={description}
-  ogImage={`/images/portfolio/${p.slug}/hero.webp`}
-  ogImageWidth={1440}
-  ogImageHeight={900}
-  ogImageType="image/webp"
-  ogImageAlt={`Page d'accueil du site ${p.nom}, un projet de l'Agence WOOP`}
+  ogImage={OG_IMAGE}
   footerCopyright={`© 2026 Agence WOOP. ${p.nom} est un projet concept. Visuels présentés à titre de démonstration, toute réutilisation est interdite.`}
   jsonLd={jsonLd}
 >
