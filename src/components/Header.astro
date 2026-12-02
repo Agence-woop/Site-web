@@ -248,10 +248,17 @@ const isCurrent = (href?: string) => !!href && href !== `${base}/` && here.start
     list-style: none;
   }
 
+  /* Écart entre un libellé du menu et son chevron : le même pour les entrées dont le chevron est
+     dans le bouton (« Secteurs d'activité », « Services » : gap de .header__link) et pour le Blog,
+     dont le chevron est un bouton à part, à côté du lien (gap de .header__item-head) */
+  .header {
+    --header-chevron-gap: 8px;
+  }
+
   .header__item-head {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--header-chevron-gap);
   }
 
   .header__link {
@@ -261,7 +268,7 @@ const isCurrent = (href?: string) => !!href && href !== `${base}/` && here.start
     transition: color 200ms ease;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--header-chevron-gap);
     padding: 4px 0;
     text-decoration: none;
   }
@@ -306,8 +313,10 @@ const isCurrent = (href?: string) => !!href && href !== `${base}/` && here.start
     border: none;
     color: var(--text-secondary);
     cursor: pointer;
-    padding: 8px;
-    margin: -4px 0 -4px 4px;
+    /* Pas de marge ni de retrait à gauche : le chevron est à --header-chevron-gap du mot « Blog »,
+       comme pour les autres entrées ; la zone cliquable s'étend à droite, en haut et en bas */
+    padding: 8px 10px 8px 0;
+    margin: -4px 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
