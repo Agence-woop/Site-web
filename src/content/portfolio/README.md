@@ -54,7 +54,18 @@ champ manque ou a un mauvais format.
 Points d'attention :
 
 - `ordre` : un nombre ; il règle l'ordre du carrousel, de la grille et du « Projet suivant ».
-- `secteur` : `sante`, `medico-esthetique`, `bien-etre` ou `rh`.
+- `secteur` : une des clés suivantes (filtres de `/portfolio/`, dans cet ordre) :
+
+  | Clé | Libellé |
+  |---|---|
+  | `sante` | Santé & médical |
+  | `medico-esthetique` | Médico-esthétique |
+  | `bien-etre` | Sport & bien-être |
+  | `rh` | Recrutement & RH |
+  | `autre` | Autre (projets hors de nos domaines d'expertise) |
+
+  Un secteur sans projet garde son filtre, avec le message « Les premiers projets de ce secteur
+  arrivent bientôt. »
 - `concept: true` affiche le badge « Projet concept ».
 - `carrousel.logoStyle.fichier`, `polices.titre.fichier`, `polices.texte.fichier` : noms exacts des
   fichiers de `site/fonts/` (une police variable sert pour plusieurs graisses et largeurs).

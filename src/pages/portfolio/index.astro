@@ -160,7 +160,7 @@ const jsonLd = [
           <div class="pf-dots">
             {projets.map((p, i) => (
               <button type="button" class="pf-dots__btn" data-pf-dot={i} aria-label={`Afficher le projet ${i + 1} : ${p.nom}`} aria-current={i === 0 ? 'true' : undefined}>
-                <span aria-hidden="true"></span>
+                <span class="pf-dots__pill" aria-hidden="true"><i class="pf-dots__fill" data-pf-fill></i></span>
               </button>
             ))}
           </div>
@@ -533,20 +533,52 @@ const jsonLd = [
     cursor: pointer;
   }
 
-  .pf-dots__btn span {
+  /* Point inactif : rond gris ; point actif : pilule de 34 px qui se remplit pendant l'affichage
+     de la diapositive (barre de progression du carrousel) */
+  .pf-dots__pill {
+    position: relative;
     display: block;
     width: 10px;
     height: 10px;
+    overflow: hidden;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--text-primary) 35%, transparent);
+    background: rgba(255, 255, 255, 0.3);
     transition: width 300ms ease, background 300ms ease;
   }
 
-  .pf-dots__btn:hover span { background: color-mix(in srgb, var(--text-primary) 65%, transparent); }
+  .pf-dots__btn:hover .pf-dots__pill { background: rgba(255, 255, 255, 0.55); }
 
-  .pf-dots__btn[aria-current] span {
+  .pf-dots__btn[aria-current] .pf-dots__pill,
+  .pf-dots__btn[aria-current]:hover .pf-dots__pill {
     width: 34px;
-    background: var(--woop-pink);
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  /* Remplissage : le dégradé WOOP couvre toute la longueur de la pilule (34 px) dès le départ et
+     se dévoile de gauche à droite (clip-path, jamais scaleX qui comprimerait le dégradé). Durée :
+     --pf-delay, la même que le minuteur du carrousel ; la fin de l'animation fait passer à la
+     diapositive suivante (script), la barre est donc pleine au moment exact du changement. */
+  .pf-dots__fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #fa6244, #e62b7f);
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .pf-dots__btn[aria-current] .pf-dots__fill {
+    animation: pf-fill var(--pf-delay, 3500ms) linear forwards;
+  }
+
+  /* Pause (bouton, onglet caché, focus clavier) : le remplissage se fige là où il en est */
+  .pf-car.is-paused .pf-dots__fill { animation-play-state: paused; }
+
+  @keyframes pf-fill {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
   }
 
   /* ===== FILTRES ===== */
@@ -721,7 +753,13 @@ const jsonLd = [
     .pf-car.is-ready .pf-slide.is-active,
     .pf-btn-white,
     .pf-card__frame,
-    .pf-dots__btn span { transition: none; }
+    .pf-dots__pill { transition: none; }
+
+    /* Pas d'animation : la pilule active reste pleine */
+    .pf-dots__btn[aria-current] .pf-dots__fill {
+      animation: none;
+      clip-path: inset(0 0 0 0);
+    }
 
     .pf-btn-white:hover,
     .pf-card:hover .pf-card__frame { transform: none; }
@@ -730,9 +768,14 @@ const jsonLd = [
 
 <script>
   // Carrousel des projets.
-  // - Fondu, une diapositive toutes les 3,5 s ; pas de pause au survol.
+  // - Fondu, une diapositive toutes les 3,5 s (DELAY) ; pas de pause au survol.
+  // - Pilule de progression : l'animation CSS de remplissage du point actif dure DELAY, et c'est sa
+  //   fin (animationend) qui fait passer à la diapositive suivante : la barre est pleine au moment
+  //   exact du changement. La pause fige le remplissage (animation-play-state), la lecture reprend
+  //   là où il s'était arrêté ; un clic sur un chevron ou un point le redémarre à zéro.
   // - Bouton pause / lecture (aria-pressed et aria-label tenus à jour). Démarre en pause avec
-  //   prefers-reduced-motion. Arrêt quand l'onglet est caché, reprise à son retour.
+  //   prefers-reduced-motion (pilule pleine, sans animation ; en lecture, un minuteur prend le relais).
+  //   Arrêt quand l'onglet est caché, reprise à son retour.
   // - Clavier : flèches gauche / droite (et Début / Fin) quand le focus est dans le carrousel ;
   //   défilement suspendu tant qu'un élément du carrousel a le focus clavier.
   // - Diapositives masquées : inert (leurs liens ne sont pas atteignables).
@@ -741,15 +784,29 @@ const jsonLd = [
     if (!root) return;
     const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-pf-slide]'));
     const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pf-dot]'));
+    const fills = Array.from(root.querySelectorAll<HTMLElement>('[data-pf-fill]'));
     const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pf-pause]');
     const track = root.querySelector<HTMLElement>('[data-pf-track]');
     if (slides.length < 2) return;
 
     const DELAY = 3500;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.style.setProperty('--pf-delay', `${DELAY}ms`);
     let index = 0;
     let timer = 0;
-    let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let paused = reduce;
     let keyboardFocus = false;
+
+    const running = () => !paused && !document.hidden && !keyboardFocus;
+
+    // Remplissage du point actif repris à zéro
+    const restartFill = () => {
+      const f = fills[index];
+      if (!f) return;
+      f.style.animation = 'none';
+      void f.offsetWidth;
+      f.style.animation = '';
+    };
 
     const show = (n: number) => {
       index = (n + slides.length) % slides.length;
@@ -760,16 +817,24 @@ const jsonLd = [
         s.setAttribute('aria-hidden', String(!on));
       });
       dots.forEach((d, k) => (k === index ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+      restartFill();
     };
 
-    const schedule = () => {
+    // En marche ou figé ; sans animation (mouvement réduit), un minuteur fait avancer le carrousel
+    const update = () => {
+      root.classList.toggle('is-paused', !running());
       window.clearTimeout(timer);
-      if (paused || document.hidden || keyboardFocus) return;
-      timer = window.setTimeout(() => {
-        show(index + 1);
-        schedule();
-      }, DELAY);
+      if (reduce && running()) timer = window.setTimeout(() => { show(index + 1); update(); }, DELAY);
     };
+
+    fills.forEach((f, k) =>
+      f.addEventListener('animationend', () => {
+        if (k === index && running()) show(index + 1);
+      }),
+    );
+
+    // Changement manuel : remplissage à zéro sur la nouvelle diapositive
+    const go = (n: number) => { show(n); update(); };
 
     const setPaused = (p: boolean) => {
       paused = p;
@@ -777,12 +842,12 @@ const jsonLd = [
       pauseBtn?.setAttribute('aria-label', p ? 'Reprendre le défilement des projets' : 'Mettre en pause le défilement des projets');
       // En pause, les changements de diapositive sont annoncés
       track?.setAttribute('aria-live', p ? 'polite' : 'off');
-      schedule();
+      update();
     };
 
-    root.querySelector('[data-pf-prev]')?.addEventListener('click', () => { show(index - 1); schedule(); });
-    root.querySelector('[data-pf-next]')?.addEventListener('click', () => { show(index + 1); schedule(); });
-    dots.forEach((d, k) => d.addEventListener('click', () => { show(k); schedule(); }));
+    root.querySelector('[data-pf-prev]')?.addEventListener('click', () => go(index - 1));
+    root.querySelector('[data-pf-next]')?.addEventListener('click', () => go(index + 1));
+    dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
     pauseBtn?.addEventListener('click', () => setPaused(!paused));
 
     root.addEventListener('keydown', (e) => {
@@ -794,22 +859,21 @@ const jsonLd = [
       };
       if (!(e.key in keys)) return;
       e.preventDefault();
-      show(keys[e.key]());
-      schedule();
+      go(keys[e.key]());
     });
 
     root.addEventListener('focusin', (e) => {
       keyboardFocus = (e.target as Element).matches(':focus-visible');
-      schedule();
+      update();
     });
     root.addEventListener('focusout', (e) => {
       if (!root.contains(e.relatedTarget as Node | null)) {
         keyboardFocus = false;
-        schedule();
+        update();
       }
     });
 
-    document.addEventListener('visibilitychange', schedule);
+    document.addEventListener('visibilitychange', update);
 
     root.classList.add('is-ready');
     show(0);

@@ -10,6 +10,8 @@ export const SECTEURS: { key: SecteurKey; label: string }[] = [
   { key: 'medico-esthetique', label: 'Médico-esthétique' },
   { key: 'bien-etre', label: 'Sport & bien-être' },
   { key: 'rh', label: 'Recrutement & RH' },
+  // Projets hors de nos domaines d'expertise
+  { key: 'autre', label: 'Autre' },
 ];
 
 export const secteurLabel = (key: SecteurKey): string => SECTEURS.find((s) => s.key === key)?.label ?? key;
