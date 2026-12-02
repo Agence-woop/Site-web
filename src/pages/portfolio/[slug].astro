@@ -617,6 +617,11 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     }
 
     .pj-phone { scroll-snap-align: center; }
+
+    /* Sans ombre portée ici : le conteneur qui défile (overflow-x: auto, donc aussi overflow-y)
+       rognait l'ombre des téléphones (0 30px 60px) à 24 px sous eux, ce qui dessinait une bande
+       sombre à bord net sur toute la largeur, en bas de la section. */
+    .pj-phones .pj-phone { box-shadow: none; }
   }
 
   @media (max-width: 1099px) and (min-width: 768px) {
