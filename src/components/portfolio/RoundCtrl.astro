@@ -1,0 +1,67 @@
+---
+// Petit bouton rond des contrôles du portfolio : rond de 30 px, contour fin, icône claire, fond
+// transparent. Utilisé pour les chevrons et la pause du carrousel de /portfolio/, et pour la pause
+// des écrans de la section 01 des pages projet.
+// - kind : prev | next (chevrons) ou pause (pause / lecture selon aria-pressed, tenu à jour par le
+//   script de la page).
+// - label : nom accessible (aria-label). Les autres attributs (data-*, aria-pressed…) sont reposés
+//   sur le bouton.
+interface Props {
+  kind: 'prev' | 'next' | 'pause';
+  label: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { kind, label, class: className, ...rest } = Astro.props;
+---
+<button type="button" class:list={['pf-ctl', className]} aria-label={label} {...rest}>
+  {kind === 'prev' && (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+  )}
+  {kind === 'next' && (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+  )}
+  {kind === 'pause' && (
+    <>
+      <svg class="pf-ctl__ic pf-ctl__ic--pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx="0.8" fill="currentColor" /><rect x="7.4" y="1.5" width="2.6" height="9" rx="0.8" fill="currentColor" /></svg>
+      <svg class="pf-ctl__ic pf-ctl__ic--play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z" fill="currentColor" /></svg>
+    </>
+  )}
+</button>
+
+<style>
+  .pf-ctl {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--text-primary) 35%, transparent);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 200ms ease, border-color 200ms ease;
+  }
+
+  .pf-ctl:hover {
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+  }
+
+  .pf-ctl:focus-visible {
+    outline: 2px solid var(--woop-pink);
+    outline-offset: 3px;
+  }
+
+  .pf-ctl__ic--play { display: none; }
+  .pf-ctl[aria-pressed='true'] .pf-ctl__ic--play { display: block; }
+  .pf-ctl[aria-pressed='true'] .pf-ctl__ic--pause { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pf-ctl { transition: none; }
+  }
+</style>

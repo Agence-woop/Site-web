@@ -12,11 +12,6 @@ interface Props {
   articlePublishedTime?: string;
   articleAuthor?: string;
   jsonLd?: Record<string, unknown>[];
-  /** Image Open Graph autre que les visuels 1200 × 630 en JPEG du site (portfolio : WebP 1440 × 900) */
-  ogImageWidth?: number;
-  ogImageHeight?: number;
-  ogImageType?: string;
-  ogImageAlt?: string;
   /** Début de la ligne du bas du pied de page (« © 2026 Agence WOOP » par défaut) */
   footerCopyright?: string;
 }
@@ -29,10 +24,6 @@ const {
   articlePublishedTime,
   articleAuthor,
   jsonLd,
-  ogImageWidth = 1200,
-  ogImageHeight = 630,
-  ogImageType = 'image/jpeg',
-  ogImageAlt,
   footerCopyright,
 } = Astro.props;
 
@@ -195,10 +186,10 @@ const ogImageUrl = ogImage ? `${SITE_CANONICAL_BASE}${stripBase(ogImage)}` : und
   {ogImageUrl && (
     <>
       <meta property="og:image" content={ogImageUrl} />
-      <meta property="og:image:width" content={String(ogImageWidth)} />
-      <meta property="og:image:height" content={String(ogImageHeight)} />
-      <meta property="og:image:type" content={ogImageType} />
-      <meta property="og:image:alt" content={ogImageAlt ?? OG_IMAGE_ALT} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:alt" content={OG_IMAGE_ALT} />
     </>
   )}
 
@@ -208,7 +199,7 @@ const ogImageUrl = ogImage ? `${SITE_CANONICAL_BASE}${stripBase(ogImage)}` : und
   {ogImageUrl && (
     <>
       <meta name="twitter:image" content={ogImageUrl} />
-      <meta name="twitter:image:alt" content={ogImageAlt ?? OG_IMAGE_ALT} />
+      <meta name="twitter:image:alt" content={OG_IMAGE_ALT} />
     </>
   )}
 

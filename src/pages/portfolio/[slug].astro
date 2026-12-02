@@ -12,6 +12,7 @@ import Breadcrumb from '../../components/portfolio/Breadcrumb.astro';
 import Laptop from '../../components/portfolio/Laptop.astro';
 import Phone from '../../components/portfolio/Phone.astro';
 import Protect from '../../components/portfolio/Protect.astro';
+import RoundCtrl from '../../components/portfolio/RoundCtrl.astro';
 import { SIZES, fontFaces, fontFamily, getProjets, img, imageEdgeColor, imageSize, projetHref, secteurLabel, type Projet } from '../../data/portfolio';
 import { NB } from '../../utils/typo';
 
@@ -33,6 +34,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const SITE_URL = 'https://agence-woop.ca';
 const PAGE_URL = `${SITE_URL}/portfolio/${p.slug}/`;
 const secteur = secteurLabel(p.secteur);
+// Image de partage : la même que le reste du site (image par défaut, 1200 × 630)
+const OG_IMAGE = '/images/og-image.jpg';
 const secteurHref = `${base}/portfolio/?secteur=${p.secteur}#projets`;
 const ig = p.profilInstagram;
 
@@ -82,7 +85,7 @@ const jsonLd = [
     description: p.descriptionCarte,
     abstract: p.defi,
     url: PAGE_URL,
-    image: `${SITE_URL}/images/portfolio/${p.slug}/hero.webp`,
+    image: `${SITE_URL}${OG_IMAGE}`,
     inLanguage: 'fr-CA',
     genre: secteur,
     keywords: p.services.join(', '),
@@ -106,11 +109,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
 <Layout
   title={`${p.nom} : identité, site web et réseaux sociaux | Portfolio WOOP`}
   description={description}
-  ogImage={`/images/portfolio/${p.slug}/hero.webp`}
-  ogImageWidth={1440}
-  ogImageHeight={900}
-  ogImageType="image/webp"
-  ogImageAlt={`Page d'accueil du site ${p.nom}, un projet de l'Agence WOOP`}
+  ogImage={OG_IMAGE}
   footerCopyright={`© 2026 Agence WOOP. ${p.nom} est un projet concept. Visuels présentés à titre de démonstration, toute réutilisation est interdite.`}
   jsonLd={jsonLd}
 >
@@ -131,10 +130,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
           </div>
           <h1 class="pj-h1">{p.nom}</h1>
           <p class="pj-accroche">{p.accroche}</p>
-          <p class="pj-lieu">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
-            {p.lieu}
-          </p>
+          <p class="pj-lieu">{p.lieu}</p>
         </div>
         <div class="pj-hero__defi">
           <p>{p.defi}</p>
@@ -151,15 +147,8 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     <div class="container">
       <SectionHead over="01 · Site web">{p.siteTitre}</SectionHead>
 
-      {v0 && (
-        <div class="pj-seg" role="group" aria-label="Version du site affichée" data-pj-seg>
-          {variantes.map((v, i) => (
-            <button type="button" class="pj-seg__btn" data-pj-variant={v.cle} data-pj-label={v.libelle} aria-pressed={i === 0 ? 'true' : 'false'}>{v.libelle}</button>
-          ))}
-        </div>
-      )}
-
-      <div class="pj-screens" data-reveal="up">
+      <!-- Écrans affichés tout de suite : chargement prioritaire, sans animation d'apparition -->
+      <div class="pj-screens" data-pj-screens>
         <Laptop class="pj-laptop" domain={p.domaine}>
           <div class="pj-scroll pj-scroll--desktop">
             <img
@@ -167,7 +156,8 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
               alt={`Site ${p.nom} sur ordinateur, page d'accueil complète${v0 ? ` (version ${v0.libelle.toLowerCase()})` : ''}`}
               width={desktopSize.width}
               height={desktopSize.height}
-              loading="lazy"
+              loading="eager"
+              fetchpriority="high"
               decoding="async"
               draggable="false"
               data-pf-protect
@@ -183,7 +173,8 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
               alt={`Site ${p.nom} sur téléphone, page d'accueil complète${v0 ? ` (version ${v0.libelle.toLowerCase()})` : ''}`}
               width={mobileSize.width}
               height={mobileSize.height}
-              loading="lazy"
+              loading="eager"
+              fetchpriority="high"
               decoding="async"
               draggable="false"
               data-pf-protect
@@ -193,7 +184,18 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
           </div>
         </Phone>
       </div>
-      <p class="pj-note">Survolez un écran pour mettre le défilement en pause.</p>
+
+      <!-- Contrôles sous les écrans : Jour / Soir à gauche (s'il y a des variantes), pause à droite -->
+      <div class="pj-ctrls">
+        {v0 && (
+          <div class="pj-seg" role="group" aria-label="Version du site affichée" data-pj-seg>
+            {variantes.map((v, i) => (
+              <button type="button" class="pj-seg__btn" data-pj-variant={v.cle} data-pj-label={v.libelle} aria-pressed={i === 0 ? 'true' : 'false'}>{v.libelle}</button>
+            ))}
+          </div>
+        )}
+        <RoundCtrl kind="pause" label="Mettre en pause le défilement des écrans" class="pj-ctrls__pause" data-pj-pause aria-pressed="false" />
+      </div>
     </div>
   </section>
 
@@ -298,7 +300,6 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
       <SectionHead over="03 · Univers de marque">{p.universTitre}</SectionHead>
 
       <figure class="uv" data-reveal="up" aria-label={`${p.nom} · Univers de marque`}>
-        <div class="uv__bar" aria-hidden="true">{p.nom} · Univers de marque</div>
         <div class="uv__in" style={`--uv-bg:${universFond};--uv-fg:${universTexte}`}>
           <div class="uv__content">
             <ul class="uv-logos">
@@ -393,6 +394,13 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
   .hp-hero + .hp-block,
   .hp-block + .hp-block { margin-top: var(--home-section-gap); }
 
+  /* Section 01 remontée : écart réduit entre le hero et les écrans du site */
+  .hp-hero + #site-web { margin-top: 56px; }
+
+  @media (min-width: 1024px) {
+    .hp-hero + #site-web { margin-top: 72px; }
+  }
+
   p { text-wrap: pretty; }
 
   /* ===== HERO ===== */
@@ -412,7 +420,8 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     .pj-hero__grid {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 64px;
-      align-items: end;
+      /* Les deux blocs face à face : le défi centré sur la hauteur de l'identité */
+      align-items: center;
     }
   }
 
@@ -465,15 +474,11 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
   }
 
   .pj-lieu {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
     margin-top: 10px;
     font-size: 15px;
     color: var(--text-secondary);
   }
 
-  .pj-lieu svg { color: color-mix(in srgb, var(--woop-pink) 70%, var(--text-primary)); }
 
   .pj-hero__defi p {
     font-size: 18px;
@@ -501,10 +506,19 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
   }
 
   /* ===== 01 · SITE WEB ===== */
+  /* Ligne de contrôles sous les écrans */
+  .pj-ctrls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .pj-ctrls :global(.pj-ctrls__pause) { margin-left: auto; }
+
   .pj-seg {
     display: inline-flex;
     gap: 4px;
-    margin-bottom: 24px;
     padding: 4px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.05);
@@ -568,39 +582,17 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     .pj-phone-site { flex: none; }
   }
 
-  /* Capture pleine page : défilement lent, aller-retour, en pause au survol */
+  /* Capture pleine page : défilement piloté par le script (vitesse constante, arrêt exact en bas) */
   .pj-scroll {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    container-type: size;
   }
 
   .pj-scroll img {
     width: 100%;
     height: auto;
     will-change: transform;
-    animation: pj-scroll 46s ease-in-out infinite alternate;
-  }
-
-  .pj-scroll--mobile img { animation-duration: 52s; }
-
-  .pj-scroll:hover img { animation-play-state: paused; }
-
-  @keyframes pj-scroll {
-    0%, 4% { transform: translateY(0); }
-    96%, 100% { transform: translateY(calc(-100% + 100cqh)); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pj-scroll img { animation: none; }
-  }
-
-  .pj-note {
-    margin-top: 18px;
-    font-size: 13px;
-    color: var(--text-muted);
-    text-align: center;
   }
 
   /* ===== 02 · RÉSEAUX SOCIAUX ===== */
@@ -913,8 +905,8 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
   }
 
   /* ===== 03 · UNIVERS DE MARQUE : écran d'ordinateur simulé =====
-     Cadre identique à l'écran de la section 01 (#16161E, filet 1 px, ombre légère), coins de 16 px,
-     barre de titre de 40 px sans les 3 ronds. Intérieur : fond clair de la marque, toutes les tailles
+     Cadre identique à l'écran de la section 01 (#16161E, filet 1 px, ombre légère), coins de 16 px
+     (10 px sur mobile), sans barre de titre : le contenu commence directement. Intérieur : fond clair de la marque, toutes les tailles
      en cqw (container-type: inline-size), mêmes colonnes à toutes les largeurs. */
   .uv {
     margin: 0;
@@ -925,26 +917,8 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
   }
 
-  .uv__bar {
-    display: flex;
-    align-items: center;
-    height: 40px;
-    padding: 0 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    font-size: 12px;
-    line-height: 1;
-    white-space: nowrap;
-    color: #6e6e7a;
-  }
-
   @media (max-width: 600px) {
     .uv { border-radius: 10px; }
-
-    .uv__bar {
-      height: 22px;
-      padding: 0 9px;
-      font-size: 9px;
-    }
   }
 
   /* Zone intérieure : conteneur de requête (1cqw = 1 % de sa largeur). Un élément ne se mesure pas
@@ -1169,13 +1143,81 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
 </style>
 
 <script>
-  // Bouton segmenté des captures (p. ex. Jour / Soir) : change les 2 captures et leur texte
-  // alternatif ; les captures reprennent leur défilement depuis le haut.
+  // Section 01 : défilement des captures pleine page, à vitesse constante sur toutes les pages.
+  // - Distance = hauteur réelle de l'image affichée − hauteur de l'écran : l'image s'arrête
+  //   exactement en bas, jamais au-delà, puis remonte. Durée = distance ÷ vitesse (40 px/s, la même
+  //   vitesse à l'œil pour l'ordinateur et le téléphone), avec un temps d'arrêt en haut et en bas.
+  // - Calculé une fois l'image chargée, recalculé au redimensionnement (la position en cours est
+  //   gardée) et au changement Jour / Soir (le défilement repart du haut).
+  // - Pas de pause au survol. Bouton pause / lecture commun aux deux écrans (aria-pressed et
+  //   aria-label tenus à jour). Avec prefers-reduced-motion, les écrans restent arrêtés (en haut)
+  //   jusqu'à ce que le visiteur appuie sur Lecture.
   (function () {
+    const SPEED = 40; // px par seconde
+    const HOLD = 1500; // ms d'arrêt en haut et en bas
+    const pauseBtn = document.querySelector<HTMLButtonElement>('[data-pj-pause]');
+    const shots = Array.from(document.querySelectorAll<HTMLImageElement>('[data-pj-shot]'));
+    let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const anims = new Map<HTMLImageElement, Animation>();
+
+    const build = (img: HTMLImageElement, keepProgress: boolean) => {
+      const box = img.parentElement as HTMLElement;
+      const dist = Math.max(0, Math.round(img.offsetHeight - box.clientHeight));
+      const old = anims.get(img);
+      const progress = keepProgress && old && old.effect ? Number(old.effect.getComputedTiming().progress ?? 0) : 0;
+      old?.cancel();
+      anims.delete(img);
+      img.dataset.pjDist = String(dist);
+      if (!dist) return;
+      const travel = (dist / SPEED) * 1000;
+      const total = 2 * travel + 2 * HOLD;
+      const o1 = HOLD / total;
+      const o2 = (HOLD + travel) / total;
+      const o3 = (2 * HOLD + travel) / total;
+      const anim = img.animate(
+        [
+          { transform: 'translateY(0)', offset: 0 },
+          { transform: 'translateY(0)', offset: o1 },
+          { transform: `translateY(${-dist}px)`, offset: o2 },
+          { transform: `translateY(${-dist}px)`, offset: o3 },
+          { transform: 'translateY(0)', offset: 1 },
+        ],
+        { duration: total, iterations: Infinity, easing: 'linear' },
+      );
+      anim.currentTime = progress * total;
+      if (paused) anim.pause();
+      anims.set(img, anim);
+    };
+
+    const whenLoaded = (img: HTMLImageElement, fn: () => void) => {
+      if (img.complete && img.naturalHeight) fn();
+      else img.addEventListener('load', fn, { once: true });
+    };
+
+    shots.forEach((img) => whenLoaded(img, () => build(img, false)));
+
+    // Redimensionnement : nouvelle distance, même position relative
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => shots.forEach((img) => img.complete && build(img, true)));
+    });
+    shots.forEach((img) => ro.observe(img.parentElement as HTMLElement));
+
+    const setPaused = (p: boolean) => {
+      paused = p;
+      pauseBtn?.setAttribute('aria-pressed', String(p));
+      pauseBtn?.setAttribute('aria-label', p ? 'Reprendre le défilement des écrans' : 'Mettre en pause le défilement des écrans');
+      anims.forEach((a) => (p ? a.pause() : a.play()));
+    };
+    pauseBtn?.addEventListener('click', () => setPaused(!paused));
+    setPaused(paused);
+
+    // Bouton segmenté des captures (p. ex. Jour / Soir) : change les 2 captures et leur texte
+    // alternatif ; le défilement repart du haut une fois la nouvelle image chargée.
     const seg = document.querySelector<HTMLElement>('[data-pj-seg]');
     if (!seg) return;
     const buttons = Array.from(seg.querySelectorAll<HTMLButtonElement>('[data-pj-variant]'));
-    const shots = Array.from(document.querySelectorAll<HTMLImageElement>('img[data-pj-src]'));
     buttons.forEach((btn) =>
       btn.addEventListener('click', () => {
         const key = btn.dataset.pjVariant!;
@@ -1183,13 +1225,11 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
         shots.forEach((shot) => {
           const map = Object.fromEntries((shot.dataset.pjSrc ?? '').split('|').map((kv) => kv.split('=')));
-          if (!map[key]) return;
+          if (!map[key] || shot.getAttribute('src') === map[key]) return;
+          anims.get(shot)?.cancel();
           shot.src = map[key];
           shot.alt = shot.alt.replace(/\(version [^)]*\)/, `(version ${label})`);
-          // Le défilement repart du haut
-          shot.style.animation = 'none';
-          void shot.offsetWidth;
-          shot.style.animation = '';
+          whenLoaded(shot, () => build(shot, false));
         });
       }),
     );
