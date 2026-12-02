@@ -5,6 +5,7 @@ import SectionHead from '../components/SectionHead.astro';
 import VisibilityTeaser from '../components/VisibilityTeaser.astro';
 import FinalBand from '../components/FinalBand.astro';
 import StickyBar from '../components/StickyBar.astro';
+import CtaIcon from '../components/CtaIcon.astro';
 import BrandLogo from '../components/BrandLogo.astro';
 import ServiceHero from '../components/services/ServiceHero.astro';
 import AudienceCard from '../components/services/AudienceCard.astro';
@@ -369,6 +370,11 @@ const calendar: { net?: NetKey; label?: string }[] = [
         {faces.map((f) => (
           <div class:list={['rs-pt', `rs-pt--${f.key}`]}><span class="rs-pt__ph"><Silhouette name={f.sil} /></span><b>{f.name}</b><small>{f.role}</small></div>
         ))}
+      </div>
+    </div>
+    <div class="container">
+      <div class="rs-face__cta" data-reveal="up">
+        <a class="cta cta--line" href={`${base}/portfolio/`}>Voir des exemples de fils Instagram<CtaIcon /></a>
       </div>
     </div>
   </section>
@@ -1185,6 +1191,17 @@ const calendar: { net?: NetKey; label?: string }[] = [
       align-items: center;
       gap: 50px;
     }
+  }
+
+  /* Bouton de fin de section, centré sous le texte et les visages (mêmes marges que .md-svc-cta) */
+  .rs-face__cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 34px;
+  }
+
+  @media (min-width: 900px) {
+    .rs-face__cta { margin-top: 44px; }
   }
 
   .rs-face__head {

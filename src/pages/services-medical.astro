@@ -183,11 +183,11 @@ const steps = [
   <!-- 1. HERO (sans data-reveal) -->
   <ServiceHero
     pill="Santé & Médical"
-    sub="Stratégie, image de marque, acquisition de patients et expérience patient. Pour les cliniques privées, les cabinets dentaires, les centres médico-esthétiques et les professionnels de la santé qui veulent attirer les bons patients, et les fidéliser."
     strong="Votre équipe marketing santé, sans avoir à l'embaucher."
     primary={{ href: `${base}/contact/`, label: 'Réserver un appel découverte' }}
     secondary={{ href: '#services', label: 'Nos services' }}
   >
+    <Fragment slot="sub">Stratégie, image de marque, acquisition de patients et expérience patient. Pour les cliniques privées, les cabinets dentaires, les centres médico-esthétiques (<a href={`${base}/portfolio/gaia/`}>voir un exemple en médico-esthétique</a>) et les professionnels de la santé qui veulent attirer les bons patients, et les fidéliser.</Fragment>
     <Fragment slot="title">Le marketing médical, pensé par quelqu'un qui a <span class="gradient-accent hp-kw">dirigé des cliniques privées au Québec.</span></Fragment>
 
     <Fragment slot="visual">

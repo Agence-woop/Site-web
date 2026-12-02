@@ -619,7 +619,8 @@ async function blogPager(browser, base) {
 // des bandes finales (AvatarStack, FinalBand), du formulaire de contact, des JSON-LD et de toute
 // autre page.
 // Pages du portfolio (/portfolio/…) : « Gaïa » y est aussi le nom d'un projet client (clinique
-// médico-esthétique), homonyme de la mascotte. Le nom n'y est donc pas compté ; on y vérifie
+// médico-esthétique), homonyme de la mascotte. Les liens vers ce projet (href /portfolio/gaia/),
+// sur les autres pages, ne sont pas comptés non plus. Le nom n'y est donc pas compté ; on y vérifie
 // seulement que la mascotte elle-même (sa photo /images/gaia.webp, « mascotte », « bouledogue »)
 // n'y apparaît pas, ni dans les JSON-LD.
 async function mascot(browser, base, dist) {
@@ -647,7 +648,8 @@ async function mascot(browser, base, dist) {
       const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT | NodeFilter.SHOW_COMMENT);
       for (let n = walker.currentNode; n; n = walker.nextNode()) {
         const el = n.nodeType === 1 ? n : n.parentElement;
-        const what = n.nodeType === 1 ? ([...n.attributes].map((a) => a.value).find((v) => re.test(v)) || null) : (re.test(n.nodeValue) ? n.nodeValue.trim() : null);
+        // Un lien vers la page du projet Gaïa du portfolio (/portfolio/gaia/) n'est pas la mascotte
+        const what = n.nodeType === 1 ? ([...n.attributes].filter((a) => !(a.name === 'href' && /\/portfolio\//.test(a.value))).map((a) => a.value).find((v) => re.test(v)) || null) : (re.test(n.nodeValue) ? n.nodeValue.trim() : null);
         if (!what) continue;
         hits.push({ ok: allowed.some((s) => el.closest(s)), tag: el.tagName.toLowerCase(), what: what.slice(0, 60) });
       }

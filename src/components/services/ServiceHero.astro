@@ -29,7 +29,8 @@ interface Link {
 
 interface Props {
   pill: string;
-  sub: string;
+  /** Sous-titre en texte simple ; ou l'emplacement « sub » s'il contient un lien */
+  sub?: string;
   strong: string;
   primary: Link;
   secondary: Link;
@@ -46,7 +47,11 @@ const scope = parentScope(rest);
     <div class="md-hero__text">
       <HeroPill label={pill} />
       <h1 class="md-hero__title"><slot name="title" /></h1>
-      <p class="md-hero__sub" set:html={text(sub)} />
+      {Astro.slots.has('sub') ? (
+        <p class="md-hero__sub"><slot name="sub" /></p>
+      ) : (
+        <p class="md-hero__sub" set:html={text(sub ?? '')} />
+      )}
       <p class="md-hero__strong"><strong set:html={text(strong)} /></p>
       <div class:list={['hp-acts', { 'hp-acts--center': !split }, 'md-hero__acts']}>
         <a class="cta" href={primary.href}><Fragment set:html={text(primary.label)} /><CtaIcon /></a>
@@ -154,6 +159,26 @@ const scope = parentScope(rest);
   .md-hero__title :global(.hp-kw) {
     letter-spacing: 1px;
     padding: 0 0.04em;
+  }
+
+  /* Lien dans le sous-titre : souligné en rose pour se distinguer du texte */
+  .md-hero__sub :global(a) {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--woop-pink) 70%, transparent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  .md-hero__sub :global(a:hover),
+  .md-hero__sub :global(a:focus-visible) {
+    text-decoration-color: var(--woop-pink);
+  }
+
+  .md-hero__sub :global(a:focus-visible) {
+    outline: 2px solid var(--woop-pink);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   .md-hero__sub {

@@ -286,6 +286,27 @@ ul {
   height: 34px;
 }
 
+/* ----- Paire de boutons .cta (plein + contour) : côte à côte ; sur téléphone, empilés en pleine
+   largeur, dans l'ordre du HTML (le bouton plein en premier). Mise en page seulement. ----- */
+.cta-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cta-pair--center { justify-content: center; }
+
+@media (max-width: 599px) {
+  /* align-self : pleine largeur même dans un parent qui centre ses enfants (.md-svc-cta) */
+  .cta-pair {
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch;
+  }
+
+  .cta-pair .cta { justify-content: space-between; }
+}
+
 /* ----- Cartes vitrées à filet dégradé (cartes, tuiles, bloc portrait, étapes) ----- */
 .md-glass {
   position: relative;
