@@ -22,6 +22,8 @@
 //   avatar.webp          160 × 160, q80
 //   logo-1, 2, 3.webp    les 3 cartes de la page « 01 · Le logo » de la charte (page 2 du PDF),
 //                        rendue à 200 dpi avec pdftoppm, puis découpées ; 900 px de large max., q85
+//                        (une carte presque de la couleur de la page est retrouvée avec un seuil
+//                        plus fin, seulement si le seuil normal ne trouve pas ses bords)
 //
 // Vidéo d'ouverture (facultative : dossier portfolio-sources/<slug>/video/, champ « video » de la
 // fiche), copiée sans réencodage :
@@ -151,17 +153,34 @@ function findCards(data, width, height, channels) {
   const bottom = groups[1].end;
   if (bottom - top < height * 0.15) throw new Error('rangée de cartes logo trop basse');
 
-  // 2. Bords verticaux sur une ligne proche du haut des cartes
+  // 2. Bords verticaux sur une ligne proche du haut des cartes. Une carte presque de la couleur de
+  //    la page (p. ex. le symbole de Mandat sur un vert très pâle) peut avoir un bord trop doux pour
+  //    le seuil TOL : seulement dans ce cas, la même ligne est relue avec des seuils plus fins, et
+  //    le premier qui donne exactement 6 bords est retenu (les autres chartes ne changent pas).
   const y = top + Math.round((bottom - top) * 0.06);
-  const xs = [];
-  for (let x = 1; x < width; x++) if (diff(y * width + x, y * width + x - 1)) xs.push(x);
-  const cols = [];
-  for (const x of xs) {
-    const c = cols.at(-1);
-    if (c && x - c.end <= 8) c.end = x;
-    else cols.push({ start: x, end: x });
+  const columns = (tol) => {
+    const xs = [];
+    for (let x = 1; x < width; x++) {
+      const i = (y * width + x) * channels;
+      const j = i - channels;
+      if (Math.max(Math.abs(data[i] - data[j]), Math.abs(data[i + 1] - data[j + 1]), Math.abs(data[i + 2] - data[j + 2])) > tol) xs.push(x);
+    }
+    const cols = [];
+    for (const x of xs) {
+      const c = cols.at(-1);
+      if (c && x - c.end <= 8) c.end = x;
+      else cols.push({ start: x, end: x });
+    }
+    return cols;
+  };
+  let cols = columns(TOL);
+  const first = cols.length;
+  for (const tol of [6, 4, 3, 2]) {
+    if (cols.length === 6) break;
+    cols = columns(tol);
+    if (cols.length === 6) console.log(`  · bords des cartes logo retrouvés avec un seuil de ${tol} (au lieu de ${TOL})`);
   }
-  if (cols.length !== 6) throw new Error(`${cols.length} bords verticaux trouvés au lieu de 6`);
+  if (cols.length !== 6) throw new Error(`${first} bords verticaux trouvés au lieu de 6`);
 
   return [0, 2, 4].map((k) => ({
     left: cols[k].start,

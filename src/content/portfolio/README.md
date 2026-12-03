@@ -46,7 +46,9 @@ node scripts/portfolio-images.mjs <slug>
 
 **Contrôler visuellement** `hero.webp` et `hero-mobile.webp` (le titre et l'élément principal,
 p. ex. la barre ou le bouton de réservation, doivent être dans le cadre) et les 3 `logo-*.webp` (cartes entières, sans bord de page). Si la page des
-logos n'a pas 3 cartes en rangée, le script s'arrête avec un message.
+logos n'a pas 3 cartes en rangée, le script s'arrête avec un message. Une carte presque de la
+couleur de la page (p. ex. le symbole de Mandat sur un vert très pâle) est retrouvée avec un seuil
+plus fin ; le script l'indique par une ligne « bords des cartes logo retrouvés avec un seuil de … ».
 Dans l'écran « Univers de marque », chaque carte garde ses proportions dans sa case : le reste de
 la case prend la couleur de la carte, ou prolonge ses bords si elle est en dégradé (le symbole
 d'Odéa, par exemple). Seuls les fichiers servis par le portfolio sont traités : les autres dossiers
