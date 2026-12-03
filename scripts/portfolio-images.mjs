@@ -8,6 +8,7 @@
 //   public/images/portfolio/<slug>/   images WebP, sans métadonnées, aux noms fixes ci-dessous
 //   public/fonts/portfolio/<slug>/    polices de la marque et leurs fichiers de licence
 //   src/content/portfolio/<slug>/profil.txt   copie du profil Instagram (données de la fiche)
+//   public/videos/portfolio/<slug>/   vidéo d'ouverture, seulement si les sources ont un dossier video/
 //
 // Images (WebP, métadonnées retirées : sharp n'en écrit aucune sans withMetadata()) :
 //   hero.webp            haut de la capture ordinateur, 16:10, 1440 × 900, q80
@@ -21,6 +22,13 @@
 //   avatar.webp          160 × 160, q80
 //   logo-1, 2, 3.webp    les 3 cartes de la page « 01 · Le logo » de la charte (page 2 du PDF),
 //                        rendue à 200 dpi avec pdftoppm, puis découpées ; 900 px de large max., q85
+//
+// Vidéo d'ouverture (facultative : dossier portfolio-sources/<slug>/video/, champ « video » de la
+// fiche), copiée sans réencodage :
+//   hero-desktop.mp4     <slug>_hero_1080p.mp4 (écran d'ordinateur)
+//   hero-mobile.mp4      <slug>_hero_720p.mp4 (écran de téléphone)
+//   hero-affiche.webp    <slug>_hero_poster.jpg (affiche), 1440 px de large, q80
+// Sans dossier video/, public/videos/portfolio/<slug>/ est supprimé s'il existe.
 //
 // Polices : si src/content/portfolio/<slug>/index.md existe, seuls les fichiers qu'il cite
 // (champs « fichier: ») sont copiés ; sinon, toutes les polices de site/fonts/. Les fichiers de
@@ -218,6 +226,31 @@ function fonts(src, slug) {
   }
 }
 
+async function video(src, slug) {
+  const dir = path.join(src, 'video');
+  const out = path.join(ROOT, 'public', 'videos', 'portfolio', slug);
+  // Dossier vidé d'abord : il ne contient que ce que les sources produisent
+  rmSync(out, { recursive: true, force: true });
+  if (!existsSync(dir)) return;
+  mkdirSync(out, { recursive: true });
+  const copies = [
+    [/_hero_1080p\.mp4$/i, 'hero-desktop.mp4'],
+    [/_hero_720p\.mp4$/i, 'hero-mobile.mp4'],
+  ];
+  for (const [re, name] of copies) {
+    const f = list(dir, re)[0];
+    if (!f) {
+      console.warn(`  ! vidéo ${name} : aucun fichier ${re.source} dans video/`);
+      continue;
+    }
+    copyFileSync(path.join(dir, f), path.join(out, name));
+    console.log('  ✓', path.relative(ROOT, path.join(out, name)));
+  }
+  const poster = list(dir, /_hero_poster\.(jpe?g|png|webp)$/i)[0];
+  if (poster) await toWebp(path.join(dir, poster), path.join(out, 'hero-affiche.webp'), { resize: { width: 1440 }, quality: 80 });
+  else console.warn('  ! aucune affiche <slug>_hero_poster.jpg dans video/');
+}
+
 function profil(src, slug) {
   const f = list(path.join(src, 'reseaux'), /_profil\.txt$/i)[0];
   if (!f) return;
@@ -239,6 +272,7 @@ async function run(slug) {
   await reseaux(src, out);
   await logos(src, out);
   fonts(src, slug);
+  await video(src, slug);
   profil(src, slug);
 }
 

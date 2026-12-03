@@ -13,7 +13,7 @@ import Laptop from '../../components/portfolio/Laptop.astro';
 import Phone from '../../components/portfolio/Phone.astro';
 import Protect from '../../components/portfolio/Protect.astro';
 import RoundCtrl from '../../components/portfolio/RoundCtrl.astro';
-import { SIZES, fontFaces, fontFamily, getProjets, img, imageEdgeColor, imageSize, projetHref, secteurLabel, type Projet } from '../../data/portfolio';
+import { SIZES, fontFaces, fontFamily, getProjets, img, imageEdgeColor, imageSize, projetHref, secteurLabel, vid, type Projet } from '../../data/portfolio';
 import { NB } from '../../utils/typo';
 
 export async function getStaticPaths() {
@@ -46,6 +46,14 @@ const siteDesktop = (cle?: string) => img(p.slug, `site-desktop${cle ? `-${cle}`
 const siteMobile = (cle?: string) => img(p.slug, `site-mobile${cle ? `-${cle}` : ''}.webp`);
 const desktopSize = await imageSize(p.slug, v0 ? `site-desktop-${v0.cle}.webp` : 'site-desktop.webp');
 const mobileSize = await imageSize(p.slug, v0 ? `site-mobile-${v0.cle}.webp` : 'site-mobile.webp');
+// Vidéo d'ouverture (facultative) : jouée dans les 2 écrans avant le défilement des captures. Le src
+// et l'affiche sont posés par le script quand la section entre dans l'écran (rien n'est téléchargé
+// avant), dans data-pj-video-src et data-pj-poster.
+const video = p.video && {
+  desktop: vid(p.slug, p.video.desktop),
+  mobile: vid(p.slug, p.video.mobile),
+  affiche: vid(p.slug, p.video.affiche),
+};
 
 // Cartes logo : taille réelle (width, height) et couleur de fond (la carte garde ses proportions,
 // le reste de la case prend sa couleur)
@@ -164,6 +172,23 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
               data-pj-src={variantes.map((v) => `${v.cle}=${siteDesktop(v.cle)}`).join('|') || undefined}
             />
           </div>
+          {video && (
+            <video
+              class="pj-video pj-video--desktop"
+              muted
+              playsinline
+              preload="metadata"
+              controlslist="nodownload noplaybackrate noremoteplayback"
+              disablepictureinpicture
+              disableremoteplayback
+              aria-hidden="true"
+              tabindex="-1"
+              data-pf-protect
+              data-pj-video
+              data-pj-video-src={video.desktop}
+              data-pj-poster={video.affiche}
+            ></video>
+          )}
         </Laptop>
         <Phone class="pj-phone-site">
           <div class="pj-scroll pj-scroll--mobile">
@@ -181,6 +206,23 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
               data-pj-src={variantes.map((v) => `${v.cle}=${siteMobile(v.cle)}`).join('|') || undefined}
             />
           </div>
+          {video && (
+            <video
+              class="pj-video pj-video--mobile"
+              muted
+              playsinline
+              preload="metadata"
+              controlslist="nodownload noplaybackrate noremoteplayback"
+              disablepictureinpicture
+              disableremoteplayback
+              aria-hidden="true"
+              tabindex="-1"
+              data-pf-protect
+              data-pj-video
+              data-pj-video-src={video.mobile}
+              data-pj-poster={video.affiche}
+            ></video>
+          )}
         </Phone>
       </div>
 
@@ -586,6 +628,27 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     width: 100%;
     height: auto;
     will-change: transform;
+  }
+
+  /* Vidéo d'ouverture (facultative), au-dessus de la capture. Sans src ni affiche (avant que la
+     section entre dans l'écran), elle est transparente : la capture reste visible. */
+  .pj-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    transition: opacity 800ms ease;
+  }
+
+  /* Même cadrage que le site sur téléphone */
+  .pj-video--mobile { object-position: 58% 50%; }
+
+  .pj-video.is-off { opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pj-video { display: none; }
   }
 
   /* ===== 02 · RÉSEAUX SOCIAUX ===== */
@@ -1150,6 +1213,14 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
   // - Pas de pause au survol. Bouton pause / lecture commun aux deux écrans (aria-pressed et
   //   aria-label tenus à jour). Avec prefers-reduced-motion, les écrans restent arrêtés (en haut)
   //   jusqu'à ce que le visiteur appuie sur Lecture.
+  // - Vidéo d'ouverture (projets dont la fiche a un champ « video ») : quand la section devient
+  //   visible pour la 1re fois, le src des 2 vidéos est posé et elles jouent ensemble, le défilement
+  //   attend en haut. À la fin, elles s'effacent en fondu (0,8 s) et chaque capture fait un
+  //   aller-retour ; quand les 2 sont revenues en haut, les vidéos rejouent (fondu d'entrée), et
+  //   ainsi de suite. Le bouton pause arrête la vidéo ou le défilement et les reprend là où ils
+  //   étaient. Avec prefers-reduced-motion, pas de vidéo (retirée du DOM, rien n'est téléchargé) :
+  //   comportement des projets sans vidéo. Si une vidéo ne peut pas jouer (erreur, play() refusé),
+  //   les vidéos sont retirées sans message et le défilement en boucle démarre normalement.
   (function () {
     // Vitesse de défilement des 2 écrans (ordinateur et téléphone), en pixels par seconde à l'écran.
     // À ajuster ici seulement : la durée est recalculée d'après la hauteur réelle de chaque capture.
@@ -1157,8 +1228,21 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     const HOLD = 1500; // ms d'arrêt en haut et en bas
     const pauseBtn = document.querySelector<HTMLButtonElement>('[data-pj-pause]');
     const shots = Array.from(document.querySelectorAll<HTMLImageElement>('[data-pj-shot]'));
-    let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let paused = reduced;
     const anims = new Map<HTMLImageElement, Animation>();
+
+    // Vidéo d'ouverture. Phases : « wait » (section pas encore vue, défilement en attente),
+    // « video » (vidéos en cours), « scroll » (un aller-retour de chaque capture).
+    let videos = Array.from(document.querySelectorAll<HTMLVideoElement>('[data-pj-video]'));
+    let useVideo = videos.length > 0 && !reduced;
+    if (!useVideo) videos.forEach((v) => v.remove());
+    let phase: 'wait' | 'video' | 'scroll' = useVideo ? 'wait' : 'scroll';
+    // Captures revenues en haut à la fin de leur aller-retour (mode vidéo)
+    const done = new Set<HTMLImageElement>();
+    const ended = new Set<HTMLVideoElement>();
+
+    const runs = (img: HTMLImageElement) => !paused && phase === 'scroll' && !done.has(img);
 
     const build = (img: HTMLImageElement, keepProgress: boolean) => {
       const box = img.parentElement as HTMLElement;
@@ -1167,6 +1251,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
       const progress = keepProgress && old && old.effect ? Number(old.effect.getComputedTiming().progress ?? 0) : 0;
       old?.cancel();
       anims.delete(img);
+      if (!keepProgress) done.delete(img);
       img.dataset.pjDist = String(dist);
       if (!dist) return;
       const travel = (dist / SCROLL_SPEED_PX_PER_S) * 1000;
@@ -1182,10 +1267,20 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
           { transform: `translateY(${-dist}px)`, offset: o3 },
           { transform: 'translateY(0)', offset: 1 },
         ],
-        { duration: total, iterations: Infinity, easing: 'linear' },
+        // En mode vidéo, un seul aller-retour : la vidéo rejoue entre deux
+        { duration: total, iterations: useVideo ? 1 : Infinity, easing: 'linear' },
       );
-      anim.currentTime = progress * total;
-      if (paused) anim.pause();
+      anim.currentTime = useVideo && phase !== 'scroll' ? 0 : progress * total;
+      if (!runs(img)) anim.pause();
+      if (useVideo) {
+        if (done.has(img)) anim.currentTime = 0;
+        anim.onfinish = () => {
+          if (anims.get(img) !== anim) return;
+          done.add(img);
+          // Les 2 captures sont revenues en haut : la vidéo rejoue
+          if (phase === 'scroll' && [...anims.keys()].every((k) => done.has(k))) startVideo();
+        };
+      }
       anims.set(img, anim);
     };
 
@@ -1193,6 +1288,87 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
       if (img.complete && img.naturalHeight) fn();
       else img.addEventListener('load', fn, { once: true });
     };
+
+    // La vidéo ne peut pas jouer : on la retire sans message, le défilement en boucle démarre
+    const fail = () => {
+      if (!useVideo) return;
+      useVideo = false;
+      phase = 'scroll';
+      done.clear();
+      videos.forEach((v) => v.remove());
+      videos = [];
+      shots.forEach((img) => img.complete && img.naturalHeight && build(img, false));
+    };
+
+    const playVideos = () => {
+      videos.forEach((v) => {
+        v.play()?.catch((err: DOMException) => {
+          // AbortError : play() interrompu par pause(), ce n'est pas un échec
+          if (err?.name !== 'AbortError') fail();
+        });
+      });
+    };
+
+    const startVideo = () => {
+      phase = 'video';
+      ended.clear();
+      done.clear();
+      anims.forEach((a) => {
+        a.pause();
+        a.currentTime = 0;
+      });
+      videos.forEach((v) => {
+        if (v.currentTime) v.currentTime = 0;
+        v.classList.remove('is-off');
+      });
+      if (!paused) playVideos();
+    };
+
+    // Fin des vidéos : fondu de sortie, et le défilement part du haut
+    const endVideo = () => {
+      phase = 'scroll';
+      done.clear();
+      videos.forEach((v) => v.classList.add('is-off'));
+      anims.forEach((a, img) => {
+        a.currentTime = 0;
+        if (runs(img)) a.play();
+      });
+    };
+
+    if (useVideo) {
+      videos.forEach((v) => {
+        v.addEventListener('ended', () => {
+          ended.add(v);
+          if (phase === 'video' && videos.every((x) => ended.has(x))) endVideo();
+        });
+        v.addEventListener('error', fail);
+      });
+
+      // 1re apparition de la section : src et affiche posés quand elle entre dans l'écran (rien
+      // n'est téléchargé avant), lecture quand elle est assez visible (40 % de sa hauteur, ou de
+      // celle de la fenêtre si elle est plus haute)
+      const section = document.querySelector<HTMLElement>('[data-pj-screens]');
+      let loaded = false;
+      const io = new IntersectionObserver(
+        (entries) => {
+          const e = entries[entries.length - 1];
+          if (!e.isIntersecting || !useVideo) return;
+          if (!loaded) {
+            loaded = true;
+            videos.forEach((v) => {
+              v.poster = v.dataset.pjPoster ?? '';
+              v.src = v.dataset.pjVideoSrc ?? '';
+            });
+          }
+          if (e.intersectionRect.height >= Math.min(e.boundingClientRect.height, window.innerHeight) * 0.4) {
+            io.disconnect();
+            startVideo();
+          }
+        },
+        { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+      );
+      if (section) io.observe(section);
+    }
 
     shots.forEach((img) => whenLoaded(img, () => build(img, false)));
 
@@ -1208,7 +1384,11 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
       paused = p;
       pauseBtn?.setAttribute('aria-pressed', String(p));
       pauseBtn?.setAttribute('aria-label', p ? 'Reprendre le défilement des écrans' : 'Mettre en pause le défilement des écrans');
-      anims.forEach((a) => (p ? a.pause() : a.play()));
+      anims.forEach((a, img) => (runs(img) ? a.play() : a.pause()));
+      if (phase === 'video') {
+        if (p) videos.forEach((v) => v.pause());
+        else playVideos();
+      }
     };
     pauseBtn?.addEventListener('click', () => setPaused(!paused));
     setPaused(paused);

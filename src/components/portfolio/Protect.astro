@@ -1,10 +1,11 @@
 ---
-// Protection des visuels du portfolio : clic droit bloqué sur les images marquées data-pf-protect
-// (et seulement elles), glisser-déposer désactivé (draggable="false" sur chaque image, et ici en
-// CSS pour Safari). Les écrans simulés ont user-select: none (composants Laptop et Phone).
+// Protection des visuels du portfolio : clic droit bloqué sur les images et vidéos marquées
+// data-pf-protect (et seulement elles), glisser-déposer désactivé (draggable="false" sur chaque
+// image, et ici en CSS pour Safari). Les écrans simulés ont user-select: none (composants Laptop et Phone).
 ---
 <style is:global>
-  img[data-pf-protect] {
+  img[data-pf-protect],
+  video[data-pf-protect] {
     -webkit-user-drag: none;
     -webkit-touch-callout: none;
     user-select: none;
@@ -13,12 +14,12 @@
 </style>
 
 <script>
+  const isProtected = (t: EventTarget | null) =>
+    (t instanceof HTMLImageElement || t instanceof HTMLVideoElement) && t.hasAttribute('data-pf-protect');
   document.addEventListener('contextmenu', (event) => {
-    const t = event.target as Element | null;
-    if (t instanceof HTMLImageElement && t.hasAttribute('data-pf-protect')) event.preventDefault();
+    if (isProtected(event.target)) event.preventDefault();
   });
   document.addEventListener('dragstart', (event) => {
-    const t = event.target as Element | null;
-    if (t instanceof HTMLImageElement && t.hasAttribute('data-pf-protect')) event.preventDefault();
+    if (isProtected(event.target)) event.preventDefault();
   });
 </script>
