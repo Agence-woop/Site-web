@@ -13,7 +13,7 @@ import Laptop from '../../components/portfolio/Laptop.astro';
 import Phone from '../../components/portfolio/Phone.astro';
 import Protect from '../../components/portfolio/Protect.astro';
 import RoundCtrl from '../../components/portfolio/RoundCtrl.astro';
-import { SIZES, fontFaces, fontFamily, getProjets, img, imageEdgeColor, imageSize, projetHref, secteurLabel, vid, type Projet } from '../../data/portfolio';
+import { SIZES, fontFaces, fontFamily, getProjets, img, imageEdgeFill, imageSize, projetHref, secteurLabel, vid, type Projet } from '../../data/portfolio';
 import { NB } from '../../utils/typo';
 
 export async function getStaticPaths() {
@@ -55,12 +55,12 @@ const video = p.video && {
   affiche: vid(p.slug, p.video.affiche),
 };
 
-// Cartes logo : taille réelle (width, height) et couleur de fond (la carte garde ses proportions,
-// le reste de la case prend sa couleur)
+// Cartes logo : taille réelle (width, height) et fond de la case (la carte garde ses proportions,
+// le reste de la case prend sa couleur, ou prolonge ses bords si la carte est en dégradé)
 const logos = await Promise.all(
   [1, 2, 3].map(async (n) => ({
     src: img(p.slug, `logo-${n}.webp`),
-    fond: await imageEdgeColor(p.slug, `logo-${n}.webp`),
+    fond: await imageEdgeFill(p.slug, `logo-${n}.webp`),
     ...(await imageSize(p.slug, `logo-${n}.webp`)),
   })),
 );
