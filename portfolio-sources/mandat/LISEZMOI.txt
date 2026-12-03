@@ -1,0 +1,16 @@
+Mandat — cabinet de recrutement · Identité de marque 2027 (Agence WOOP)
+=======================================================================
+
+site/          le site complet : ouvrir site/index.html (desktop et mobile)
+captures/      pages complètes utilisées par le portfolio : mandat_site_desktop.png (1440 px, ×2)
+               et mandat_site_mobile.png (390 px, ×3) ; écrans isolés en archive
+               (desktop 01 accueil, 02 entreprises ; mobile 01 accueil, 02 entreprises, 03 candidats)
+reseaux/       6 posts Instagram 4:5 (01 = le plus récent), 2 stories 9:16,
+               avatar 320 px, mandat_profil.txt (bio, à la une, ordre du fil)
+charte/        charte graphique PDF (6 pages)
+logo/          logo principal, inversé, sans mention et symbole (SVG + PNG transparent)
+presentation/  couverture de l'étude de cas, planche logo, pages de la charte en PNG
+
+Deux publics : vert forêt = entreprises qui recrutent, citron = candidats.
+Polices : Inter Tight (licence OFL, dans site/fonts).
+Marque fictive : adresse, téléphone, offres, salaires et chiffres inventés. Photos : Envato.
