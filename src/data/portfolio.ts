@@ -27,6 +27,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** Chemin d'une image du projet (public/images/portfolio/<slug>/) */
 export const img = (slug: string, file: string): string => `${base}/images/portfolio/${slug}/${file}`;
 
+/** Chemin d'un fichier de la vidéo d'ouverture du projet (public/videos/portfolio/<slug>/) */
+export const vid = (slug: string, file: string): string => `${base}/videos/portfolio/${slug}/${file}`;
+
 /** Lien de la page projet */
 export const projetHref = (slug: string): string => `${base}/portfolio/${slug}/`;
 

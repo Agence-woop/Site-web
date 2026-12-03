@@ -18,6 +18,8 @@ portfolio-sources/<slug>/
   reseaux/        <slug>_post_01.png à _06.png (1080 × 1350), <slug>_story_01.png et _02.png
                   (1080 × 1920), <slug>_avatar.png, <slug>_profil.txt
   charte/         la charte en PDF ; la page 2 est « 01 · Le logo », avec les 3 cartes logo
+  video/          facultatif : vidéo d'ouverture du site, <slug>_hero_1080p.mp4 (ordinateur),
+                  <slug>_hero_720p.mp4 (téléphone), H.264 sans son, et <slug>_hero_poster.jpg (affiche)
 ```
 
 `portfolio-sources/` n'est jamais servi par le site : il n'est ni dans `public/` ni importé par une
@@ -38,10 +40,12 @@ node scripts/portfolio-images.mjs <slug>
 - `public/fonts/portfolio/<slug>/` : les polices citées par la fiche (champs `fichier:`) et les
   licences. Sans fiche, toutes les polices de `site/fonts/` sont copiées : relancer le script après
   l'étape 3 pour ne garder que celles qui servent ;
-- `src/content/portfolio/<slug>/profil.txt` : la copie du profil Instagram.
+- `src/content/portfolio/<slug>/profil.txt` : la copie du profil Instagram ;
+- `public/videos/portfolio/<slug>/` (seulement s'il y a un dossier `video/`) : `hero-desktop.mp4`,
+  `hero-mobile.mp4` (copiés sans réencodage) et `hero-affiche.webp` (1440 px de large).
 
-**Contrôler visuellement** `hero.webp` et `hero-mobile.webp` (la barre ou le bouton de réservation
-doit être dans le cadre) et les 3 `logo-*.webp` (cartes entières, sans bord de page). Si la page des
+**Contrôler visuellement** `hero.webp` et `hero-mobile.webp` (le titre et l'élément principal,
+p. ex. la barre ou le bouton de réservation, doivent être dans le cadre) et les 3 `logo-*.webp` (cartes entières, sans bord de page). Si la page des
 logos n'a pas 3 cartes en rangée, le script s'arrête avec un message.
 
 ## 3. Écrire la fiche
@@ -77,6 +81,14 @@ Points d'attention :
   stories à la une) ; `couleurs.suivre` = couleur foncée de la marque, `couleurs.message` = couleur
   claire.
 - `palette` : `couleur` ne sert qu'à peindre la pastille, elle n'est jamais affichée en texte.
+- `video` (facultatif) : vidéo d'ouverture jouée dans les écrans de la section « 01 · Site web »,
+  `video: { desktop: hero-desktop.mp4, mobile: hero-mobile.mp4, affiche: hero-affiche.webp }` (noms
+  des fichiers de `public/videos/portfolio/<slug>/`). Quand la section devient visible pour la
+  1re fois, les 2 vidéos jouent ensemble pendant que le défilement attend ; elles s'effacent ensuite
+  en fondu (0,8 s) et chaque capture fait un aller-retour, puis la vidéo rejoue. Rien n'est
+  téléchargé avant que la section entre dans l'écran. Sans vidéo avec prefers-reduced-motion ; si
+  la vidéo ne peut pas jouer, elle est retirée et le défilement démarre normalement. Sans ce champ,
+  rien ne change. Exemple : `borea/index.md`.
 - `universFond` / `universTexte` (facultatifs) : fond clair et texte foncé de l'écran « Univers de
   marque » (section 03). Par défaut, les couleurs `fond` et `texte` du profil Instagram.
 

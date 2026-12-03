@@ -32,6 +32,9 @@ const blog = defineCollection({
 // polices dans public/fonts/portfolio/<slug>/. Ajouter un projet ne demande aucune modification
 // des pages : voir src/content/portfolio/README.md.
 const couleur = () => z.string().regex(/^(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\))$/, 'couleur CSS (#hex ou rgb/rgba)');
+// Vidéo d'ouverture : fichiers de public/videos/portfolio/<slug>/
+const fichierVideo = () => z.string().regex(/^[\w.-]+\.(mp4|webm)$/, 'nom de fichier vidéo (mp4, webm)');
+const fichierImage = () => z.string().regex(/^[\w.-]+\.(webp|avif|jpe?g|png)$/, "nom de fichier d'image (webp, avif, jpg, png)");
 // Une police de la marque : famille affichée, fichier dans public/fonts/portfolio/<slug>/, graisse
 // et largeur (font-stretch, en %) à utiliser.
 const fichierPolice = () => z.string().regex(/^[\w.-]+\.(woff2?|ttf|otf)$/, 'nom de fichier de police (woff2, woff, ttf, otf)');
@@ -97,6 +100,16 @@ const portfolio = defineCollection({
     /** Variantes des captures du site (bouton segmenté), p. ex. jour et soir :
         site-desktop-<cle>.webp et site-mobile-<cle>.webp */
     capturesVariantes: z.array(z.object({ cle: z.string().regex(/^[a-z0-9-]+$/), libelle: z.string() })).min(2).optional(),
+
+    /** Vidéo d'ouverture (facultative), jouée dans les écrans de la section 01 avant le défilement
+        des captures : noms des fichiers de public/videos/portfolio/<slug>/ (scripts/portfolio-images.mjs) */
+    video: z
+      .object({
+        desktop: fichierVideo(),
+        mobile: fichierVideo(),
+        affiche: fichierImage(),
+      })
+      .optional(),
 
     // Profil Instagram reconstruit (données de profil.txt)
     profilInstagram: z.object({
