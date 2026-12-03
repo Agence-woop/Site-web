@@ -1,0 +1,35 @@
+Compte : @odea.dentaire
+Nom affiché : ODÉA · Clinique dentaire
+
+Bio (exacte, 6 lignes) :
+ODÉA · Clinique dentaire
+Soins, esthétique, orthodontie invisible
+Soirs et samedis · Facturation directe
+2250, av. du Mont-Royal Est, Montréal
+Urgences le jour même ↓
+odea.dental/rdv
+
+Publications : 6
+Abonnés (simulés) : 1 284
+Suivis (simulés) : 208
+
+Stories à la une (dans l’ordre) :
+1. Soins
+2. Équipe
+3. Clinique
+4. Orthodontie
+5. Urgence
+
+Ordre du fil (01 = la plus récente) :
+01. Bienvenue
+02. Consultation
+03. Équipe
+04. Orthodontie
+05. Enfants
+06. Urgence
+
+Stories :
+01. Urgence dentaire (dent cassée, douleur, enflure)
+02. Horaires : soirs et samedis
+
+Projet portfolio Agence WOOP : marque fictive, adresse, téléphone, prix et chiffres inventés, photos Envato.

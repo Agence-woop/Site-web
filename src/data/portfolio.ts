@@ -122,3 +122,29 @@ export async function imageEdgeColor(slug: string, file: string): Promise<string
   const avg = [0, 1, 2].map((k) => Math.round(corners.reduce((sum, c) => sum + c[k], 0) / corners.length));
   return `rgb(${avg.join(' ')})`;
 }
+
+/**
+ * Fond de la case d'une carte logo (écran « Univers de marque ») autour du logo, qui garde ses
+ * proportions. Carte de couleur unie : sa couleur (imageEdgeColor). Carte en dégradé (bords qui
+ * changent de couleur, p. ex. le symbole d'Odéa) : chaque bord est prolongé vers l'extérieur avec
+ * ses propres couleurs, de haut en bas, pour que le raccord avec l'image ne se voie pas.
+ */
+export async function imageEdgeFill(slug: string, file: string): Promise<string> {
+  const { default: sharp } = await import('sharp');
+  const { join } = await import('node:path');
+  const { data, info } = await sharp(join(process.cwd(), 'public', 'images', 'portfolio', slug, file)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const m = 3;
+  const at = (x: number, f: number) => {
+    const i = (Math.round((info.height - 1) * f) * info.width + x) * info.channels;
+    return [data[i], data[i + 1], data[i + 2]];
+  };
+  const STOPS = [0.02, 0.25, 0.5, 0.75, 0.98];
+  const left = STOPS.map((f) => at(m, f));
+  const right = STOPS.map((f) => at(info.width - 1 - m, f));
+  const all = [...left, ...right];
+  const spread = Math.max(...[0, 1, 2].map((k) => Math.max(...all.map((c) => c[k])) - Math.min(...all.map((c) => c[k]))));
+  // Bords unis (écart de 12 au plus sur un canal) : couleur unie, comme avant
+  if (spread <= 12) return imageEdgeColor(slug, file);
+  const band = (cs: number[][]) => `linear-gradient(to bottom, ${cs.map((c, i) => `rgb(${c.join(' ')}) ${Math.round(STOPS[i] * 100)}%`).join(', ')})`;
+  return `${band(left)} left top / 50% 100% no-repeat, ${band(right)} right top / 50% 100% no-repeat`;
+}
