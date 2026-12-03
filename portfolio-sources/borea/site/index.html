@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boréa — Chalets sur mesure</title>
+<style>
+@font-face{font-family:"Hanken Grotesk";font-weight:300;font-display:swap;src:url(fonts/hanken-grotesk-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:400;font-display:swap;src:url(fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:500;font-display:swap;src:url(fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:600;font-display:swap;src:url(fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:400;font-display:swap;src:url(fonts/cormorant-garamond-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:300;font-display:swap;src:url(fonts/cormorant-garamond-latin-300-italic.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2")}
+
+/* VOICE: rare, calme, très haut de gamme — l'image parle, le texte arrive avec la lumière.
+   IDEA: la brunante — le site s'ouvre au moment où le chalet s'allume ; le nom se glisse derrière le toit.
+   PICTURE: vidéo de chantier plein cadre dans un écrin arrondi ; BORÉA géant masqué par l'A-frame.
+   COLOUR and TYPE: bleu de brunante, ambre, blanc neige ; Hanken Grotesk géant + Cormorant italique en accent.
+   LAYOUT: nav en pilules de verre, titre géant en haut, texte bas-gauche, fiche verre bas-droite, points d'intérêt sur le chalet. */
+:root{
+  --nuit:#1B2431;--ambre:#E8A25C;--neige:#F2F1EC;--cedre:#B5713F;
+  --g-bg:rgba(242,241,236,.10);--g-brd:rgba(242,241,236,.24);--blur:20px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{scroll-behavior:smooth}
+body{background:#0F151E;color:var(--neige);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;padding:10px}
+
+.hero{position:relative;width:100%;aspect-ratio:16/9;min-height:560px;border-radius:28px;overflow:hidden;isolation:isolate;background:var(--nuit);--pos:52% 50%}
+.media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos)}
+.still{display:none}
+.shade{position:absolute;inset:0;pointer-events:none;opacity:.55;transition:opacity 1.8s ease;
+  background:linear-gradient(180deg,rgba(12,17,25,.55),rgba(12,17,25,0) 26%),
+             linear-gradient(0deg,rgba(12,17,25,.82),rgba(12,17,25,.2) 36%,rgba(12,17,25,0) 58%)}
+.hero.lit .shade{opacity:1}
+
+/* Titre géant, masqué là où se trouve l'A-frame */
+.mega{position:absolute;inset:0;pointer-events:none;
+  -webkit-mask-image:url(img/mask.png);mask-image:url(img/mask.png);
+  -webkit-mask-size:cover;mask-size:cover;-webkit-mask-position:var(--pos);mask-position:var(--pos);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.mega p{position:absolute;left:clamp(18px,3.2vw,46px);top:clamp(96px,14vh,150px);margin:0;
+  font:500 clamp(84px,13.5vw,260px)/.8 "Hanken Grotesk",sans-serif;letter-spacing:-.06em;color:var(--neige);white-space:nowrap}
+.mega span{display:inline-block}
+.script{position:absolute;left:clamp(22px,3.6vw,52px);top:calc(clamp(96px,14vh,150px) + clamp(72px,11.6vw,224px));
+  font:italic 300 clamp(32px,4.6vw,84px)/1 "Cormorant Garamond",serif;color:var(--neige);margin:0;z-index:3}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.glass{background:var(--g-bg);border:1px solid var(--g-brd);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(150%);backdrop-filter:blur(var(--blur)) saturate(150%);
+  transition:background .5s,border-color .5s}
+
+/* Navigation */
+.nav{position:absolute;inset:clamp(14px,2vw,24px) clamp(14px,2vw,24px) auto;display:flex;justify-content:space-between;align-items:center;gap:16px;z-index:4}
+.logo{padding-left:clamp(4px,1vw,14px)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{color:var(--neige);text-decoration:none;font-size:13px;padding:10px 17px;border-radius:999px;transition:background .3s}
+.pill:hover,.pill:focus-visible{background:rgba(242,241,236,.2);outline:none}
+.pill.on{background:rgba(242,241,236,.22);border:1px solid transparent}
+.pill.cta{background:var(--neige);color:var(--nuit);display:inline-flex;align-items:center;gap:8px;padding-right:12px}
+.pill.cta i{font-style:normal;font-size:12px}
+.logo{display:flex;align-items:center;gap:9px;color:var(--neige);text-decoration:none;font:500 18px/1 "Hanken Grotesk",sans-serif;letter-spacing:.01em}
+.logo svg{width:22px;height:22px}
+
+.meta{position:absolute;z-index:3;font-size:12.5px;color:rgba(242,241,236,.78);line-height:1.5;margin:0}
+.meta.l{left:clamp(22px,4vw,56px);top:clamp(80px,10vh,104px)}
+.meta.r{right:clamp(22px,4vw,56px);top:clamp(80px,10vh,104px);text-align:right}
+
+/* Bas du héros */
+.bottom{position:absolute;z-index:3;left:clamp(18px,3.5vw,48px);right:clamp(18px,3.5vw,48px);bottom:clamp(18px,4vh,44px);
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end}
+.replay{position:relative;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--neige);cursor:pointer;padding:0}
+.replay::after{content:"";position:absolute;inset:-9px}
+.replay svg{width:13px;height:13px;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.replay:hover svg{transform:rotate(-300deg)}
+.sub{max-width:52ch;font-size:clamp(16px,1.25vw,18px);color:rgba(242,241,236,.9);margin:0 0 22px;text-wrap:balance}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 7px 0 22px;border-radius:999px;color:var(--neige);text-decoration:none;font-size:15px}
+.btn i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--neige);color:var(--nuit);font-style:normal;transition:transform .4s}
+.btn:hover i{transform:rotate(45deg)}
+.tag{font-size:12px;color:rgba(242,241,236,.72);border:1px solid rgba(242,241,236,.3);border-radius:999px;padding:6px 12px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ambre);outline-offset:3px}
+
+.card{border-radius:20px;padding:18px 20px;width:min(320px,100%);font-size:13.5px}
+.card p{margin:0 0 12px;font-size:16px;font-weight:500;color:var(--neige);letter-spacing:.005em}
+.card dl{margin:0;display:grid;grid-template-columns:auto auto;gap:8px 20px}
+.card dt{color:rgba(242,241,236,.68)}
+.card dd{margin:0;text-align:right;font-weight:500;white-space:nowrap}
+
+/* Points d'intérêt sur le chalet */
+.spot{position:absolute;z-index:3;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:0;cursor:pointer}
+.spot::before{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--neige);box-shadow:0 0 0 5px rgba(242,241,236,.25)}
+.spot::after{content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid rgba(242,241,236,.55);animation:pulse 2.6s infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.spot span{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translate(-50%,6px);white-space:nowrap;font-size:12.5px;color:var(--neige);padding:8px 12px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.spot:hover span,.spot:focus-visible span{opacity:1;transform:translate(-50%,0)}
+
+/* Révélation */
+.rv{opacity:0;transform:translateY(16px);filter:blur(10px);transition:opacity 1.2s cubic-bezier(.2,.7,.2,1),transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1.2s}
+.mega .rv{transform:translateY(24%)}
+.rv.on{opacity:1;transform:none;filter:none}
+
+
+.after{padding:40px clamp(18px,3.5vw,48px) 48px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:rgba(242,241,236,.55);font-size:13px}
+
+@media(max-width:1000px){.pills .pill:not(.cta){display:none}.card{display:none}.bottom{grid-template-columns:minmax(0,1fr) auto}}
+@media(max-width:640px){
+  body{padding:6px}.hero{border-radius:22px;aspect-ratio:auto;height:calc(100svh - 12px);--pos:58% 50%}
+  .mega{-webkit-mask-image:none;mask-image:none}
+  .mega p{top:92px;left:16px;font-size:25vw}
+  .script{top:calc(92px + 21vw);left:22px}
+  .meta.l{display:none}
+  .spot{display:none}
+}
+@media(prefers-reduced-motion:reduce){.rv{transition:none}.spot::after{animation:none}}
+
+/* ---------- Sections ---------- */
+/* Marges latérales identiques au héros : 10px de cadre + clamp(18px,3.5vw,48px) */
+.sec{padding:clamp(64px,8vw,112px) clamp(18px,3.5vw,48px)}
+.sec+.sec{padding-top:clamp(24px,4vw,56px)}
+.kicker{display:inline-flex;align-items:center;margin:0 0 22px;padding:8px 16px;border-radius:999px;font-size:13px;color:var(--neige);
+  background:rgba(242,241,236,.08);border:1px solid rgba(242,241,236,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.h2{font:400 clamp(34px,4.6vw,68px)/1.04 "Hanken Grotesk",sans-serif;letter-spacing:-.03em;margin:0;text-wrap:balance}
+.h2 em{font:italic 300 1.08em/1 "Cormorant Garamond",serif;letter-spacing:0;color:#F3D3AE}
+.lead{font-size:clamp(16px,1.25vw,18px);color:rgba(242,241,236,.74);max-width:52ch;margin:24px 0 0}
+.up{opacity:0;transform:translateY(28px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.up.in{opacity:1;transform:none}
+
+/* Manifeste */
+.mani{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(28px,5vw,80px);align-items:end}
+.mani .side{color:rgba(242,241,236,.74);font-size:16px}
+.mani .side p{margin:0 0 14px}
+.stats{margin-top:clamp(48px,6vw,80px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:24px;overflow:hidden}
+.stat{padding:clamp(18px,2vw,26px) clamp(20px,2.2vw,30px);border-left:1px solid rgba(242,241,236,.12)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font:400 clamp(38px,4.4vw,64px)/1 "Hanken Grotesk",sans-serif;letter-spacing:-.04em;white-space:nowrap}
+.stat b small{font-size:.42em;letter-spacing:0;margin-left:4px;color:var(--ambre)}
+.stat span{display:block;margin-top:8px;font-size:14px;color:rgba(242,241,236,.68)}
+@media(min-width:1100px){.stat span{white-space:nowrap}}
+
+/* Notre approche */
+.appr-head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(28px,5vw,80px);align-items:end}
+.appr-head .lead{margin:0 0 6px}
+.stage{position:relative;margin-top:clamp(36px,5vw,64px);border-radius:28px;overflow:hidden;aspect-ratio:16/8;min-height:340px;background:var(--nuit)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1s ease,transform 6s ease}
+.stage img.on{opacity:1;transform:scale(1)}
+.stage::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,17,25,.7),rgba(12,17,25,0) 45%);pointer-events:none}
+.cap{position:absolute;z-index:2;left:clamp(14px,2.4vw,32px);bottom:clamp(14px,2.4vw,32px);width:min(440px,calc(100% - 28px));border-radius:20px;padding:20px 22px}
+.cap small{font-size:12.5px;color:var(--ambre)}
+.cap h3{font:500 22px/1.2 "Hanken Grotesk",sans-serif;margin:6px 0 8px;letter-spacing:-.01em}
+.cap p{margin:0;font-size:14.5px;color:rgba(242,241,236,.8)}
+.steps{position:relative;margin-top:28px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;list-style:none;padding:0}
+.steps::before{content:"";position:absolute;left:10%;right:10%;top:36px;height:1px;background:rgba(242,241,236,.18)}
+.steps .bar{position:absolute;left:10%;top:36px;height:1px;background:var(--ambre);width:0;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.step button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;width:100%;padding:0 4px 6px;border-radius:14px}
+.step button:focus-visible{outline:2px solid var(--ambre);outline-offset:4px}
+.ring{position:relative;width:72px;height:72px;border-radius:50%;padding:4px;background:var(--nuit);border:1px solid rgba(242,241,236,.22);transition:border-color .4s,transform .4s}
+.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;filter:grayscale(.7) brightness(.8);transition:filter .5s}
+.step.on .ring{border-color:var(--ambre);transform:scale(1.06)}
+.step.on .ring img,.step button:hover .ring img{filter:none}
+.step .t{font-size:15px;font-weight:500}
+.step .w{font-size:12.5px;color:rgba(242,241,236,.55)}
+.step:not(.on) .t{color:rgba(242,241,236,.7)}
+.sec-cta{margin-top:clamp(36px,4vw,56px);display:flex;justify-content:center}
+
+@media(max-width:900px){
+  .appr-head{grid-template-columns:1fr}
+  .mani{grid-template-columns:1fr;align-items:start}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid rgba(242,241,236,.12)}
+  .stage{aspect-ratio:4/3}
+}
+@media(max-width:600px){
+  .appr-head{grid-template-columns:1fr}.appr-head .lead{margin:0}
+  .steps{grid-template-columns:repeat(5,92px);overflow-x:auto;gap:10px;padding-top:6px;padding-bottom:6px;scroll-snap-type:x mandatory}
+  .steps::before,.steps .bar{display:none}
+  .step{scroll-snap-align:start}
+  .sec-cta .btn{font-size:13.5px;gap:8px;padding-left:16px;white-space:nowrap}
+  .step .w{display:none}.step .t{font-size:13px;line-height:1.3}
+  .stage{aspect-ratio:4/5}
+  .cap{bottom:12px;left:12px;width:calc(100% - 24px)}
+}
+@media(prefers-reduced-motion:reduce){.up{opacity:1;transform:none;transition:none}.stage img{transition:opacity .2s}}
+
+/* Les plans */
+.plans-head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(28px,5vw,80px);align-items:end}
+.plans-head .lead{margin:0 0 6px}
+.plans{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(20px,3vw,40px);align-items:start}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:0}
+.pmain{display:contents}
+.plans{grid-template-rows:auto 1fr;row-gap:18px}
+.plans .tabs{grid-column:1;grid-row:1}.plans .board{grid-column:1;grid-row:2}
+.side-specs{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:16px;align-self:stretch}
+.side-specs .specs{flex:1;display:flex;flex-direction:column;justify-content:center}
+.side-specs .legend{flex:1;margin-top:0;display:flex;align-items:center}
+.tab{font:inherit;font-size:13px;color:var(--neige);padding:10px 17px;border-radius:999px;cursor:pointer;border:1px solid rgba(242,241,236,.22);background:rgba(242,241,236,.06);transition:background .3s,color .3s}
+.tab:hover{background:rgba(242,241,236,.14)}
+.tab[aria-selected=true]{background:var(--neige);color:var(--nuit);border-color:var(--neige)}
+.board{position:relative;border:1px solid rgba(242,241,236,.12);border-radius:24px;padding:clamp(18px,3vw,40px);min-height:clamp(320px,42vw,600px);display:grid;place-items:center;cursor:zoom-in;
+  background-image:linear-gradient(rgba(242,241,236,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(242,241,236,.035) 1px,transparent 1px);background-size:32px 32px}
+.board img{max-width:100%;max-height:clamp(300px,40vw,560px);width:auto;height:auto;opacity:0;transform:scale(.985);transition:opacity .7s ease,transform .7s ease}
+.board img.on{opacity:1;transform:none}
+.board img:not(.on){position:absolute;pointer-events:none}
+.zoom-hint{position:absolute;right:14px;bottom:14px;font-size:12px;color:rgba(242,241,236,.6);display:flex;align-items:center;gap:6px}
+.specs{border-radius:22px;padding:22px}
+.specs h3{margin:0 0 14px;font:500 16px/1.2 "Hanken Grotesk",sans-serif}
+.specs dl{margin:0;display:grid;grid-template-columns:auto auto;gap:10px 16px;font-size:14px}
+.specs dt{color:rgba(242,241,236,.65)}
+.specs dd{margin:0;text-align:right;white-space:nowrap}
+.legend{margin-top:16px;border-radius:22px;padding:16px 18px}
+.legend img{width:100%;height:auto;display:block}
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(10,14,20,.94);display:none;place-items:center;padding:4vw;cursor:zoom-out}
+.lightbox.open{display:grid}
+.lightbox img{max-width:100%;max-height:100%;width:auto;height:auto}
+.lightbox button{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,241,236,.3);background:rgba(242,241,236,.08);color:var(--neige);font-size:20px;cursor:pointer}
+@media(max-width:1000px){.plans{grid-template-columns:1fr}.plans-head{grid-template-columns:1fr}.side-specs{grid-column:1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:16px}}
+@media(max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tab{white-space:nowrap}.side-specs{grid-template-columns:1fr}.board{min-height:260px;padding:14px}.zoom-hint{display:none}}
+
+/* Réalisations */
+.real-head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(28px,5vw,80px);align-items:end}
+.real-head .lead{margin:0 0 6px}
+.models{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,20px)}
+.model{position:relative;border-radius:26px;overflow:hidden;background:var(--nuit);isolation:isolate}
+.model img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.model:hover img{transform:scale(1.03)}
+.model::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,17,25,.55),rgba(12,17,25,0) 45%);pointer-events:none}
+.model.big{grid-column:1/-1;aspect-ratio:21/9}
+.model:not(.big){aspect-ratio:4/3}
+.mcard{position:absolute;z-index:2;left:clamp(12px,1.8vw,24px);bottom:clamp(12px,1.8vw,24px);border-radius:20px;padding:16px 18px;width:min(300px,calc(100% - 24px))}
+.model:not(.big) .mcard p{display:none}
+.model:not(.big) .mspecs{margin:8px 0 12px}
+.big .mcard{width:min(460px,calc(100% - 24px));padding:22px 24px}
+.mtag{display:inline-block;font-size:12px;padding:5px 11px;border-radius:999px;background:var(--neige);color:var(--nuit);margin-bottom:10px}
+.mcard h3{margin:0;font:400 clamp(26px,2.4vw,34px)/1.05 "Hanken Grotesk",sans-serif;letter-spacing:-.02em}
+.big .mcard h3{font-size:clamp(32px,3.4vw,48px)}
+.mcard p{margin:8px 0 14px;font-size:14.5px;color:rgba(242,241,236,.82)}
+.mspecs{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:rgba(242,241,236,.75);margin:0 0 14px;padding:0;list-style:none}
+.mspecs li{white-space:nowrap}
+.mfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(242,241,236,.18);padding-top:12px}
+.mprice{font-size:13px;color:rgba(242,241,236,.7)}
+.mprice{white-space:nowrap}.mprice b{display:block;white-space:nowrap;font-size:18px;font-weight:500;color:var(--neige)}
+.mgo{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--neige);color:var(--nuit);text-decoration:none;font-size:15px;transition:transform .4s;flex:none}
+.mgo:hover{transform:rotate(45deg)}
+.big .mgo{width:auto;height:44px;border-radius:999px;padding:0 6px 0 18px;gap:10px;display:inline-flex;align-items:center;font-size:14px}
+.big .mgo i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--nuit);color:var(--neige);font-style:normal;transition:transform .4s}
+.big .mgo:hover{transform:none}.big .mgo:hover i{transform:rotate(45deg)}
+@media(max-width:1000px){.real-head{grid-template-columns:1fr}.model.big{aspect-ratio:16/10}}
+@media(max-width:700px){.models{grid-template-columns:1fr}
+  .model,.model.big,.model:not(.big){aspect-ratio:auto;display:flex;flex-direction:column;background:rgba(242,241,236,.05);border:1px solid rgba(242,241,236,.12)}
+  .model img{height:auto;aspect-ratio:4/3}.model.big img{aspect-ratio:1/1;object-position:62% 50%}
+  .model::after{display:none}
+  .model:not(.big) .mcard p{display:block}
+  .mcard,.big .mcard{position:static;width:auto;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:18px 18px 20px}}
+
+/* Matériaux et intérieurs */
+.int-head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(28px,5vw,80px);align-items:end}
+.int-head .lead{margin:0 0 6px}
+.mats{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.6vw,20px);list-style:none;padding:0}
+.mat img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:20px;display:block}
+.mat h3{margin:14px 0 4px;font:500 17px/1.2 "Hanken Grotesk",sans-serif}
+.mat p{margin:0;font-size:14px;color:rgba(242,241,236,.68);max-width:30ch}
+.rail-top{margin-top:clamp(56px,7vw,96px);display:flex;align-items:end;justify-content:space-between;gap:20px}
+.rail-top h3{margin:0;font:400 clamp(24px,2.4vw,32px)/1.1 "Hanken Grotesk",sans-serif;letter-spacing:-.02em}
+.rail-nav{display:flex;gap:8px}
+.rail-nav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,241,236,.25);background:rgba(242,241,236,.06);color:var(--neige);cursor:pointer;font-size:17px;transition:background .3s}
+.rail-nav button:hover{background:rgba(242,241,236,.16)}
+.rail-nav button:disabled{opacity:.35;cursor:default}
+.rail{margin-top:22px;margin-right:calc(-1 * clamp(18px,3.5vw,48px) - 10px);display:flex;gap:clamp(12px,1.4vw,18px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 clamp(18px,3.5vw,48px) 4px 0;list-style:none}
+.rail::-webkit-scrollbar{display:none}
+.slide{flex:0 0 clamp(250px,27vw,390px);scroll-snap-align:start;min-width:0}
+.slide figure{margin:0}
+.slide .ph{border-radius:22px;overflow:hidden;aspect-ratio:4/5;background:var(--nuit)}
+.slide img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.slide:hover img{transform:scale(1.04)}
+.slide figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px}
+.slide figcaption b{font-weight:500;font-size:15.5px}
+.slide figcaption span{font-size:12.5px;color:rgba(242,241,236,.6);white-space:nowrap}
+.prog{margin-top:22px;height:2px;background:rgba(242,241,236,.14);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;width:20%;background:var(--ambre);border-radius:2px;transition:transform .3s ease,width .3s ease}
+@media(max-width:1000px){.int-head{grid-template-columns:1fr}.mats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.slide{flex-basis:78%}.rail-nav{display:none}.mat p{font-size:13.5px}}
+
+/* FAQ */
+.faq{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,6vw,96px);align-items:start}
+.faq-side{position:sticky;top:32px}
+.faq-side .lead{margin-top:20px}
+.ask{margin-top:28px;border-radius:22px;padding:22px;max-width:380px}
+.ask b{display:block;font-weight:500;font-size:16px;margin-bottom:4px}
+.ask p{margin:0 0 16px;font-size:14px;color:rgba(242,241,236,.7)}
+.acc{list-style:none;margin:0;padding:0;border-top:1px solid rgba(242,241,236,.14)}
+.acc li{border-bottom:1px solid rgba(242,241,236,.14)}
+.acc h3{margin:0}
+.acc button{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 4px;cursor:pointer;font:400 clamp(18px,1.6vw,22px)/1.3 "Hanken Grotesk",sans-serif;letter-spacing:-.01em}
+.acc button:focus-visible{outline:2px solid var(--ambre);outline-offset:4px;border-radius:8px}
+.acc .pm{flex:none;position:relative;width:34px;height:34px;border-radius:50%;border:1px solid rgba(242,241,236,.25);transition:background .4s,border-color .4s}
+.acc .pm::before,.acc .pm::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:currentColor;transform:translate(-50%,-50%);transition:transform .4s}
+.acc .pm::after{transform:translate(-50%,-50%) rotate(90deg)}
+.acc li.open .pm{background:var(--neige);border-color:var(--neige);color:var(--nuit)}
+.acc li.open .pm::after{transform:translate(-50%,-50%) rotate(0deg)}
+.acc .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.7,.2,1)}
+.acc li.open .ans{grid-template-rows:1fr}
+.acc .ans>div{overflow:hidden}
+.acc .ans p{margin:0;padding:0 56px 26px 4px;font-size:16px;color:rgba(242,241,236,.74);max-width:62ch}
+@media(max-width:900px){.faq{grid-template-columns:1fr}.faq-side{position:static}.acc .ans p{padding-right:4px}}
+@media(prefers-reduced-motion:reduce){.acc .ans{transition:none}}
+
+/* Appel final + formulaire */
+.cta-card{position:relative;border-radius:28px;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:clamp(24px,4vw,64px);align-items:end;padding:clamp(22px,4vw,56px);min-height:min(820px,92vh)}
+.cta-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.cta-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,17,25,.78),rgba(12,17,25,.25) 55%,rgba(12,17,25,.45)),linear-gradient(0deg,rgba(12,17,25,.6),rgba(12,17,25,0) 50%)}
+.cta-copy .h2{font-size:clamp(40px,5.2vw,80px)}
+.cta-copy .lead{color:rgba(242,241,236,.86)}
+.form{border-radius:24px;padding:clamp(20px,2.4vw,30px)}
+.form h3{margin:0 0 4px;font:500 20px/1.2 "Hanken Grotesk",sans-serif}
+.form .hint{margin:0 0 18px;font-size:13.5px;color:rgba(242,241,236,.7)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .full{grid-column:1/-1}
+.field label,.field legend{display:block;font-size:12.5px;color:rgba(242,241,236,.75);margin-bottom:6px;padding:0}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:16px;color:var(--neige);background:rgba(12,17,25,.45);border:1px solid rgba(242,241,236,.22);border-radius:14px;padding:12px 14px;min-height:46px;transition:border-color .3s}
+.field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--neige) 50%),linear-gradient(135deg,var(--neige) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+.field select option{color:#111}
+.field textarea{min-height:92px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ambre)}
+.field.err input{border-color:#E98A7A}
+.field .msg{display:none;font-size:12.5px;color:#F0A89B;margin-top:5px}
+.field.err .msg{display:block}
+fieldset.field{border:0;margin:0;padding:0;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{margin:0;cursor:pointer;font-size:13px;color:var(--neige);padding:9px 14px;border-radius:999px;border:1px solid rgba(242,241,236,.25);background:rgba(242,241,236,.06);transition:background .3s,color .3s}
+.chips input:checked+label{background:var(--neige);color:var(--nuit);border-color:var(--neige)}
+.chips input:focus-visible+label{outline:2px solid var(--ambre);outline-offset:2px}
+.send{margin-top:16px;width:100%;justify-content:space-between;border:0;cursor:pointer;font:inherit;font-size:15px;background:var(--neige);color:var(--nuit);border-radius:999px;min-height:52px;padding:0 7px 0 22px;display:flex;align-items:center}
+.send i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--nuit);color:var(--neige);font-style:normal;transition:transform .4s}
+.send:hover i{transform:rotate(45deg)}
+.legal{margin:12px 0 0;font-size:12px;color:rgba(242,241,236,.55)}
+.done{display:none;text-align:left}
+.done b{display:block;font:400 28px/1.15 "Hanken Grotesk",sans-serif;margin-bottom:8px}
+.done p{margin:0;color:rgba(242,241,236,.78)}
+.form.sent .fbody{display:none}.form.sent .done{display:block}
+
+/* Pied de page */
+.foot{padding:clamp(56px,7vw,96px) clamp(18px,3.5vw,48px) 28px;overflow:hidden}
+.foot-top{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
+.foot .logo{font-size:22px;padding-left:0}
+.foot-top p{margin:14px 0 0;font-size:14px;color:rgba(242,241,236,.62);max-width:32ch}
+.foot h4{margin:0 0 14px;font-size:12.5px;font-weight:500;color:rgba(242,241,236,.55)}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.foot ul a{color:var(--neige);text-decoration:none;font-size:14.5px;opacity:.85}
+.foot ul a:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.socials{display:flex;gap:8px;margin-top:18px}
+.socials a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(242,241,236,.22);color:var(--neige)}
+.socials svg{width:17px;height:17px}
+.giant{margin:clamp(40px,6vw,80px) 0 0;font:500 clamp(80px,22vw,360px)/.78 "Hanken Grotesk",sans-serif;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgba(242,241,236,.16);text-align:center;white-space:nowrap;user-select:none}
+.foot-bot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:clamp(40px,5vw,64px);padding-top:18px;border-top:1px solid rgba(242,241,236,.12);font-size:12.5px;color:rgba(242,241,236,.55)}
+.foot-bot a{color:inherit}
+@media(max-width:1000px){.cta-card{grid-template-columns:1fr;align-items:start;min-height:0}.cta-card::before{background:linear-gradient(0deg,rgba(12,17,25,.82),rgba(12,17,25,.35))}.foot-top{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.fgrid{grid-template-columns:1fr}.foot-top{grid-template-columns:1fr 1fr}.foot-top>div:first-child{grid-column:1/-1}.cta-card{border-radius:22px}}
+</style>
+</head>
+<body>
+<section class="hero" id="hero">
+  <video class="media" id="v" muted playsinline preload="auto" poster="img/first.webp"></video>
+  <img class="media still" id="still" src="img/poster.webp" alt="Le chalet Boréa éclairé à la brunante, au bord d'un lac gelé dans la forêt boréale">
+  <div class="shade"></div>
+
+  <h1 class="sr">Boréa, constructeur de chalets sur mesure au Québec</h1>
+  <div class="mega" aria-hidden="true">
+    <p><span class="rv" data-t="3.23">B</span><span class="rv" data-t="3.29">O</span><span class="rv" data-t="3.35">R</span><span class="rv" data-t="3.42">É</span><span class="rv" data-t="3.48">A</span></p>
+  </div>
+  <p class="script rv" data-t="3.85">chalets sur mesure</p>
+
+  <header class="nav">
+    <a class="logo rv" data-t="0.15" href="#hero" aria-label="Boréa, accueil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2.5 20.5 12 3.5l9.5 17"/><path d="M8 20.5 12 13l4 7.5"/><path d="M1 20.5h22"/></svg>Boréa
+    </a>
+    <nav class="pills rv" data-t="0.30" aria-label="Navigation principale">
+      <a class="pill on" href="#hero">Accueil</a><a class="pill glass" href="#realisations">Réalisations</a><a class="pill glass" href="#approche">Notre approche</a><a class="pill glass" href="#plans">Les plans</a>
+      <a class="pill cta" href="#contact">Contact <i aria-hidden="true">↗</i></a>
+    </nav>
+  </header>
+
+
+  <button class="spot rv" data-t="end" data-x="1000" data-y="430" aria-label="Façade vitrée"><span class="glass">Façade vitrée de 26 pi sous le faîte</span></button>
+  <button class="spot rv" data-t="end" data-x="1560" data-y="600" aria-label="Aile en conteneur"><span class="glass">Conteneur de 20 pi isolé, chambre et salle de bain</span></button>
+  <button class="spot rv" data-t="end" data-x="1270" data-y="785" aria-label="Spa"><span class="glass">Spa encastré, vue sur le lac</span></button>
+
+  <div class="bottom">
+    <div>
+      <p class="sub rv" data-t="4.08">Nous concevons et construisons votre chalet au Québec,<br>là où vos hivers deviendront vos plus beaux souvenirs.</p>
+      <div class="actions">
+        <a class="btn glass rv" data-t="end" href="#manifeste">Découvrir le projet <i aria-hidden="true">↗</i></a>
+      </div>
+    </div>
+    <aside class="card glass rv" data-t="end" aria-label="Réalisation vedette">
+      <p>Réalisation vedette</p>
+      <dl>
+        <dt>Volumes</dt><dd>2 conteneurs + A-frame</dd>
+        <dt>Chambres</dt><dd>2</dd>
+        <dt>Salles de bain</dt><dd>2</dd>
+        <dt>Extérieur</dt><dd>Terrasse, foyer, spa</dd>
+        <dt>Emplacement</dt><dd>Bord de lac, Laurentides</dd>
+      </dl>
+    </aside>
+    <button type="button" class="replay glass rv" data-t="end" id="replay" aria-label="Revoir l'ouverture" title="Revoir l'ouverture">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>
+    </button>
+  </div>
+</section>
+
+
+<main>
+  <section class="sec" id="manifeste" aria-labelledby="m-t">
+    <p class="kicker up">Pourquoi Boréa</p>
+    <div class="mani">
+      <h2 class="h2 up" id="m-t">Un chalet ne devrait pas prendre <em>trois hivers</em> à construire.</h2>
+      <div class="side up">
+        <p>Pendant qu'on prépare votre terrain, vos modules prennent forme à l'abri, dans notre atelier des Laurentides. Le chantier dure quelques semaines au lieu de plusieurs saisons.</p>
+        <p>Conteneurs d'acier, charpente de cèdre, grandes baies vitrées : chaque chalet est dessiné pour son terrain, sa lumière et son lac.</p>
+      </div>
+    </div>
+    <div class="stats glass up" role="list">
+      <div class="stat" role="listitem"><b>16<small>sem.</small></b><span>du permis à la remise des clés</span></div>
+      <div class="stat" role="listitem"><b>70<small>%</small></b><span>du chalet fabriqué en atelier</span></div>
+      <div class="stat" role="listitem"><b>10<small>ans</small></b><span>de garantie sur la structure</span></div>
+      <div class="stat" role="listitem"><b>−40<small>°C</small></b><span>une enveloppe conçue pour nos hivers</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="approche" aria-labelledby="a-t">
+    <div class="appr-head">
+      <div>
+        <p class="kicker up">Notre approche</p>
+        <h2 class="h2 up" id="a-t">De la forêt <em>à la brunante</em>,<br>en cinq étapes.</h2>
+      </div>
+      <p class="lead up">Un seul interlocuteur du premier relevé de terrain jusqu'à la première soirée au chaud.</p>
+    </div>
+    <div class="stage up" id="stage" aria-live="polite"></div>
+    <ol class="steps up" id="steps"><span class="bar" id="bar"></span></ol>
+    <div class="sec-cta up"><a class="btn glass" href="#contact">Contactez-nous pour parler de votre projet <i aria-hidden="true">↗</i></a></div>
+  </section>
+
+  <section class="sec" id="plans" aria-labelledby="p-t">
+    <div class="plans-head">
+      <div>
+        <p class="kicker up">Les plans</p>
+        <h2 class="h2 up" id="p-t">Dessiné pour son terrain,<br><em>au pouce près</em>.</h2>
+      </div>
+      <p class="lead up">Chaque chalet part d'un relevé précis du terrain. Voici les plans de notre réalisation vedette, tels qu'ils ont été livrés au chantier.</p>
+    </div>
+    <div class="plans up">
+      <div class="pmain">
+        <div class="tabs" role="tablist" aria-label="Dessins du chalet" id="ptabs"></div>
+        <div class="board" id="pboard" role="tabpanel" tabindex="0" aria-label="Agrandir le dessin">
+          <span class="zoom-hint">Cliquer pour agrandir</span>
+        </div>
+      </div>
+      <aside class="side-specs">
+        <div class="specs glass">
+          <h3>Surfaces et cotes</h3>
+          <dl>
+            <dt>Surface habitable</dt><dd>≈ 1 180 pi²</dd>
+            <dt>A-frame</dt><dd>23'-7" × 29'-6"</dd>
+            <dt>Conteneurs</dt><dd>2 × 20 pi</dd>
+            <dt>Longueur totale</dt><dd>63'-5"</dd>
+            <dt>Hauteur sous faîte</dt><dd>26'-3"</dd>
+            <dt>Mezzanine</dt><dd>+ 10'-6"</dd>
+            <dt>Terrasse</dt><dd>≈ 750 pi²</dd>
+          </dl>
+        </div>
+        <div class="legend glass"><img src="img/plans/legende.webp" alt="Légende : chambre, salle de bain, salon, salle à manger, cuisine, poêle à bois, bain tourbillon, table foyer, et flèche du nord" loading="lazy"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="realisations" aria-labelledby="r-t">
+    <div class="real-head">
+      <div>
+        <p class="kicker up">Réalisations</p>
+        <h2 class="h2 up" id="r-t">Trois chalets, <em>trois façons</em><br>d'habiter l'hiver.</h2>
+      </div>
+      <p class="lead up">Chaque modèle est un point de départ. On l'adapte ensuite à votre terrain, à votre lumière et à votre famille.</p>
+    </div>
+    <div class="models">
+      <article class="model big up" aria-labelledby="m-gn">
+        <img src="img/modele-grand-nord.webp" alt="Chalet Grand Nord : quatre conteneurs crème sur deux niveaux, au bord d'un lac gelé, sous un ciel bleu d'hiver" loading="lazy">
+        <div class="mcard glass">
+          <span class="mtag">Modèle phare</span>
+          <h3 id="m-gn">Grand Nord</h3>
+          <p>Quatre volumes crème et bois blanchi qui se fondent dans la neige, au bord du lac.</p>
+          <ul class="mspecs"><li>≈ 2 150 pi²</li><li>4 chambres</li><li>3 salles de bain</li><li>22 semaines</li></ul>
+          <div class="mfoot"><span class="mprice">À partir de <b>890 000 $</b></span><a class="mgo" href="#contact">Découvrir ce modèle <i aria-hidden="true">↗</i></a></div>
+        </div>
+      </article>
+      <article class="model up" aria-labelledby="m-lac">
+        <img src="img/modele-lac.webp" alt="Chalet Lac : A-frame vitré entre deux conteneurs noirs, éclairé à la brunante" loading="lazy">
+        <div class="mcard glass">
+          <h3 id="m-lac">Lac</h3>
+          <p>L'A-frame vitré entre deux conteneurs noirs, notre réalisation vedette.</p>
+          <ul class="mspecs"><li>≈ 1 180 pi²</li><li>2 chambres</li><li>16 semaines</li></ul>
+          <div class="mfoot"><span class="mprice">À partir de <b>549 000 $</b></span><a class="mgo" href="#plans" aria-label="Voir les plans du modèle Lac">↗</a></div>
+        </div>
+      </article>
+      <article class="model up" aria-labelledby="m-rf">
+        <img src="img/modele-refuge.webp" alt="Refuge : conteneur en acier corten sur pilotis avec porche en cèdre, dans une forêt d'automne" loading="lazy">
+        <div class="mcard glass">
+          <h3 id="m-rf">Refuge</h3>
+          <p>Un seul conteneur sur pilotis, un porche et un poêle. Pour deux.</p>
+          <ul class="mspecs"><li>≈ 590 pi²</li><li>1 chambre</li><li>12 semaines</li></ul>
+          <div class="mfoot"><span class="mprice">À partir de <b>289 000 $</b></span><a class="mgo" href="#contact" aria-label="Découvrir le modèle Refuge">↗</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="interieurs" aria-labelledby="i-t">
+    <div class="int-head">
+      <div>
+        <p class="kicker up">Matériaux et intérieurs</p>
+        <h2 class="h2 up" id="i-t">L'hiver dehors,<br><em>le cèdre dedans</em>.</h2>
+      </div>
+      <p class="lead up">Quatre matières, choisies pour vieillir avec le chalet et traverser nos hivers sans perdre leur chaleur.</p>
+    </div>
+    <ul class="mats up">
+      <li class="mat"><img src="img/mat-acier.webp" alt="Gros plan de la tôle ondulée noire d'un conteneur, quelques flocons sur les nervures" loading="lazy"><h3>Acier</h3><p>La tôle ondulée des conteneurs, noire mate, faite pour durer.</p></li>
+      <li class="mat"><img src="img/mat-cedre.webp" alt="Planches de cèdre rouge au grain serré, tons miel" loading="lazy"><h3>Cèdre rouge</h3><p>Murs, plafonds et soffites. Chaleureux et naturellement résistant.</p></li>
+      <li class="mat"><img src="img/mat-vitrage.webp" alt="Bord d'une fenêtre à triple vitrage givrée, forêt enneigée derrière" loading="lazy"><h3>Triple vitrage</h3><p>Les grandes baies gardent la chaleur, même à −40 °C.</p></li>
+      <li class="mat"><img src="img/mat-laine.webp" alt="Jeté en grosse maille de laine sur des coussins de lin" loading="lazy"><h3>Laine et lin</h3><p>Des textiles naturels pour les longues soirées d'hiver.</p></li>
+    </ul>
+    <div class="rail-top up">
+      <h3>Entrez, il fait chaud.</h3>
+      <div class="rail-nav"><button type="button" id="rprev" aria-label="Intérieur précédent">←</button><button type="button" id="rnext" aria-label="Intérieur suivant">→</button></div>
+    </div>
+    <ul class="rail up" id="rail" tabindex="0" aria-label="Galerie des intérieurs">
+      <li class="slide"><figure><div class="ph"><img src="img/int-sejour.webp" alt="Séjour double hauteur sous l'A-frame en cèdre, poêle allumé, vue sur le lac gelé" loading="lazy"></div><figcaption><b>Le séjour sous l'A-frame</b><span>Lac</span></figcaption></figure></li>
+      <li class="slide"><figure><div class="ph"><img src="img/int-cuisine.webp" alt="Cuisine en cèdre avec îlot et table à manger sous le plafond en pente" loading="lazy"></div><figcaption><b>La cuisine</b><span>Lac</span></figcaption></figure></li>
+      <li class="slide"><figure><div class="ph"><img src="img/int-chambre.webp" alt="Chambre en cèdre dans un conteneur, lit face à la baie, neige dehors" loading="lazy"></div><figcaption><b>La chambre du conteneur</b><span>Lac</span></figcaption></figure></li>
+      <li class="slide"><figure><div class="ph"><img src="img/int-sdb.webp" alt="Salle de bain en cèdre et ardoise, douche à l'italienne, fenêtre sur les épinettes" loading="lazy"></div><figcaption><b>La salle de bain</b><span>Lac</span></figcaption></figure></li>
+      <li class="slide"><figure><div class="ph"><img src="img/int-mezzanine.webp" alt="Coin lecture en mezzanine sous le faîte, fauteuil et peau de mouton" loading="lazy"></div><figcaption><b>La mezzanine</b><span>Lac</span></figcaption></figure></li>
+      <li class="slide"><figure><div class="ph"><img src="img/int-grand-nord.webp" alt="Séjour tout blanc et lumineux, grandes vitres sur le lac gelé sous le ciel bleu" loading="lazy"></div><figcaption><b>La lumière blanche</b><span>Grand Nord</span></figcaption></figure></li>
+      <li class="slide"><figure><div class="ph"><img src="img/int-refuge.webp" alt="Lit face à la vitre du refuge, forêt d'automne rouge et orangée, poêle allumé" loading="lazy"></div><figcaption><b>Le cocon d'automne</b><span>Refuge</span></figcaption></figure></li>
+    </ul>
+    <div class="prog" aria-hidden="true"><i id="rprog"></i></div>
+    <div class="sec-cta up"><a class="btn glass" href="#contact">Parlez-nous de votre terrain <i aria-hidden="true">↗</i></a></div>
+  </section>
+
+  <section class="sec" id="faq" aria-labelledby="f-t">
+    <div class="faq">
+      <div class="faq-side">
+        <p class="kicker up">Questions fréquentes</p>
+        <h2 class="h2 up" id="f-t">Vos questions,<br><em>nos réponses</em>.</h2>
+        <p class="lead up">Ce qu'on nous demande le plus souvent avant de se lancer.</p>
+        <div class="ask glass up">
+          <b>Une autre question ?</b>
+          <p>On vous répond en moins de 48 heures, terrain et budget compris.</p>
+          <a class="btn glass" href="#contact">Écrivez-nous <i aria-hidden="true">↗</i></a>
+        </div>
+      </div>
+      <ul class="acc up" id="acc">
+        <li class="open"><h3><button type="button" aria-expanded="true" aria-controls="q1" id="b1">Faut-il un permis pour construire un chalet en conteneurs ?<span class="pm" aria-hidden="true"></span></button></h3>
+          <div class="ans" id="q1" role="region" aria-labelledby="b1"><div><p>Oui, comme pour tout chalet : un permis de construction de votre municipalité. Un chalet en conteneurs doit respecter le Code de construction du Québec et les règlements locaux, qui encadrent parfois l'apparence des bâtiments. Nous préparons les plans et nous nous occupons des démarches avec la municipalité.</p></div></div></li>
+        <li><h3><button type="button" aria-expanded="false" aria-controls="q2" id="b2">Est-ce vraiment confortable en plein hiver ?<span class="pm" aria-hidden="true"></span></button></h3>
+          <div class="ans" id="q2" role="region" aria-labelledby="b2"><div><p>Oui. L'acier n'est que l'ossature : chaque conteneur est isolé par l'intérieur, les ponts thermiques sont coupés, et toutes les baies sont en triple vitrage. Ajoutez un plancher radiant et un poêle à bois, et le chalet reste chaud et silencieux, même par grand froid.</p></div></div></li>
+        <li><h3><button type="button" aria-expanded="false" aria-controls="q3" id="b3">Quel terrain faut-il prévoir ?<span class="pm" aria-hidden="true"></span></button></h3>
+          <div class="ans" id="q3" role="region" aria-labelledby="b3"><div><p>Un terrain accessible à un camion et à une grue le jour de la livraison. Au bord de l'eau, le chalet doit respecter la bande riveraine, généralement de 10 à 15 mètres selon la pente et votre municipalité. Nous visitons le terrain avant de dessiner quoi que ce soit.</p></div></div></li>
+        <li><h3><button type="button" aria-expanded="false" aria-controls="q4" id="b4">Combien de temps et quel budget prévoir ?<span class="pm" aria-hidden="true"></span></button></h3>
+          <div class="ans" id="q4" role="region" aria-labelledby="b4"><div><p>Comptez de 12 à 22 semaines selon le modèle, une fois le permis obtenu. Nos chalets commencent à 289 000 $, hors terrain, puits et installation septique. Après la visite du terrain, vous recevez une estimation détaillée, sans engagement.</p></div></div></li>
+        <li><h3><button type="button" aria-expanded="false" aria-controls="q5" id="b5">Peut-on personnaliser un modèle ?<span class="pm" aria-hidden="true"></span></button></h3>
+          <div class="ans" id="q5" role="region" aria-labelledby="b5"><div><p>Toujours. Le nombre de conteneurs, l'orientation, les ouvertures, les finitions intérieures et les aménagements extérieurs s'adaptent à votre terrain et à votre façon de vivre. Nos modèles sont des points de départ, pas des catalogues.</p></div></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="contact" aria-labelledby="c-t">
+    <div class="cta-card up">
+      <img src="img/contact-fond.webp" alt="" loading="lazy">
+      <div class="cta-copy">
+        <p class="kicker">Contact</p>
+        <h2 class="h2" id="c-t">Prêt à parler de<br><em>votre chalet</em> ?</h2>
+        <p class="lead">Racontez-nous votre terrain et vos envies. On vous rappelle pour une première discussion, sans engagement.</p>
+      </div>
+      <form class="form glass" id="form" novalidate>
+        <div class="fbody">
+          <h3>Parlez-nous de votre projet</h3>
+          <p class="hint">Réponse en moins de 48 heures.</p>
+          <div class="fgrid">
+            <div class="field"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name" required><span class="msg">Indiquez votre nom.</span></div>
+            <div class="field"><label for="f-mail">Courriel</label><input id="f-mail" name="courriel" type="email" autocomplete="email" required><span class="msg">Indiquez un courriel valide.</span></div>
+            <div class="field"><label for="f-tel">Téléphone <span style="opacity:.6">(facultatif)</span></label><input id="f-tel" name="tel" type="tel" autocomplete="tel"></div>
+            <div class="field"><label for="f-reg">Région du terrain</label><select id="f-reg" name="region"><option>Laurentides</option><option>Lanaudière</option><option>Cantons-de-l'Est</option><option>Charlevoix</option><option>Mauricie</option><option>Outaouais</option><option>Autre région</option><option>Pas encore de terrain</option></select></div>
+            <fieldset class="field full"><legend>Le modèle qui vous attire</legend>
+              <div class="chips">
+                <input type="radio" name="modele" id="m1" value="Refuge"><label for="m1">Refuge</label>
+                <input type="radio" name="modele" id="m2" value="Lac"><label for="m2">Lac</label>
+                <input type="radio" name="modele" id="m3" value="Grand Nord"><label for="m3">Grand Nord</label>
+                <input type="radio" name="modele" id="m4" value="Indécis" checked><label for="m4">Pas encore décidé</label>
+              </div>
+            </fieldset>
+            <div class="field full"><label for="f-msg">Votre projet en quelques mots</label><textarea id="f-msg" name="message" placeholder="Terrain, échéance, nombre de chambres…"></textarea></div>
+          </div>
+          <button class="send" type="submit">Envoyer ma demande <i aria-hidden="true">↗</i></button>
+          <p class="legal">Projet concept : ce formulaire n'envoie aucune donnée.</p>
+        </div>
+        <div class="done" role="status" aria-live="polite"><b>Merci, c'est noté.</b><p>Dans un vrai projet, l'équipe Boréa vous rappellerait sous 48 heures pour parler de votre terrain.</p></div>
+      </form>
+    </div>
+  </section>
+</main>
+<div class="lightbox" id="lbox" role="dialog" aria-modal="true" aria-label="Dessin agrandi"><button type="button" aria-label="Fermer">×</button><img alt=""></div>
+
+<footer class="foot">
+  <div class="foot-top">
+    <div>
+      <a class="logo" href="#hero" aria-label="Boréa, retour en haut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true" style="width:24px;height:24px"><path d="M2.5 20.5 12 3.5l9.5 17"/><path d="M8 20.5 12 13l4 7.5"/><path d="M1 20.5h22"/></svg>Boréa</a>
+      <p>Chalets sur mesure en conteneurs, cèdre et verre. Conçus et construits au Québec.</p>
+      <div class="socials">
+        <a href="#hero" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
+        <a href="#hero" aria-label="Pinterest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M10.5 20l1.6-7.2M12.1 12.8c-.6-2.6 1-4.3 2.8-3.9 2.3.5 1.9 4.6-.3 5.4-1.3.5-2.2-.5-2.5-1.5"/></svg></a>
+        <a href="#hero" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a>
+      </div>
+    </div>
+    <div><h4>Découvrir</h4><ul><li><a href="#approche">Notre approche</a></li><li><a href="#plans">Les plans</a></li><li><a href="#realisations">Réalisations</a></li><li><a href="#interieurs">Intérieurs</a></li><li><a href="#faq">Questions fréquentes</a></li></ul></div>
+    <div><h4>Modèles</h4><ul><li><a href="#realisations">Refuge</a></li><li><a href="#realisations">Lac</a></li><li><a href="#realisations">Grand Nord</a></li><li><a href="#contact">Sur mesure</a></li></ul></div>
+    <div><h4>Nous joindre</h4><ul><li><a href="#contact">Planifier un appel</a></li><li><a href="#contact">Faire évaluer mon terrain</a></li><li><span style="font-size:14.5px;opacity:.85">Atelier dans les Laurentides, Québec</span></li></ul></div>
+  </div>
+  <div class="foot-bot"><span>© 2026 Boréa · Projet concept réalisé par Agence WOOP</span><span>Marque, images et contenus fictifs</span></div>
+</footer>
+
+
+<script>
+{
+  const v=document.getElementById('v'),still=document.getElementById('still'),hero=document.getElementById('hero');
+  const all=[...document.querySelectorAll('.rv')];
+  const timed=all.filter(e=>e.dataset.t!=='end'),late=all.filter(e=>e.dataset.t==='end');
+  const spots=[...document.querySelectorAll('.spot')];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Place les points d'intérêt sur l'image 1920×1080 en suivant le recadrage « cover »
+  const place=()=>{
+    const W=hero.clientWidth,H=hero.clientHeight,s=Math.max(W/1920,H/1080);
+    const [px,py]=getComputedStyle(hero).getPropertyValue('--pos').trim().split(/\s+/).map(p=>parseFloat(p)/100);
+    const ox=(W-1920*s)*px,oy=(H-1080*s)*py;
+    spots.forEach(b=>{b.style.left=(ox+b.dataset.x*s)+'px';b.style.top=(oy+b.dataset.y*s)+'px'});
+  };
+  const ro=new ResizeObserver(place);ro.observe(hero);place();
+
+  const showLate=()=>late.forEach((e,i)=>setTimeout(()=>e.classList.add('on'),i*140));
+  const showAll=()=>{timed.forEach(e=>e.classList.add('on'));hero.classList.add('lit');showLate()};
+  const reset=()=>{all.forEach(e=>e.classList.remove('on'));hero.classList.remove('lit')};
+
+  const tick=()=>{
+    const t=v.currentTime;
+    if(t>2.7)hero.classList.add('lit');
+    timed.forEach(e=>{if(t>=parseFloat(e.dataset.t))e.classList.add('on')});
+    if(!v.paused&&!v.ended)requestAnimationFrame(tick);
+  };
+  v.addEventListener('play',()=>requestAnimationFrame(tick));
+  v.addEventListener('ended',()=>{timed.forEach(e=>e.classList.add('on'));hero.classList.add('lit');showLate()});
+
+  // Vidéo légère (720p) sur petits écrans, 1080p ailleurs
+  v.src=matchMedia('(max-width: 900px)').matches?'video/hero-720.mp4':'video/hero.mp4';
+
+  const fallback=()=>{v.style.display='none';still.style.display='block';showAll()};
+  // La séquence complète ne joue qu'une fois par visite
+  let seen=false;try{seen=sessionStorage.getItem('borea-intro')==='1';sessionStorage.setItem('borea-intro','1')}catch(e){}
+  if(reduce||seen)fallback();else{const p=v.play();if(p&&p.catch)p.catch(fallback)}
+
+  document.getElementById('replay').addEventListener('click',()=>{
+    if(reduce){showAll();return}
+    reset();v.style.display='';still.style.display='none';v.currentTime=0;v.play().catch(fallback);
+  });
+
+  // ---------- Sections ----------
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.18});
+  document.querySelectorAll('.up').forEach(el=>reduce?el.classList.add('in'):io.observe(el));
+
+  const etapes=[
+    {img:'etape-1-terrain',t:'Le terrain',w:'Semaines 1 à 3',d:"Relevé du terrain, étude du sol, orientation au soleil et au lac. On dessine le chalet autour du paysage, pas l'inverse."},
+    {img:'etape-2-fondations',t:'Les fondations',w:'Semaines 4 à 6',d:"Fondations coulées sur place. Les deux conteneurs, déjà préparés en atelier, sont posés à la grue en une seule journée."},
+    {img:'etape-3-charpente',t:'La charpente',w:'Semaines 7 à 10',d:"L'A-frame en bois s'élève entre les modules. Les ouvertures sont découpées dans l'acier, le chalet prend sa silhouette."},
+    {img:'etape-4-enveloppe',t:"L'enveloppe",w:'Semaines 11 à 15',d:"Toiture d'acier, triple vitrage, isolation haute performance, terrasse en cèdre et spa. Le chalet est prêt pour son premier hiver."},
+    {img:'etape-5-cles',t:'La remise des clés',w:'Semaine 16',d:"On vous remet les clés à la brunante, foyer allumé. Le reste, ce sont vos hivers."}
+  ];
+  const stage=document.getElementById('stage'),list=document.getElementById('steps'),bar=document.getElementById('bar');
+  stage.innerHTML=etapes.map((e,i)=>`<img src="img/${e.img}.webp" alt="Étape ${i+1} : ${e.t}" loading="lazy" decoding="async">`).join('')+
+    '<div class="cap glass"><small id="cw"></small><h3 id="ct"></h3><p id="cd"></p></div>';
+  list.insertAdjacentHTML('beforeend',etapes.map((e,i)=>`<li class="step"><button type="button" aria-label="Étape ${i+1} : ${e.t}"><span class="ring"><img src="img/${e.img}-rond.webp" alt="" loading="lazy"></span><span class="t">${e.t}</span><span class="w">${e.w}</span></button></li>`).join(''));
+  const imgs=[...stage.querySelectorAll('img')],items=[...list.querySelectorAll('.step')];
+  let cur=-1,auto=null,userTook=false;
+  const go=i=>{
+    if(i===cur)return;cur=i;
+    imgs.forEach((im,k)=>im.classList.toggle('on',k===i));
+    items.forEach((it,k)=>{it.classList.toggle('on',k===i);it.querySelector('button').setAttribute('aria-current',k===i?'step':'false')});
+    document.getElementById('cw').textContent=`Étape ${i+1} sur 5 · ${etapes[i].w}`;
+    document.getElementById('ct').textContent=etapes[i].t;
+    document.getElementById('cd').textContent=etapes[i].d;
+    bar.style.width=(80*i/4)+'%';
+  };
+  items.forEach((it,k)=>it.querySelector('button').addEventListener('click',()=>{userTook=true;clearInterval(auto);go(k)}));
+  go(0);
+  const stIO=new IntersectionObserver(es=>es.forEach(e=>{
+    clearInterval(auto);
+    if(e.isIntersecting&&!userTook&&!reduce)auto=setInterval(()=>go((cur+1)%5),4200);
+  }),{threshold:.4});
+  stIO.observe(stage);
+
+  // Les plans : onglets + zoom
+  const dessins=[
+    {k:'plan',t:'Plan',a:"Plan du rez-de-chaussée : séjour sous l'A-frame, une chambre et une salle de bain dans chaque conteneur, terrasse de 750 pi² avec spa et table foyer"},
+    {k:'facades',t:'Façades',a:'Façades sud, est et nord du chalet'},
+    {k:'coupe',t:'Coupe',a:'Coupe A-A : mezzanine à 10 pi 6 po, faîte à 26 pi 3 po'},
+    {k:'implantation',t:'Implantation',a:"Plan d'implantation : le chalet entre la rive du lac et la forêt"}
+  ];
+  const ptabs=document.getElementById('ptabs'),pboard=document.getElementById('pboard'),lbox=document.getElementById('lbox');
+  ptabs.innerHTML=dessins.map((d,i)=>`<button class="tab" role="tab" type="button" id="tab-${d.k}" aria-selected="${i===0}">${d.t}</button>`).join('');
+  pboard.insertAdjacentHTML('afterbegin',dessins.map((d,i)=>`<img src="img/plans/${d.k}.webp" alt="${d.a}" ${i?'loading="lazy"':''} class="${i===0?'on':''}">`).join(''));
+  const pimgs=[...pboard.querySelectorAll('img')],tbs=[...ptabs.querySelectorAll('.tab')];
+  let pcur=0;
+  const showP=i=>{pcur=i;pimgs.forEach((im,k)=>im.classList.toggle('on',k===i));tbs.forEach((b,k)=>b.setAttribute('aria-selected',String(k===i)))};
+  tbs.forEach((b,i)=>b.addEventListener('click',()=>showP(i)));
+  ptabs.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=(pcur+(e.key==='ArrowRight'?1:3))%4;showP(n);tbs[n].focus()}});
+  const openL=()=>{const im=pimgs[pcur];lbox.querySelector('img').src=im.src;lbox.querySelector('img').alt=im.alt;lbox.classList.add('open');lbox.querySelector('button').focus()};
+  const closeL=()=>{lbox.classList.remove('open');pboard.focus()};
+  pboard.addEventListener('click',openL);pboard.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openL()}});
+  lbox.addEventListener('click',closeL);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lbox.classList.contains('open'))closeL()});
+
+  // Carrousel des intérieurs
+  const rail=document.getElementById('rail'),rprev=document.getElementById('rprev'),rnext=document.getElementById('rnext'),rprog=document.getElementById('rprog');
+  const step=()=>{const sl=rail.querySelector('.slide');return sl?sl.getBoundingClientRect().width+parseFloat(getComputedStyle(rail).columnGap||16):300};
+  const upd=()=>{const max=rail.scrollWidth-rail.clientWidth,r=max>0?rail.scrollLeft/max:0,w=Math.min(100,rail.clientWidth/rail.scrollWidth*100);
+    rprog.style.width=w+'%';rprog.style.transform=`translateX(${r*(100/w-1)*100}%)`;rprev.disabled=rail.scrollLeft<4;rnext.disabled=rail.scrollLeft>max-4};
+  rprev.addEventListener('click',()=>rail.scrollBy({left:-step(),behavior:reduce?'auto':'smooth'}));
+  rnext.addEventListener('click',()=>rail.scrollBy({left:step(),behavior:reduce?'auto':'smooth'}));
+  rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();rnext.click()}if(e.key==='ArrowLeft'){e.preventDefault();rprev.click()}});
+  rail.addEventListener('scroll',upd,{passive:true});const rro=new ResizeObserver(upd);rro.observe(rail);upd();
+
+  // FAQ en accordéon (une réponse ouverte à la fois)
+  const accItems=[...document.querySelectorAll('#acc li')];
+  accItems.forEach(li=>li.querySelector('button').addEventListener('click',()=>{
+    const open=!li.classList.contains('open');
+    accItems.forEach(o=>{o.classList.remove('open');o.querySelector('button').setAttribute('aria-expanded','false')});
+    if(open){li.classList.add('open');li.querySelector('button').setAttribute('aria-expanded','true')}
+  }));
+
+  // Formulaire de contact (prototype : aucune donnée envoyée)
+  const form=document.getElementById('form');
+  const check=(el,ok)=>el.closest('.field').classList.toggle('err',!ok);
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const nom=form.nom,mail=form.courriel;
+    const okN=nom.value.trim().length>1,okM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.value.trim());
+    check(nom,okN);check(mail,okM);
+    if(!okN){nom.focus();return}if(!okM){mail.focus();return}
+    form.classList.add('sent');form.querySelector('.done').focus?.();
+  });
+  ['nom','courriel'].forEach(n=>form[n].addEventListener('input',()=>form[n].closest('.field').classList.remove('err')));
+}
+</script>
+</body>
+</html>

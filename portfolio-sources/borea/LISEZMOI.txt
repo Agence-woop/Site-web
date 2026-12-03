@@ -1,0 +1,21 @@
+BORÉA — Chalets sur mesure (projet portfolio Agence WOOP · catégorie Autre)
+
+site/       Site complet en HTML autonome. Ouvrir site/index.html. Chemins relatifs, polices, images (WebP) et vidéo incluses.
+            S'affiche à 1440 px (ordinateur) et 390 px (téléphone). Vidéo d'ouverture de 5 s à l'arrivée sur la page
+            (une fois par visite), titre géant qui passe derrière le toit, image fixe si les animations sont réduites.
+            Pour voir la vidéo, ouvrir le site par un serveur local (ex. npx serve site) : certains navigateurs bloquent
+            le masque du titre en ouvrant le fichier directement.
+captures/   Captures pleine page : ordinateur 1440 px (rendu ×2) et téléphone 390 px (rendu ×3).
+reseaux/    6 publications 1080×1350 (01 = la plus récente), 2 stories 1080×1920, avatar 320×320,
+            borea_profil.txt (bio, statistiques simulées, stories à la une, ordre du fil).
+charte/     Charte graphique 2027 (6 pages, même structure que celles de GAIA, Sillage et Round),
+            plus les 6 pages en PNG dans charte/pages/.
+video/      Vidéo du héros : borea_hero_1080p.mp4 (ordinateur), borea_hero_720p.mp4 (téléphone), 5 s, H.264, sans son,
+            et borea_hero_poster.jpg (dernière image, à utiliser comme affiche).
+            Premier projet du portfolio avec vidéo : à faire jouer en boucle, muette, dans l'écran d'ordinateur
+            de la page projet, avec l'affiche en attendant le chargement.
+
+Palette : nuit #1B2431 · encre #0F151E · neige #F2F1EC · ambre #E8A25C · lueur #F3D3AE · cèdre #B5713F
+Polices : Hanken Grotesk (titres, texte, logo) · Cormorant Garamond italique (accents)
+Unités : pieds et pieds carrés (pi²), comme on en parle au Québec.
+Projet concept : marque, chalets, prix et chiffres fictifs. Le formulaire de contact n'envoie aucune donnée.
