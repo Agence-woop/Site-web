@@ -1,0 +1,20 @@
+ODÉA — Clinique dentaire (projet portfolio Agence WOOP · secteur Santé & médical)
+Projet réalisé par Emma.
+
+site/          Site complet en HTML autonome. Ouvrir site/index.html. Chemins relatifs, police Manrope
+               (variable, avec sa licence OFL), images WebP, css/ et js/. S'affiche à 1440 px (ordinateur)
+               et 390 px (téléphone). Le formulaire de rendez-vous n'envoie aucune donnée.
+captures/      Captures pleine page utilisées par le portfolio : odea_site_desktop.png (1440 px, rendu ×2)
+               et odea_site_mobile.png (390 px, rendu ×3). Les autres captures (accueil, soins, équipe)
+               montrent des écrans isolés ; le portfolio ne s'en sert pas.
+reseaux/       6 publications 1080×1350 (01 = la plus récente), 2 stories 1080×1920, avatar 320×320,
+               odea_profil.txt (bio, statistiques simulées, stories à la une, ordre du fil).
+charte/        Charte graphique 2027, 6 pages, même structure que celles de Sillage, GAIA, Round et Boréa.
+logo/          Logo en SVG et PNG : principal, inversé, blanc, sans mention, symbole (archive, non utilisé
+               par le portfolio).
+presentation/  Couverture et déclinaisons du logo en 1920×1080 (archive, non utilisé par le portfolio).
+
+Palette : encre #0B1633 · bleu électrique #2F5BEA · ciel #7FA2F7 · glacier #DCE6F4 · brume #EEF2F8
+Dégradé signature : encre vers bleu électrique, 120°.
+Police : Manrope (500 titres, 400 à 600 texte, 700 étiquettes).
+Projet concept : marque, adresse, téléphone, prix et chiffres fictifs. Photos sous licence Envato.
