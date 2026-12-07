@@ -2,7 +2,7 @@
 # Identité
 nom: Sillage
 slug: sillage
-ordre: 4
+ordre: 5
 secteur: bien-etre
 concept: true
 

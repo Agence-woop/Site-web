@@ -22,6 +22,18 @@ portfolio-sources/<slug>/
                   <slug>_hero_720p.mp4 (téléphone), H.264 sans son, et <slug>_hero_poster.jpg (affiche)
 ```
 
+Site montré en vidéo seulement (défilement complet du site en boucle, p. ex. `anthea/`) : à la place
+des captures pleine page et des polices de `site/fonts/`, le script accepte aussi :
+
+```
+  captures/       <slug>_hero_desktop.png (16:10) et <slug>_hero_mobile.png : hero seulement
+  logo/           <slug>_logo_principal.png, <slug>_logo_inverse.png, <slug>_logo_accent.png :
+                  les 3 cartes déjà découpées (la charte n'est alors pas lue ; les 3 noms sont exigés)
+  polices/        polices (si site/fonts/ n'existe pas)
+  video/          <slug>_site_desktop.mp4, <slug>_site_mobile.mp4, H.264 sans son,
+                  et <slug>_site_desktop_poster.jpg, <slug>_site_mobile_poster.jpg (affiches)
+```
+
 `portfolio-sources/` n'est jamais servi par le site : il n'est ni dans `public/` ni importé par une
 page. Seuls les fichiers générés à l'étape 2 sont publiés.
 
@@ -95,6 +107,15 @@ Points d'attention :
   téléchargé avant que la section entre dans l'écran. Sans vidéo avec prefers-reduced-motion ; si
   la vidéo ne peut pas jouer, elle est retirée et le défilement démarre normalement. Sans ce champ,
   rien ne change. Exemple : `borea/index.md`.
+- `video` en boucle (site montré en vidéo seulement) : `video: { desktop: site-desktop.mp4,
+  mobile: site-mobile.mp4, affiche: site-desktop-affiche.webp, afficheMobile: site-mobile-affiche.webp,
+  boucle: true }`. Les 2 vidéos (`muted`, `playsinline`, `loop`, `autoplay`, `preload="metadata"`)
+  jouent en boucle sur leur affiche, sans capture qui défile ; leur `src` est posé à l'approche de la
+  section. Avec prefers-reduced-motion, seules les affiches sont visibles, jusqu'à Lecture. Sous
+  960 px, l'écran d'ordinateur prend le format 16:10 de la vidéo. Exemple : `anthea/index.md`.
+- `domaine` (facultatif) : nom de domaine fictif de la barre de l'ordinateur ; sans ce champ, aucun.
+- `mention` (facultatif) : courte ligne sous le hero de la page projet (p. ex. « Résultats présentés
+  à titre de simulation. »).
 - `universFond` / `universTexte` (facultatifs) : fond clair et texte foncé de l'écran « Univers de
   marque » (section 03). Par défaut, les couleurs `fond` et `texte` du profil Instagram.
 

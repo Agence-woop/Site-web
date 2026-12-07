@@ -1,0 +1,14 @@
+compte: anthea.01
+nom: Anthéa 01
+publications: 6
+abonnes: 12,4 k
+suivis: 86
+bio:
+Sérum éclat à la cerise.
+Anthocyanes 3 % + niacinamide 5 %.
+Trois gouttes, le soir.
+Ville de Québec
+stories_a_la_une: Rituel, Formule, Cerise, Avis (simulé)
+bouton_suivre: #2B0B16 (texte #FBEFF2)
+bouton_message: #FBEFF2 (texte #2B0B16)
+ordre_grille: anthea_post_01 à anthea_post_06 (3 colonnes, 2 rangées)

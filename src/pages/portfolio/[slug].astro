@@ -13,7 +13,7 @@ import Laptop from '../../components/portfolio/Laptop.astro';
 import Phone from '../../components/portfolio/Phone.astro';
 import Protect from '../../components/portfolio/Protect.astro';
 import RoundCtrl from '../../components/portfolio/RoundCtrl.astro';
-import { SIZES, fontFaces, fontFamily, getProjets, img, imageEdgeFill, imageSize, projetHref, secteurLabel, vid, type Projet } from '../../data/portfolio';
+import { SIZES, fontFaces, fontFamily, getProjets, img, imageEdgeFill, imageSize, projetHref, secteurLabel, vid, videoImageSize, type Projet } from '../../data/portfolio';
 import { NB } from '../../utils/typo';
 
 export async function getStaticPaths() {
@@ -39,17 +39,31 @@ const OG_IMAGE = '/images/og-image.jpg';
 const secteurHref = `${base}/portfolio/?secteur=${p.secteur}#projets`;
 const ig = p.profilInstagram;
 
+// Site montré en vidéo seulement (video.boucle) : le défilement complet du site joue en boucle dans
+// les 2 écrans, sans capture pleine page ; les affiches sont l'image d'attente (seules affichées avec
+// prefers-reduced-motion). Les autres projets gardent les captures qui défilent.
+const boucle = p.video?.boucle
+  ? {
+      desktop: vid(p.slug, p.video.desktop),
+      mobile: vid(p.slug, p.video.mobile),
+      affiche: vid(p.slug, p.video.affiche),
+      afficheMobile: vid(p.slug, p.video.afficheMobile!),
+      afficheSize: await videoImageSize(p.slug, p.video.affiche),
+      afficheMobileSize: await videoImageSize(p.slug, p.video.afficheMobile!),
+    }
+  : undefined;
+
 // Captures du site : une version, ou plusieurs (bouton segmenté, p. ex. Jour / Soir)
 const variantes = p.capturesVariantes ?? [];
 const v0 = variantes[0];
 const siteDesktop = (cle?: string) => img(p.slug, `site-desktop${cle ? `-${cle}` : ''}.webp`);
 const siteMobile = (cle?: string) => img(p.slug, `site-mobile${cle ? `-${cle}` : ''}.webp`);
-const desktopSize = await imageSize(p.slug, v0 ? `site-desktop-${v0.cle}.webp` : 'site-desktop.webp');
-const mobileSize = await imageSize(p.slug, v0 ? `site-mobile-${v0.cle}.webp` : 'site-mobile.webp');
+const desktopSize = boucle ? boucle.afficheSize : await imageSize(p.slug, v0 ? `site-desktop-${v0.cle}.webp` : 'site-desktop.webp');
+const mobileSize = boucle ? boucle.afficheMobileSize : await imageSize(p.slug, v0 ? `site-mobile-${v0.cle}.webp` : 'site-mobile.webp');
 // Vidéo d'ouverture (facultative) : jouée dans les 2 écrans avant le défilement des captures. Le src
 // et l'affiche sont posés par le script quand la section entre dans l'écran (rien n'est téléchargé
 // avant), dans data-pj-video-src et data-pj-poster.
-const video = p.video && {
+const video = p.video && !p.video.boucle && {
   desktop: vid(p.slug, p.video.desktop),
   mobile: vid(p.slug, p.video.mobile),
   affiche: vid(p.slug, p.video.affiche),
@@ -144,6 +158,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
           <ul class="pj-svc" aria-label="Services">
             {p.services.map((s) => <li>{s}</li>)}
           </ul>
+          {p.mention && <p class="pj-mention">{p.mention}</p>}
         </div>
       </div>
     </div>
@@ -156,74 +171,142 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
 
       <!-- Écrans affichés tout de suite : chargement prioritaire, sans animation d'apparition -->
       <div class="pj-screens" data-pj-screens>
-        <Laptop class="pj-laptop" domain={p.domaine}>
-          <div class="pj-scroll pj-scroll--desktop">
-            <img
-              src={siteDesktop(v0?.cle)}
-              alt={`Site ${p.nom} sur ordinateur, page d'accueil complète${v0 ? ` (version ${v0.libelle.toLowerCase()})` : ''}`}
-              width={desktopSize.width}
-              height={desktopSize.height}
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-              draggable="false"
-              data-pf-protect
-              data-pj-shot="desktop"
-              data-pj-src={variantes.map((v) => `${v.cle}=${siteDesktop(v.cle)}`).join('|') || undefined}
-            />
-          </div>
-          {video && (
-            <video
-              class="pj-video pj-video--desktop"
-              muted
-              playsinline
-              preload="metadata"
-              controlslist="nodownload noplaybackrate noremoteplayback"
-              disablepictureinpicture
-              disableremoteplayback
-              aria-hidden="true"
-              tabindex="-1"
-              data-pf-protect
-              data-pj-video
-              data-pj-video-src={video.desktop}
-              data-pj-poster={video.affiche}
-            ></video>
-          )}
-        </Laptop>
-        <Phone class="pj-phone-site">
-          <div class="pj-scroll pj-scroll--mobile">
-            <img
-              src={siteMobile(v0?.cle)}
-              alt={`Site ${p.nom} sur téléphone, page d'accueil complète${v0 ? ` (version ${v0.libelle.toLowerCase()})` : ''}`}
-              width={mobileSize.width}
-              height={mobileSize.height}
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-              draggable="false"
-              data-pf-protect
-              data-pj-shot="mobile"
-              data-pj-src={variantes.map((v) => `${v.cle}=${siteMobile(v.cle)}`).join('|') || undefined}
-            />
-          </div>
-          {video && (
-            <video
-              class="pj-video pj-video--mobile"
-              muted
-              playsinline
-              preload="metadata"
-              controlslist="nodownload noplaybackrate noremoteplayback"
-              disablepictureinpicture
-              disableremoteplayback
-              aria-hidden="true"
-              tabindex="-1"
-              data-pf-protect
-              data-pj-video
-              data-pj-video-src={video.mobile}
-              data-pj-poster={video.affiche}
-            ></video>
-          )}
-        </Phone>
+        {boucle ? (
+          <>
+            <Laptop class="pj-laptop pj-laptop--boucle" domain={p.domaine}>
+              <img
+                class="pj-affiche"
+                src={boucle.affiche}
+                alt={`Site ${p.nom} sur ordinateur, haut de la page d'accueil`}
+                width={desktopSize.width}
+                height={desktopSize.height}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                draggable="false"
+                data-pf-protect
+              />
+              <video
+                class="pj-video pj-video--boucle"
+                muted
+                playsinline
+                loop
+                autoplay
+                preload="metadata"
+                poster={boucle.affiche}
+                controlslist="nodownload noplaybackrate noremoteplayback"
+                disablepictureinpicture
+                disableremoteplayback
+                aria-hidden="true"
+                tabindex="-1"
+                data-pf-protect
+                data-pj-loop
+                data-pj-video-src={boucle.desktop}
+              ></video>
+            </Laptop>
+            <Phone class="pj-phone-site">
+              <img
+                class="pj-affiche"
+                src={boucle.afficheMobile}
+                alt={`Site ${p.nom} sur téléphone, haut de la page d'accueil`}
+                width={mobileSize.width}
+                height={mobileSize.height}
+                loading="eager"
+                decoding="async"
+                draggable="false"
+                data-pf-protect
+              />
+              <video
+                class="pj-video pj-video--boucle"
+                muted
+                playsinline
+                loop
+                autoplay
+                preload="metadata"
+                poster={boucle.afficheMobile}
+                controlslist="nodownload noplaybackrate noremoteplayback"
+                disablepictureinpicture
+                disableremoteplayback
+                aria-hidden="true"
+                tabindex="-1"
+                data-pf-protect
+                data-pj-loop
+                data-pj-video-src={boucle.mobile}
+              ></video>
+            </Phone>
+          </>
+        ) : (
+          <>
+            <Laptop class="pj-laptop" domain={p.domaine}>
+              <div class="pj-scroll pj-scroll--desktop">
+                <img
+                  src={siteDesktop(v0?.cle)}
+                  alt={`Site ${p.nom} sur ordinateur, page d'accueil complète${v0 ? ` (version ${v0.libelle.toLowerCase()})` : ''}`}
+                  width={desktopSize.width}
+                  height={desktopSize.height}
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                  draggable="false"
+                  data-pf-protect
+                  data-pj-shot="desktop"
+                  data-pj-src={variantes.map((v) => `${v.cle}=${siteDesktop(v.cle)}`).join('|') || undefined}
+                />
+              </div>
+              {video && (
+                <video
+                  class="pj-video pj-video--desktop"
+                  muted
+                  playsinline
+                  preload="metadata"
+                  controlslist="nodownload noplaybackrate noremoteplayback"
+                  disablepictureinpicture
+                  disableremoteplayback
+                  aria-hidden="true"
+                  tabindex="-1"
+                  data-pf-protect
+                  data-pj-video
+                  data-pj-video-src={video.desktop}
+                  data-pj-poster={video.affiche}
+                ></video>
+              )}
+            </Laptop>
+            <Phone class="pj-phone-site">
+              <div class="pj-scroll pj-scroll--mobile">
+                <img
+                  src={siteMobile(v0?.cle)}
+                  alt={`Site ${p.nom} sur téléphone, page d'accueil complète${v0 ? ` (version ${v0.libelle.toLowerCase()})` : ''}`}
+                  width={mobileSize.width}
+                  height={mobileSize.height}
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                  draggable="false"
+                  data-pf-protect
+                  data-pj-shot="mobile"
+                  data-pj-src={variantes.map((v) => `${v.cle}=${siteMobile(v.cle)}`).join('|') || undefined}
+                />
+              </div>
+              {video && (
+                <video
+                  class="pj-video pj-video--mobile"
+                  muted
+                  playsinline
+                  preload="metadata"
+                  controlslist="nodownload noplaybackrate noremoteplayback"
+                  disablepictureinpicture
+                  disableremoteplayback
+                  aria-hidden="true"
+                  tabindex="-1"
+                  data-pf-protect
+                  data-pj-video
+                  data-pj-video-src={video.mobile}
+                  data-pj-poster={video.affiche}
+                ></video>
+              )}
+            </Phone>
+          </>
+        )}
       </div>
 
       <!-- Contrôles sous les écrans : Jour / Soir à gauche (s'il y a des variantes), pause à droite -->
@@ -521,6 +604,14 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     color: var(--text-secondary);
   }
 
+  /* Mention sous le hero (champ « mention » de la fiche) */
+  .pj-hero__defi .pj-mention {
+    margin-top: 20px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-muted, var(--text-secondary));
+  }
+
   .pj-svc {
     display: flex;
     flex-wrap: wrap;
@@ -649,6 +740,34 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
 
   @media (prefers-reduced-motion: reduce) {
     .pj-video { display: none; }
+  }
+
+  /* Site montré en vidéo seulement (video.boucle) : vidéo en boucle sur son affiche, sans capture
+     qui défile. L'écran d'ordinateur prend le format 16:10 de la vidéo sous 960 px (sinon il serait
+     presque carré et la vidéo, rognée sur les côtés). Avec prefers-reduced-motion, seule l'affiche
+     est visible, jusqu'à ce que le visiteur appuie sur Lecture. */
+  .pj-affiche,
+  .pj-video--boucle {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  .pj-laptop--boucle { height: auto; }
+
+  .pj-laptop--boucle :global(.pf-laptop__screen) { aspect-ratio: 16 / 10; }
+
+  @media (min-width: 960px) {
+    .pj-laptop--boucle { height: 640px; }
+
+    .pj-laptop--boucle :global(.pf-laptop__screen) { aspect-ratio: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pj-video--boucle.is-on { display: block; }
   }
 
   /* ===== 02 · RÉSEAUX SOCIAUX ===== */
@@ -1235,6 +1354,50 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     // Vidéo d'ouverture. Phases : « wait » (section pas encore vue, défilement en attente),
     // « video » (vidéos en cours), « scroll » (un aller-retour de chaque capture).
     let videos = Array.from(document.querySelectorAll<HTMLVideoElement>('[data-pj-video]'));
+    // Site montré en vidéo seulement (video.boucle) : vidéos en boucle (loop, autoplay), sans
+    // capture qui défile. Le src est posé à l'approche de la section (rien n'est téléchargé avant) ;
+    // avec prefers-reduced-motion, pas de src ni de lecture : l'affiche reste, jusqu'à Lecture.
+    // Si une vidéo ne peut pas jouer, les 2 sont retirées et les affiches restent.
+    let loops = Array.from(document.querySelectorAll<HTMLVideoElement>('[data-pj-loop]'));
+    let loopsLoaded = false;
+    const loadLoops = () => {
+      if (loopsLoaded) return;
+      loopsLoaded = true;
+      loops.forEach((v) => {
+        v.autoplay = !paused;
+        v.src = v.dataset.pjVideoSrc ?? '';
+        v.classList.add('is-on');
+      });
+    };
+    const failLoops = () => {
+      loops.forEach((v) => v.remove());
+      loops = [];
+    };
+    const playLoops = () => {
+      loadLoops();
+      loops.forEach((v) => {
+        v.play()?.catch((err: DOMException) => {
+          if (err?.name !== 'AbortError') failLoops();
+        });
+      });
+    };
+    loops.forEach((v) => v.addEventListener('error', failLoops));
+    if (loops.length) {
+      if (reduced) loops.forEach((v) => (v.autoplay = false));
+      else {
+        const section = document.querySelector<HTMLElement>('[data-pj-screens]');
+        const lio = new IntersectionObserver(
+          (entries) => {
+            if (!entries.some((e) => e.isIntersecting)) return;
+            lio.disconnect();
+            if (!paused) playLoops();
+            else loadLoops();
+          },
+          { rootMargin: '200px 0px' },
+        );
+        if (section) lio.observe(section);
+      }
+    }
     let useVideo = videos.length > 0 && !reduced;
     if (!useVideo) videos.forEach((v) => v.remove());
     let phase: 'wait' | 'video' | 'scroll' = useVideo ? 'wait' : 'scroll';
@@ -1388,6 +1551,11 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
       if (phase === 'video') {
         if (p) videos.forEach((v) => v.pause());
         else playVideos();
+      }
+      // Avant l'approche de la section, seule Lecture avec prefers-reduced-motion charge les vidéos
+      if (loops.length && (loopsLoaded || (!p && reduced))) {
+        if (p) loops.forEach((v) => v.pause());
+        else playLoops();
       }
     };
     pauseBtn?.addEventListener('click', () => setPaused(!paused));
