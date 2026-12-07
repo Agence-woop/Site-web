@@ -103,6 +103,14 @@ export async function imageSize(slug: string, file: string): Promise<{ width: nu
   return { width, height };
 }
 
+/** Largeur et hauteur réelles d'une image de public/videos/portfolio/<slug>/ (affiche d'une vidéo) */
+export async function videoImageSize(slug: string, file: string): Promise<{ width: number; height: number }> {
+  const { default: sharp } = await import('sharp');
+  const { join } = await import('node:path');
+  const { width = 0, height = 0 } = await sharp(join(process.cwd(), 'public', 'videos', 'portfolio', slug, file)).metadata();
+  return { width, height };
+}
+
 /**
  * Couleur du fond d'une carte logo, lue au build au milieu de ses bords gauche et droit (les coins
  * peuvent garder une trace de l'arrondi de la charte) : la case de l'écran « Univers de marque »

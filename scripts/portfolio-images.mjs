@@ -20,19 +20,29 @@
 //   post-01…06.webp      publications, 400 px de large, q80
 //   story-01, 02.webp    stories, 600 px de large, q80
 //   avatar.webp          160 × 160, q80
+//     (sans capture pleine page, p. ex. Anthéa 01 dont le site est montré en vidéo : le hero est
+//      tiré de captures/<slug>_hero_desktop.png et <slug>_hero_mobile.png, sans site-*.webp)
 //   logo-1, 2, 3.webp    les 3 cartes de la page « 01 · Le logo » de la charte (page 2 du PDF),
 //                        rendue à 200 dpi avec pdftoppm, puis découpées ; 900 px de large max., q85
 //                        (une carte presque de la couleur de la page est retrouvée avec un seuil
 //                        plus fin, seulement si le seuil normal ne trouve pas ses bords)
+//                        Si logo/ contient les 3 cartes déjà découpées, <slug>_logo_principal.png,
+//                        <slug>_logo_inverse.png et <slug>_logo_accent.png, elles sont utilisées
+//                        telles quelles (dans cet ordre) et la charte n'est pas lue.
 //
 // Vidéo d'ouverture (facultative : dossier portfolio-sources/<slug>/video/, champ « video » de la
 // fiche), copiée sans réencodage :
 //   hero-desktop.mp4     <slug>_hero_1080p.mp4 (écran d'ordinateur)
 //   hero-mobile.mp4      <slug>_hero_720p.mp4 (écran de téléphone)
 //   hero-affiche.webp    <slug>_hero_poster.jpg (affiche), 1440 px de large, q80
+// ou, pour un site montré en vidéo seulement (défilement complet du site, en boucle) :
+//   site-desktop.mp4     <slug>_site_desktop.mp4 (écran d'ordinateur)
+//   site-mobile.mp4      <slug>_site_mobile.mp4 (écran de téléphone)
+//   site-desktop-affiche.webp, site-mobile-affiche.webp   <slug>_site_desktop_poster.jpg et
+//                        <slug>_site_mobile_poster.jpg, 1440 et 600 px de large au plus, q80
 // Sans dossier video/, public/videos/portfolio/<slug>/ est supprimé s'il existe.
 //
-// Polices : si src/content/portfolio/<slug>/index.md existe, seuls les fichiers qu'il cite
+// Polices : lues dans site/fonts/ (ou polices/ s'il n'y a pas de site/fonts/). Si src/content/portfolio/<slug>/index.md existe, seuls les fichiers qu'il cite
 // (champs « fichier: ») sont copiés ; sinon, toutes les polices de site/fonts/. Les fichiers de
 // licence (*.txt) sont toujours copiés.
 //
@@ -79,12 +89,18 @@ async function captures(src, out) {
   for (const kind of ['desktop', 'mobile']) {
     const files = list(dir, new RegExp(`_site_${kind}(_[a-z0-9-]+)?\\.png$`, 'i'));
     if (!files.length) {
-      console.warn(`  ! aucune capture ${kind}`);
-      continue;
+      // Site montré en vidéo seulement : la 1re image du site sert au hero (carte, carrousel)
+      const hero = list(dir, new RegExp(`_hero_${kind}\\.png$`, 'i'))[0];
+      if (!hero) {
+        console.warn(`  ! aucune capture ${kind}`);
+        continue;
+      }
+      files.push(hero);
     }
     // Pages complètes, pour le défilement
     for (const f of files) {
       const v = variantOf(f, kind);
+      if (v === null) continue; // capture <slug>_hero_<kind>.png : hero seulement
       const name = `site-${kind}${v ? `-${v}` : ''}.webp`;
       await toWebp(path.join(dir, f), path.join(out, name), { resize: { width: kind === 'desktop' ? 1800 : 600 }, quality: 78 });
     }
@@ -191,6 +207,14 @@ function findCards(data, width, height, channels) {
 }
 
 async function logos(src, out) {
+  // Cartes déjà découpées (les 3 noms sont exigés : les autres dossiers logo/ sont des archives)
+  const cards = ['principal', 'inverse', 'accent'].map((k) => list(path.join(src, 'logo'), new RegExp(`_logo_${k}\\.png$`, 'i'))[0]);
+  if (cards.every(Boolean)) {
+    for (const [i, f] of cards.entries()) {
+      await toWebp(path.join(src, 'logo', f), path.join(out, `logo-${i + 1}.webp`), { resize: { width: 900, withoutEnlargement: true }, quality: 85 });
+    }
+    return;
+  }
   const pdf = list(path.join(src, 'charte'), /\.pdf$/i)[0];
   if (!pdf) {
     console.warn('  ! aucune charte PDF');
@@ -224,7 +248,8 @@ async function logos(src, out) {
 }
 
 function fonts(src, slug) {
-  const dir = path.join(src, 'site', 'fonts');
+  const siteFonts = path.join(src, 'site', 'fonts');
+  const dir = existsSync(siteFonts) ? siteFonts : path.join(src, 'polices');
   const all = list(dir, /\.(woff2?|ttf|otf)$/i);
   if (!all.length) return;
   const out = path.join(ROOT, 'public', 'fonts', 'portfolio', slug);
@@ -237,7 +262,7 @@ function fonts(src, slug) {
     const cited = new Set([...readFileSync(md, 'utf8').matchAll(/fichier:\s*['"]?([^'"\s,}]+)/g)].map((m) => m[1]));
     wanted = all.filter((f) => cited.has(f));
     const missing = [...cited].filter((f) => !all.includes(f));
-    if (missing.length) console.warn(`  ! polices citées mais absentes de site/fonts/ : ${missing.join(', ')}`);
+    if (missing.length) console.warn(`  ! polices citées mais absentes de ${path.relative(src, dir)}/ : ${missing.join(', ')}`);
   }
   for (const f of [...wanted, ...list(dir, /\.txt$/i)]) {
     copyFileSync(path.join(dir, f), path.join(out, f));
@@ -252,6 +277,24 @@ async function video(src, slug) {
   rmSync(out, { recursive: true, force: true });
   if (!existsSync(dir)) return;
   mkdirSync(out, { recursive: true });
+  // Site montré en vidéo seulement (défilement complet, en boucle) : 2 vidéos et 2 affiches
+  if (list(dir, /_site_desktop\.mp4$/i).length) {
+    for (const kind of ['desktop', 'mobile']) {
+      const f = list(dir, new RegExp(`_site_${kind}\\.mp4$`, 'i'))[0];
+      if (f) {
+        copyFileSync(path.join(dir, f), path.join(out, `site-${kind}.mp4`));
+        console.log('  ✓', path.relative(ROOT, path.join(out, `site-${kind}.mp4`)));
+      } else console.warn(`  ! aucune vidéo <slug>_site_${kind}.mp4 dans video/`);
+      const poster = list(dir, new RegExp(`_site_${kind}_poster\\.(jpe?g|png|webp)$`, 'i'))[0];
+      if (poster) {
+        await toWebp(path.join(dir, poster), path.join(out, `site-${kind}-affiche.webp`), {
+          resize: { width: kind === 'desktop' ? 1440 : 600, withoutEnlargement: true },
+          quality: 80,
+        });
+      } else console.warn(`  ! aucune affiche <slug>_site_${kind}_poster.jpg dans video/`);
+    }
+    return;
+  }
   const copies = [
     [/_hero_1080p\.mp4$/i, 'hero-desktop.mp4'],
     [/_hero_720p\.mp4$/i, 'hero-mobile.mp4'],

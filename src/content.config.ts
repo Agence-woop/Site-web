@@ -57,8 +57,12 @@ const portfolio = defineCollection({
     lieu: z.string(),
     defi: texte(),
     services: z.array(z.string()).min(1),
-    /** Nom de domaine fictif affiché dans la barre de l'ordinateur (section 01) */
-    domaine: z.string(),
+    /** Nom de domaine fictif affiché dans la barre de l'ordinateur (section 01) ; sans ce champ, la
+        barre n'en affiche aucun */
+    domaine: z.string().optional(),
+    /** Courte mention affichée sous le hero de la page projet (p. ex. « Résultats présentés à titre
+        de simulation. ») */
+    mention: texte().optional(),
 
     // Carrousel de /portfolio/
     carrousel: z.object({
@@ -102,13 +106,19 @@ const portfolio = defineCollection({
     capturesVariantes: z.array(z.object({ cle: z.string().regex(/^[a-z0-9-]+$/), libelle: z.string() })).min(2).optional(),
 
     /** Vidéo d'ouverture (facultative), jouée dans les écrans de la section 01 avant le défilement
-        des captures : noms des fichiers de public/videos/portfolio/<slug>/ (scripts/portfolio-images.mjs) */
+        des captures : noms des fichiers de public/videos/portfolio/<slug>/ (scripts/portfolio-images.mjs).
+        Avec « boucle: true », la vidéo montre le défilement complet du site et remplace les captures :
+        elle joue en boucle, « affiche » (ordinateur) et « afficheMobile » (téléphone) sont ses images
+        d'attente, affichées seules avec prefers-reduced-motion. */
     video: z
       .object({
         desktop: fichierVideo(),
         mobile: fichierVideo(),
         affiche: fichierImage(),
+        afficheMobile: fichierImage().optional(),
+        boucle: z.boolean().default(false),
       })
+      .refine((v) => !v.boucle || v.afficheMobile, { message: 'afficheMobile est requis avec boucle: true', path: ['afficheMobile'] })
       .optional(),
 
     // Profil Instagram reconstruit (données de profil.txt)
