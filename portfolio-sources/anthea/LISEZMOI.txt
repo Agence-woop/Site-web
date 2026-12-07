@@ -1,0 +1,11 @@
+ANTHÉA 01 · projet concept WOOP (sérum éclat à la cerise)
+Secteur : medico-esthetique · Lieu : Ville de Québec · Ordre : 2
+
+video/     défilement complet du site (desktop 1600×1000, mobile 590×1278), 35 s, sans son, + images d'attente
+captures/  première image du site, desktop 16:10 et mobile (carte, carrousel, image de partage interne)
+reseaux/   6 publications 4:5 (ordre de la grille), 2 stories 9:16, avatar, anthea_profil.txt
+logo/      principal (vin sur rose pâle), inversé (rose pâle sur vin), accent (rose pâle sur framboise)
+charte/    charte graphique PDF (jamais servie sur le site)
+polices/   lenas-web.woff2 (réduite, seule forme autorisée en ligne), Geist et Geist Mono (OFL)
+
+Police Lenas (Envato) : aucun fichier OTF ici. Sur le site WOOP, n'utiliser que le woff2 réduit fourni dans le prompt, ou une image.
