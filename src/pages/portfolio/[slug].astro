@@ -63,6 +63,9 @@ const mobileSize = boucle ? boucle.afficheMobileSize : await imageSize(p.slug, v
 // Vidéo d'ouverture (facultative) : jouée dans les 2 écrans avant le défilement des captures. Le src
 // et l'affiche sont posés par le script quand la section entre dans l'écran (rien n'est téléchargé
 // avant), dans data-pj-video-src et data-pj-poster.
+// Vitesse de lecture des vidéos (vitesseVideo de la fiche) : attribut data-pj-rate posé seulement
+// si elle n'est pas de 1, le balisage des autres projets ne change pas
+const vitesse = p.vitesseVideo !== 1 ? String(p.vitesseVideo) : undefined;
 const video = p.video && !p.video.boucle && {
   desktop: vid(p.slug, p.video.desktop),
   mobile: vid(p.slug, p.video.mobile),
@@ -201,6 +204,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
                 tabindex="-1"
                 data-pf-protect
                 data-pj-loop
+                data-pj-rate={vitesse}
                 data-pj-video-src={boucle.desktop}
               ></video>
             </Laptop>
@@ -231,6 +235,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
                 tabindex="-1"
                 data-pf-protect
                 data-pj-loop
+                data-pj-rate={vitesse}
                 data-pj-video-src={boucle.mobile}
               ></video>
             </Phone>
@@ -266,6 +271,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
                   tabindex="-1"
                   data-pf-protect
                   data-pj-video
+                  data-pj-rate={vitesse}
                   data-pj-video-src={video.desktop}
                   data-pj-poster={video.affiche}
                 ></video>
@@ -300,6 +306,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
                   tabindex="-1"
                   data-pf-protect
                   data-pj-video
+                  data-pj-rate={vitesse}
                   data-pj-video-src={video.mobile}
                   data-pj-poster={video.affiche}
                 ></video>
@@ -1354,6 +1361,19 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     // Vidéo d'ouverture. Phases : « wait » (section pas encore vue, défilement en attente),
     // « video » (vidéos en cours), « scroll » (un aller-retour de chaque capture).
     let videos = Array.from(document.querySelectorAll<HTMLVideoElement>('[data-pj-video]'));
+    // Vitesse de lecture (vitesseVideo de la fiche, attribut data-pj-rate) : appliquée au chargement
+    // (loadedmetadata) et de nouveau à chaque play et à chaque retour au début (seeked, p. ex. la
+    // boucle), car certains navigateurs, dont Safari sur iPhone, la remettent à 1.
+    document.querySelectorAll<HTMLVideoElement>('video[data-pj-rate]').forEach((v) => {
+      const rate = Number(v.dataset.pjRate);
+      if (!(rate > 0)) return;
+      const apply = () => {
+        if (v.playbackRate !== rate) v.playbackRate = rate;
+        if (v.defaultPlaybackRate !== rate) v.defaultPlaybackRate = rate;
+      };
+      apply();
+      ['loadedmetadata', 'play', 'seeked'].forEach((type) => v.addEventListener(type, apply));
+    });
     // Site montré en vidéo seulement (video.boucle) : vidéos en boucle (loop, autoplay), sans
     // capture qui défile. Le src est posé à l'approche de la section (rien n'est téléchargé avant) ;
     // avec prefers-reduced-motion, pas de src ni de lecture : l'affiche reste, jusqu'à Lecture.
