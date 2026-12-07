@@ -51,6 +51,9 @@ video:
   afficheMobile: site-mobile-affiche.webp
   boucle: true
 
+# Vidéos un peu ralenties (playbackRate)
+vitesseVideo: 0.8
+
 # Profil Instagram (profil.txt)
 profilInstagram:
   compte: anthea.01

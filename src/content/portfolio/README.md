@@ -113,6 +113,9 @@ Points d'attention :
   jouent en boucle sur leur affiche, sans capture qui défile ; leur `src` est posé à l'approche de la
   section. Avec prefers-reduced-motion, seules les affiches sont visibles, jusqu'à Lecture. Sous
   960 px, l'écran d'ordinateur prend le format 16:10 de la vidéo. Exemple : `anthea/index.md`.
+- `vitesseVideo` (facultatif, 1 par défaut) : vitesse de lecture des vidéos de la section 01
+  (`playbackRate`), p. ex. `0.8` pour les ralentir un peu ; les fichiers vidéo ne changent pas.
+  Exemple : `anthea/index.md`.
 - `domaine` (facultatif) : nom de domaine fictif de la barre de l'ordinateur ; sans ce champ, aucun.
 - `mention` (facultatif) : courte ligne sous le hero de la page projet (p. ex. « Résultats présentés
   à titre de simulation. »).

@@ -120,6 +120,9 @@ const portfolio = defineCollection({
       })
       .refine((v) => !v.boucle || v.afficheMobile, { message: 'afficheMobile est requis avec boucle: true', path: ['afficheMobile'] })
       .optional(),
+    /** Vitesse de lecture des vidéos de la section 01 (playbackRate) : 1 par défaut, p. ex. 0.8 pour
+        ralentir un peu. Les fichiers vidéo ne changent pas. */
+    vitesseVideo: z.number().min(0.25).max(2).default(1),
 
     // Profil Instagram reconstruit (données de profil.txt)
     profilInstagram: z.object({
