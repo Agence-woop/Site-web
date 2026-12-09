@@ -17,6 +17,10 @@
 //   site-mobile.webp     page complète téléphone, 600 px de large, q78
 //     (captures en variantes, p. ex. *_jour.png / *_soir.png : site-desktop-jour.webp, etc. ;
 //      le hero est tiré de la 1re variante, par ordre alphabétique)
+//     (pages complètes nommées <slug>_desktop_page-complete.png et <slug>_mobile_page-complete.png,
+//      p. ex. Dénoue : le hero est tiré de l'écran <slug>_<kind>_01_*.png s'il existe)
+//     Une page plus haute que 16 383 px (limite du format WebP) une fois à sa largeur Web est
+//     découpée sans perte en tranches égales : site-mobile-1.webp, site-mobile-2.webp…
 //   post-01…06.webp      publications, 400 px de large, q80
 //   story-01, 02.webp    stories, 600 px de large, q80
 //   avatar.webp          160 × 160, q80
@@ -29,6 +33,9 @@
 //                        Si logo/ contient les 3 cartes déjà découpées, <slug>_logo_principal.png,
 //                        <slug>_logo_inverse.png et <slug>_logo_accent.png, elles sont utilisées
 //                        telles quelles (dans cet ordre) et la charte n'est pas lue.
+//                        Si la fiche a un champ « logosCartes » (3 logos PNG transparents de logo/,
+//                        chacun avec sa couleur de fond), chaque logo est posé au centre d'une carte
+//                        16:10 de cette couleur ; ni la charte ni les cartes découpées ne sont lues.
 //
 // Vidéo d'ouverture (facultative : dossier portfolio-sources/<slug>/video/, champ « video » de la
 // fiche), copiée sans réencodage :
@@ -43,7 +50,7 @@
 // Sans dossier video/, public/videos/portfolio/<slug>/ est supprimé s'il existe.
 //
 // Polices : lues dans site/fonts/ (ou polices/ s'il n'y a pas de site/fonts/). Si src/content/portfolio/<slug>/index.md existe, seuls les fichiers qu'il cite
-// (champs « fichier: ») sont copiés ; sinon, toutes les polices de site/fonts/. Les fichiers de
+// (champs « fichier: » et « fichierExt: ») sont copiés ; sinon, toutes les polices de site/fonts/. Les fichiers de
 // licence (*.txt) sont toujours copiés.
 //
 // Prérequis : sharp (devDependency) et pdftoppm (poppler-utils).
@@ -81,13 +88,53 @@ async function toWebp(input, output, { resize, extract, quality }) {
 /** Variante d'une capture : sillage_site_desktop_jour.png → « jour » ; sans suffixe → '' */
 const variantOf = (file, kind) => {
   const m = file.match(new RegExp(`_site_${kind}(?:_([a-z0-9-]+))?\\.png$`, 'i'));
-  return m ? (m[1] ?? '') : null;
+  if (m) return m[1] ?? '';
+  // Page complète nommée <slug>_<kind>_page-complete.png (p. ex. Dénoue) : sans variante
+  return new RegExp(`_${kind}_page-complete\\.png$`, 'i').test(file) ? '' : null;
 };
+
+// Hauteur maximale d'une image WebP (limite du format). Une page complète plus haute, une fois à
+// sa largeur Web, est découpée en tranches égales, sans perte : site-<kind>-1.webp, -2.webp…,
+// affichées l'une sous l'autre par la page projet (même défilement qu'une image seule).
+const WEBP_MAX = 16383;
+
+async function pageComplete(input, out, name, width) {
+  const base = name.replace(/\.webp$/, '');
+  for (const f of list(out, new RegExp(`^${base}(-\\d+)?\\.webp$`))) rmSync(path.join(out, f));
+  const meta = await sharp(input, LIMIT).metadata();
+  const height = Math.round((meta.height * width) / meta.width);
+  if (height <= WEBP_MAX) {
+    await toWebp(input, path.join(out, name), { resize: { width }, quality: 78 });
+    return;
+  }
+  // Redimensionnée une seule fois (sans perte), puis coupée en tranches de même hauteur
+  const { data, info } = await sharp(input, LIMIT).resize({ width }).raw().toBuffer({ resolveWithObject: true });
+  const n = Math.ceil(info.height / WEBP_MAX);
+  const h = Math.ceil(info.height / n);
+  for (let i = 0; i < n; i++) {
+    const top = i * h;
+    await sharp(data, { raw: info, ...LIMIT })
+      .extract({ left: 0, top, width: info.width, height: Math.min(h, info.height - top) })
+      .webp({ quality: 78, effort: 5 })
+      .toFile(path.join(out, `${base}-${i + 1}.webp`));
+    console.log('  ✓', path.relative(ROOT, path.join(out, `${base}-${i + 1}.webp`)), `(tranche ${i + 1}/${n})`);
+  }
+}
 
 async function captures(src, out) {
   const dir = path.join(src, 'captures');
   for (const kind of ['desktop', 'mobile']) {
     const files = list(dir, new RegExp(`_site_${kind}(_[a-z0-9-]+)?\\.png$`, 'i'));
+    // Page complète nommée <slug>_<kind>_page-complete.png : le hero est tiré de l'écran
+    // <slug>_<kind>_01_*.png (1er écran du site, au bon ratio) s'il existe
+    let heroSrc;
+    if (!files.length) {
+      const complete = list(dir, new RegExp(`_${kind}_page-complete\\.png$`, 'i'))[0];
+      if (complete) {
+        files.push(complete);
+        heroSrc = list(dir, new RegExp(`_${kind}_01_[a-z0-9-]+\\.png$`, 'i'))[0];
+      }
+    }
     if (!files.length) {
       // Site montré en vidéo seulement : la 1re image du site sert au hero (carte, carrousel)
       const hero = list(dir, new RegExp(`_hero_${kind}\\.png$`, 'i'))[0];
@@ -102,10 +149,10 @@ async function captures(src, out) {
       const v = variantOf(f, kind);
       if (v === null) continue; // capture <slug>_hero_<kind>.png : hero seulement
       const name = `site-${kind}${v ? `-${v}` : ''}.webp`;
-      await toWebp(path.join(dir, f), path.join(out, name), { resize: { width: kind === 'desktop' ? 1800 : 600 }, quality: 78 });
+      await pageComplete(path.join(dir, f), out, name, kind === 'desktop' ? 1800 : 600);
     }
-    // Hero : haut de la 1re capture, au bon ratio
-    const first = path.join(dir, files[0]);
+    // Hero : haut de la 1re capture (ou de l'écran 01), au bon ratio
+    const first = path.join(dir, heroSrc ?? files[0]);
     const { width, height } = await sharp(first, LIMIT).metadata();
     const ratio = kind === 'desktop' ? 10 / 16 : 19.5 / 9;
     const h = Math.min(height, Math.round(width * ratio));
@@ -206,7 +253,38 @@ function findCards(data, width, height, channels) {
   }));
 }
 
-async function logos(src, out) {
+// Cartes logo composées (champ « logosCartes » de la fiche) : chaque logo PNG transparent de logo/
+// est posé au centre d'une carte 16:10 de la couleur indiquée, dans une zone de 62 % × 50 % de la
+// carte (le logo garde ses proportions), puis écrit en logo-1, 2, 3.webp comme les autres cartes.
+const CARTE = { width: 1600, height: 1000, zone: { width: 0.62, height: 0.5 } };
+
+function logosCartes(slug) {
+  const md = path.join(ROOT, 'src', 'content', 'portfolio', slug, 'index.md');
+  if (!existsSync(md)) return [];
+  const text = readFileSync(md, 'utf8');
+  const block = text.match(/^logosCartes:\s*\n((?:[ \t]+.*\n?)+)/m)?.[1] ?? '';
+  return [...block.matchAll(/source:\s*['"]?([^'"\s,}]+)['"]?\s*,\s*fond:\s*['"]?(#[0-9a-fA-F]{3,8})/g)].map((m) => ({ source: m[1], fond: m[2] }));
+}
+
+async function logos(src, out, slug) {
+  const composees = logosCartes(slug);
+  if (composees.length) {
+    if (composees.length !== 3) throw new Error(`logosCartes : ${composees.length} cartes au lieu de 3`);
+    for (const [i, c] of composees.entries()) {
+      const file = path.join(src, 'logo', c.source);
+      if (!existsSync(file)) throw new Error(`logosCartes : logo/${c.source} introuvable`);
+      const logo = await sharp(file)
+        .resize({ width: Math.round(CARTE.width * CARTE.zone.width), height: Math.round(CARTE.height * CARTE.zone.height), fit: 'inside' })
+        .png()
+        .toBuffer();
+      const carte = await sharp({ create: { width: CARTE.width, height: CARTE.height, channels: 3, background: c.fond } })
+        .composite([{ input: logo, gravity: 'center' }])
+        .png()
+        .toBuffer();
+      await toWebp(carte, path.join(out, `logo-${i + 1}.webp`), { resize: { width: 900, withoutEnlargement: true }, quality: 85 });
+    }
+    return;
+  }
   // Cartes déjà découpées (les 3 noms sont exigés : les autres dossiers logo/ sont des archives)
   const cards = ['principal', 'inverse', 'accent'].map((k) => list(path.join(src, 'logo'), new RegExp(`_logo_${k}\\.png$`, 'i'))[0]);
   if (cards.every(Boolean)) {
@@ -259,7 +337,7 @@ function fonts(src, slug) {
   const md = path.join(ROOT, 'src', 'content', 'portfolio', slug, 'index.md');
   let wanted = all;
   if (existsSync(md)) {
-    const cited = new Set([...readFileSync(md, 'utf8').matchAll(/fichier:\s*['"]?([^'"\s,}]+)/g)].map((m) => m[1]));
+    const cited = new Set([...readFileSync(md, 'utf8').matchAll(/fichier(?:Ext)?:\s*['"]?([^'"\s,}]+)/g)].map((m) => m[1]));
     wanted = all.filter((f) => cited.has(f));
     const missing = [...cited].filter((f) => !all.includes(f));
     if (missing.length) console.warn(`  ! polices citées mais absentes de ${path.relative(src, dir)}/ : ${missing.join(', ')}`);
@@ -332,7 +410,7 @@ async function run(slug) {
   mkdirSync(out, { recursive: true });
   await captures(src, out);
   await reseaux(src, out);
-  await logos(src, out);
+  await logos(src, out, slug);
   fonts(src, slug);
   await video(src, slug);
   profil(src, slug);
