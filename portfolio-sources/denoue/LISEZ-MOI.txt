@@ -1,0 +1,18 @@
+Dénoue — massothérapie thérapeutique, Sherbrooke · Identité de marque 2027 (Agence WOOP)
+=======================================================================================
+
+site/          le site complet : ouvrir site/index.html (desktop et mobile)
+captures/      captures desktop et mobile (accueil, soins & tarifs, douleurs traitées, page complète)
+reseaux/       6 posts Instagram 4:5 (01 = le plus récent), 2 stories 9:16,
+               avatar 320 px, denoue_profil.txt (bio, à la une, ordre du fil)
+charte/        charte graphique PDF (6 pages)
+logo/          logo principal, empilé, inversé, mot-symbole et monogramme (SVG + PNG transparent)
+presentation/  couverture de l'étude de cas, planche logo, profil Instagram,
+               vidéo du hero (MP4, boucle de 10 s), pages de la charte en PNG (charte_pages/)
+
+Positionnement : massothérapie thérapeutique (douleur, santé), pas spa.
+Couleurs : terracotta #B4532E · brique #97411F · espresso #3A1C14 · jaune beurre #F2E2A0 · rosé #EFCBB6 · sauge #56634A · blanc #FFFFFF
+Polices : Gloock (logo et titres), Schibsted Grotesk (texte) — licences OFL, dans site/fonts.
+Marque fictive : adresse, téléphone, tarifs et équipe inventés.
+Vidéo du hero : générée avec Higgsfield, en boucle (lecture automatique, sans son ; l'image fixe s'affiche si la vidéo ne charge pas).
+Photos : Pexels, licence gratuite (usage commercial autorisé, attribution facultative).
