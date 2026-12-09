@@ -53,22 +53,28 @@ export const fontFamily = (slug: string, fichier: string): string =>
 
 const FORMATS: Record<string, string> = { woff2: 'woff2', woff: 'woff', ttf: 'truetype', otf: 'opentype' };
 
+// Police découpée en 2 fichiers (champ « fichierExt ») : plages Unicode des sous-ensembles latin et
+// latin étendu, pour que le navigateur ne télécharge le 2e fichier que si la page en a besoin
+const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+const LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
+
 /** @font-face des polices citées par les projets (font-display: swap), à poser dans le <head> */
 export function fontFaces(projets: Projet[], { carrouselOnly = false } = {}): string {
   const seen = new Set<string>();
   const rules: string[] = [];
   for (const p of projets) {
-    const files = [p.carrousel.logoStyle.fichier, p.carrousel.signaturePolice?.fichier];
-    if (!carrouselOnly) files.push(p.polices.titre.fichier, p.polices.texte.fichier);
-    for (const f of files) {
+    const l = p.carrousel.logoStyle;
+    const files: { fichier?: string; fichierExt?: string }[] = [l, { fichier: p.carrousel.signaturePolice?.fichier }];
+    if (!carrouselOnly) files.push(p.polices.titre, p.polices.texte);
+    for (const { fichier: f, fichierExt } of files) {
       if (!f) continue;
       const family = fontFamily(p.slug, f);
       if (seen.has(family)) continue;
       seen.add(family);
-      const ext = f.split('.').pop()!.toLowerCase();
-      rules.push(
-        `@font-face{font-family:'${family}';src:url('${base}/fonts/portfolio/${p.slug}/${f}') format('${FORMATS[ext]}');font-weight:1 1000;font-stretch:50% 200%;font-style:normal;font-display:swap}`,
-      );
+      const face = (file: string, range?: string) =>
+        `@font-face{font-family:'${family}';src:url('${base}/fonts/portfolio/${p.slug}/${file}') format('${FORMATS[file.split('.').pop()!.toLowerCase()]}');font-weight:1 1000;font-stretch:50% 200%;font-style:normal;font-display:swap${range ? `;unicode-range:${range}` : ''}}`;
+      if (fichierExt) rules.push(face(fichierExt, LATIN_EXT), face(f, LATIN));
+      else rules.push(face(f));
     }
   }
   return rules.join('\n');

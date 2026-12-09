@@ -15,6 +15,8 @@ import Protect from '../../components/portfolio/Protect.astro';
 import RoundCtrl from '../../components/portfolio/RoundCtrl.astro';
 import { SIZES, fontFaces, fontFamily, getProjets, img, imageEdgeFill, imageSize, projetHref, secteurLabel, vid, videoImageSize, type Projet } from '../../data/portfolio';
 import { NB } from '../../utils/typo';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 export async function getStaticPaths() {
   const projets = await getProjets();
@@ -58,8 +60,22 @@ const variantes = p.capturesVariantes ?? [];
 const v0 = variantes[0];
 const siteDesktop = (cle?: string) => img(p.slug, `site-desktop${cle ? `-${cle}` : ''}.webp`);
 const siteMobile = (cle?: string) => img(p.slug, `site-mobile${cle ? `-${cle}` : ''}.webp`);
-const desktopSize = boucle ? boucle.afficheSize : await imageSize(p.slug, v0 ? `site-desktop-${v0.cle}.webp` : 'site-desktop.webp');
-const mobileSize = boucle ? boucle.afficheMobileSize : await imageSize(p.slug, v0 ? `site-mobile-${v0.cle}.webp` : 'site-mobile.webp');
+// Page complète plus haute que la limite du format WebP (16 383 px) : découpée par le script en
+// tranches site-<kind>-1.webp, -2.webp…, posées l'une sous l'autre et qui défilent ensemble comme
+// une seule image. Seulement sans variantes ni vidéo en boucle, et quand site-<kind>.webp n'existe pas.
+const tranches = async (kind: 'desktop' | 'mobile') => {
+  const dir = join(process.cwd(), 'public', 'images', 'portfolio', p.slug);
+  if (boucle || v0 || existsSync(join(dir, `site-${kind}.webp`))) return [];
+  const out: { src: string; width: number; height: number }[] = [];
+  for (let n = 1; existsSync(join(dir, `site-${kind}-${n}.webp`)); n++) {
+    out.push({ src: img(p.slug, `site-${kind}-${n}.webp`), ...(await imageSize(p.slug, `site-${kind}-${n}.webp`)) });
+  }
+  return out;
+};
+const tranchesDesktop = await tranches('desktop');
+const tranchesMobile = await tranches('mobile');
+const desktopSize = boucle ? boucle.afficheSize : tranchesDesktop.length ? tranchesDesktop[0] : await imageSize(p.slug, v0 ? `site-desktop-${v0.cle}.webp` : 'site-desktop.webp');
+const mobileSize = boucle ? boucle.afficheMobileSize : tranchesMobile.length ? tranchesMobile[0] : await imageSize(p.slug, v0 ? `site-mobile-${v0.cle}.webp` : 'site-mobile.webp');
 // Vidéo d'ouverture (facultative) : jouée dans les 2 écrans avant le défilement des captures. Le src
 // et l'affiche sont posés par le script quand la section entre dans l'écran (rien n'est téléchargé
 // avant), dans data-pj-video-src et data-pj-poster.
@@ -244,6 +260,13 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
           <>
             <Laptop class="pj-laptop" domain={p.domaine}>
               <div class="pj-scroll pj-scroll--desktop">
+                {tranchesDesktop.length ? (
+                  <div class="pj-tranches" role="img" aria-label={`Site ${p.nom} sur ordinateur, page d'accueil complète`} data-pj-shot="desktop">
+                    {tranchesDesktop.map((t) => (
+                      <img src={t.src} alt="" width={t.width} height={t.height} loading="eager" fetchpriority="high" decoding="async" draggable="false" data-pf-protect />
+                    ))}
+                  </div>
+                ) : (
                 <img
                   src={siteDesktop(v0?.cle)}
                   alt={`Site ${p.nom} sur ordinateur, page d'accueil complète${v0 ? ` (version ${v0.libelle.toLowerCase()})` : ''}`}
@@ -257,6 +280,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
                   data-pj-shot="desktop"
                   data-pj-src={variantes.map((v) => `${v.cle}=${siteDesktop(v.cle)}`).join('|') || undefined}
                 />
+                )}
               </div>
               {video && (
                 <video
@@ -279,6 +303,13 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
             </Laptop>
             <Phone class="pj-phone-site">
               <div class="pj-scroll pj-scroll--mobile">
+                {tranchesMobile.length ? (
+                  <div class="pj-tranches" role="img" aria-label={`Site ${p.nom} sur téléphone, page d'accueil complète`} data-pj-shot="mobile">
+                    {tranchesMobile.map((t) => (
+                      <img src={t.src} alt="" width={t.width} height={t.height} loading="eager" fetchpriority="high" decoding="async" draggable="false" data-pf-protect />
+                    ))}
+                  </div>
+                ) : (
                 <img
                   src={siteMobile(v0?.cle)}
                   alt={`Site ${p.nom} sur téléphone, page d'accueil complète${v0 ? ` (version ${v0.libelle.toLowerCase()})` : ''}`}
@@ -292,6 +323,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
                   data-pj-shot="mobile"
                   data-pj-src={variantes.map((v) => `${v.cle}=${siteMobile(v.cle)}`).join('|') || undefined}
                 />
+                )}
               </div>
               {video && (
                 <video
@@ -368,7 +400,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
           </div>
           <div class="ig-bio">
             <b>{ig.nomAffiche}</b>
-            {bio.map((line, i) => <span class:list={{ 'ig-bio__link': i === bio.length - 1 && /\//.test(line) }}>{line}</span>)}
+            {ig.categorie && <span class="ig-bio__cat">{ig.categorie}</span>}{bio.map((line, i) => <span class:list={{ 'ig-bio__link': i === bio.length - 1 && /\//.test(line) }}>{line}</span>)}
           </div>
           <div class="ig-btns" aria-hidden="true">
             <span class="ig-btn ig-btn--follow">Suivre</span>
@@ -728,6 +760,14 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     will-change: transform;
   }
 
+  /* Page complète en tranches : le bloc défile d'un seul tenant, les tranches se suivent sans jour */
+  .pj-tranches { will-change: transform; }
+
+  .pj-scroll .pj-tranches img {
+    display: block;
+    will-change: auto;
+  }
+
   /* Vidéo d'ouverture (facultative), au-dessus de la capture. Sans src ni affiche (avant que la
      section entre dans l'écran), elle est transparente : la capture reste visible. */
   .pj-video {
@@ -905,6 +945,8 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
   }
 
   .ig-bio b { font-weight: 700; }
+
+  .ig-bio__cat { opacity: 0.6; }
 
   .ig-bio__link { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
@@ -1353,10 +1395,14 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     const SCROLL_SPEED_PX_PER_S = 60;
     const HOLD = 1500; // ms d'arrêt en haut et en bas
     const pauseBtn = document.querySelector<HTMLButtonElement>('[data-pj-pause]');
-    const shots = Array.from(document.querySelectorAll<HTMLImageElement>('[data-pj-shot]'));
+    // Capture : une image, ou un bloc de tranches (page complète découpée) qui défile d'un seul tenant
+    const shots = Array.from(document.querySelectorAll<HTMLElement>('[data-pj-shot]'));
+    const imgsOf = (el: HTMLElement): HTMLImageElement[] => (el instanceof HTMLImageElement ? [el] : Array.from(el.querySelectorAll('img')));
+    const isComplete = (el: HTMLElement) => imgsOf(el).every((i) => i.complete);
+    const isLoaded = (el: HTMLElement) => imgsOf(el).every((i) => i.complete && i.naturalHeight);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let paused = reduced;
-    const anims = new Map<HTMLImageElement, Animation>();
+    const anims = new Map<HTMLElement, Animation>();
 
     // Vidéo d'ouverture. Phases : « wait » (section pas encore vue, défilement en attente),
     // « video » (vidéos en cours), « scroll » (un aller-retour de chaque capture).
@@ -1422,12 +1468,12 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     if (!useVideo) videos.forEach((v) => v.remove());
     let phase: 'wait' | 'video' | 'scroll' = useVideo ? 'wait' : 'scroll';
     // Captures revenues en haut à la fin de leur aller-retour (mode vidéo)
-    const done = new Set<HTMLImageElement>();
+    const done = new Set<HTMLElement>();
     const ended = new Set<HTMLVideoElement>();
 
-    const runs = (img: HTMLImageElement) => !paused && phase === 'scroll' && !done.has(img);
+    const runs = (img: HTMLElement) => !paused && phase === 'scroll' && !done.has(img);
 
-    const build = (img: HTMLImageElement, keepProgress: boolean) => {
+    const build = (img: HTMLElement, keepProgress: boolean) => {
       const box = img.parentElement as HTMLElement;
       const dist = Math.max(0, Math.round(img.offsetHeight - box.clientHeight));
       const old = anims.get(img);
@@ -1467,9 +1513,22 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
       anims.set(img, anim);
     };
 
-    const whenLoaded = (img: HTMLImageElement, fn: () => void) => {
-      if (img.complete && img.naturalHeight) fn();
-      else img.addEventListener('load', fn, { once: true });
+    const whenLoaded = (img: HTMLElement, fn: () => void) => {
+      if (img instanceof HTMLImageElement) {
+        if (img.complete && img.naturalHeight) fn();
+        else img.addEventListener('load', fn, { once: true });
+        return;
+      }
+      // Tranches : quand toutes sont chargées
+      let fired = false;
+      const check = () => {
+        if (fired || !isLoaded(img)) return;
+        fired = true;
+        fn();
+      };
+      const pending = imgsOf(img).filter((i) => !(i.complete && i.naturalHeight));
+      if (!pending.length) fn();
+      else pending.forEach((i) => i.addEventListener('load', check, { once: true }));
     };
 
     // La vidéo ne peut pas jouer : on la retire sans message, le défilement en boucle démarre
@@ -1480,7 +1539,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
       done.clear();
       videos.forEach((v) => v.remove());
       videos = [];
-      shots.forEach((img) => img.complete && img.naturalHeight && build(img, false));
+      shots.forEach((img) => isLoaded(img) && build(img, false));
     };
 
     const playVideos = () => {
@@ -1559,7 +1618,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     let raf = 0;
     const ro = new ResizeObserver(() => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => shots.forEach((img) => img.complete && build(img, true)));
+      raf = requestAnimationFrame(() => shots.forEach((img) => isComplete(img) && build(img, true)));
     });
     shots.forEach((img) => ro.observe(img.parentElement as HTMLElement));
 
@@ -1592,6 +1651,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
         const label = (btn.dataset.pjLabel ?? key).toLowerCase();
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
         shots.forEach((shot) => {
+          if (!(shot instanceof HTMLImageElement)) return;
           const map = Object.fromEntries((shot.dataset.pjSrc ?? '').split('|').map((kv) => kv.split('=')));
           if (!map[key] || shot.getAttribute('src') === map[key]) return;
           anims.get(shot)?.cancel();

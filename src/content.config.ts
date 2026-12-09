@@ -77,6 +77,8 @@ const portfolio = defineCollection({
         texte: z.string(),
         police: z.string(),
         fichier: fichierPolice(),
+        /** Fichier des caractères latins étendus (facultatif), chargé seulement s'il sert */
+        fichierExt: fichierPolice().optional(),
         graisse: z.number().int().min(1).max(1000).default(400),
         /** font-stretch, en % (100 = normal) */
         etirement: z.number().default(100),
@@ -128,6 +130,8 @@ const portfolio = defineCollection({
     profilInstagram: z.object({
       compte: z.string(),
       nomAffiche: z.string(),
+      /** Catégorie du compte, en gris sous le nom (facultatif, p. ex. « Centre de santé ») */
+      categorie: z.string().optional(),
       bio: z.array(z.string()).min(1),
       publications: z.number().int(),
       abonnes: z.string(),
@@ -142,6 +146,11 @@ const portfolio = defineCollection({
     universFond: couleur().optional(),
     universTexte: couleur().optional(),
 
+    /** Cartes logo composées par scripts/portfolio-images.mjs (facultatif) : 3 logos PNG transparents
+        de portfolio-sources/<slug>/logo/ (source), chacun posé sur la couleur de sa carte (fond).
+        Sans ce champ, les cartes sont tirées de la charte ou des cartes déjà découpées. */
+    logosCartes: z.array(z.object({ source: z.string().regex(/^[\w.-]+\.png$/, 'nom de fichier PNG'), fond: couleur() })).length(3).optional(),
+
     /** Palette : la couleur sert seulement à peindre la pastille, elle n'est jamais affichée en texte */
     palette: z.array(z.object({ nom: z.string(), couleur: couleur(), usage: z.string() })).min(1),
 
@@ -152,6 +161,7 @@ const portfolio = defineCollection({
         role: z.string(),
         phrase: texte(),
         fichier: fichierPolice(),
+        fichierExt: fichierPolice().optional(),
         graisse: z.number().int().default(400),
         etirement: z.number().default(100),
       }),
@@ -160,6 +170,7 @@ const portfolio = defineCollection({
         role: z.string(),
         phrase: texte(),
         fichier: fichierPolice(),
+        fichierExt: fichierPolice().optional(),
         graisse: z.number().int().default(400),
         etirement: z.number().default(100),
       }),

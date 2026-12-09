@@ -34,6 +34,12 @@ des captures pleine page et des polices de `site/fonts/`, le script accepte auss
                   et <slug>_site_desktop_poster.jpg, <slug>_site_mobile_poster.jpg (affiches)
 ```
 
+Pages complètes nommées autrement (p. ex. `denoue/`) : le script accepte aussi
+`captures/<slug>_desktop_page-complete.png` et `<slug>_mobile_page-complete.png` ; le hero est alors
+tiré de l'écran `captures/<slug>_desktop_01_*.png` (16:10) et `<slug>_mobile_01_*.png` s'ils existent.
+Logos fournis en PNG transparents (sans carte) : les poser sur leur fond avec le champ `logosCartes`
+de la fiche (étape 3).
+
 `portfolio-sources/` n'est jamais servi par le site : il n'est ni dans `public/` ni importé par une
 page. Seuls les fichiers générés à l'étape 2 sont publiés.
 
@@ -48,6 +54,9 @@ node scripts/portfolio-images.mjs <slug>
 
 - `public/images/portfolio/<slug>/` : `hero.webp`, `hero-mobile.webp`, `site-desktop.webp`,
   `site-mobile.webp` (ou `site-desktop-<variante>.webp`…), `post-01` à `post-06.webp`,
+  (une page complète plus haute que 16 383 px, limite du format WebP, une fois à sa largeur Web,
+  est découpée sans perte en tranches `site-mobile-1.webp`, `site-mobile-2.webp`… : la page projet
+  les pose l'une sous l'autre et les fait défiler comme une seule image, à la même vitesse),
   `story-01.webp`, `story-02.webp`, `avatar.webp`, `logo-1` à `logo-3.webp` ;
 - `public/fonts/portfolio/<slug>/` : les polices citées par la fiche (champs `fichier:`) et les
   licences. Sans fiche, toutes les polices de `site/fonts/` sont copiées : relancer le script après
@@ -91,12 +100,19 @@ Points d'attention :
 - `concept: true` affiche le badge « Projet concept ».
 - `carrousel.logoStyle.fichier`, `polices.titre.fichier`, `polices.texte.fichier` : noms exacts des
   fichiers de `site/fonts/` (une police variable sert pour plusieurs graisses et largeurs).
+- `fichierExt` (facultatif, à côté de `fichier`) : 2e fichier d'une police découpée en sous-ensembles
+  (p. ex. `gloock-latin-ext-400-normal.woff2`) ; il est déclaré avec `unicode-range` et n'est
+  téléchargé que si la page affiche un caractère latin étendu. Exemple : `denoue/index.md`.
+- `logosCartes` (facultatif) : 3 logos PNG transparents de `logo/` (`source`), chacun posé par le
+  script au centre d'une carte 16:10 de sa couleur (`fond`), dans l'ordre principal, inversé,
+  monogramme. Vérifier que chaque logo est lisible sur son fond (principal sur clair, inversé sur
+  foncé). Exemple : `denoue/index.md`.
 - `carrousel.pillTexte` : seulement si la couleur `texte` n'atteint pas le contraste AA (4,5:1) sur
   `pillFond`.
 - `capturesVariantes` : seulement si les captures existent en plusieurs versions ; affiche le
   bouton segmenté (p. ex. Jour / Soir).
-- `profilInstagram` : reprendre `profil.txt` (compte, nom affiché, bio ligne par ligne, chiffres,
-  stories à la une) ; `couleurs.suivre` = couleur foncée de la marque, `couleurs.message` = couleur
+- `profilInstagram` : reprendre `profil.txt` (compte, nom affiché, catégorie facultative, bio ligne
+  par ligne, chiffres, stories à la une) ; `couleurs.suivre` = couleur foncée de la marque, `couleurs.message` = couleur
   claire.
 - `palette` : `couleur` ne sert qu'à peindre la pastille, elle n'est jamais affichée en texte.
 - `video` (facultatif) : vidéo d'ouverture jouée dans les écrans de la section « 01 · Site web »,
