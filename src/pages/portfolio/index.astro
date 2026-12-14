@@ -393,13 +393,14 @@ const jsonLd = [
 
   .pf-slide__name {
     margin-top: 26px;
-    font-size: 64px;
+    /* --pf-name-scale : champ « taille » de la fiche (1 par défaut) */
+    font-size: calc(64px * var(--pf-name-scale, 1));
     line-height: 1;
     overflow-wrap: anywhere;
   }
 
   @media (min-width: 600px) {
-    .pf-slide__name { font-size: 80px; }
+    .pf-slide__name { font-size: calc(80px * var(--pf-name-scale, 1)); }
   }
 
   .pf-slide__sig {

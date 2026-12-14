@@ -2,7 +2,7 @@
 # Identité
 nom: Gaïa
 slug: gaia
-ordre: 7
+ordre: 8
 secteur: medico-esthetique
 concept: true
 

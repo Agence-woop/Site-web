@@ -84,6 +84,9 @@ const portfolio = defineCollection({
         etirement: z.number().default(100),
         /** letter-spacing, en em */
         espacement: z.number().default(0),
+        /** Échelle du nom (1 = taille normale du carrousel) : à baisser seulement si un mot, avec
+            son espacement, ne tient pas dans la colonne de texte (p. ex. « CLINIQUE » espacé de .3em) */
+        taille: z.number().min(0.3).max(1).default(1),
         /** Lettre d'une autre couleur (1re occurrence), p. ex. le O de ROUND */
         lettre: z.object({ caractere: z.string().length(1), couleur: couleur() }).optional(),
       }),
@@ -156,15 +159,26 @@ const portfolio = defineCollection({
 
     // Polices (cartes typo)
     polices: z.object({
-      titre: z.object({
-        nom: z.string(),
-        role: z.string(),
-        phrase: texte(),
-        fichier: fichierPolice(),
-        fichierExt: fichierPolice().optional(),
-        graisse: z.number().int().default(400),
-        etirement: z.number().default(100),
-      }),
+      /** 1re carte : une police, ou (logo sans police, p. ex. un lettrage vectorisé) le logo lui-même :
+          « logo.source » est un fichier SVG ou PNG de portfolio-sources/<slug>/logo/, rendu en
+          police-logo.webp par scripts/portfolio-images.mjs et posé sur « logo.fond », avec une
+          courte « mention » dessous (p. ex. « Lettrage du logo : Bodoni Moda, vectorisé »). */
+      titre: z.union([
+        z.object({
+          role: z.string(),
+          logo: z.object({ source: z.string().regex(/^[\w.-]+\.(svg|png)$/, 'nom de fichier SVG ou PNG'), fond: couleur() }),
+          mention: texte(),
+        }),
+        z.object({
+          nom: z.string(),
+          role: z.string(),
+          phrase: texte(),
+          fichier: fichierPolice(),
+          fichierExt: fichierPolice().optional(),
+          graisse: z.number().int().default(400),
+          etirement: z.number().default(100),
+        }),
+      ]),
       texte: z.object({
         nom: z.string(),
         role: z.string(),

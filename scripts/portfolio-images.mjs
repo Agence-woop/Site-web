@@ -36,6 +36,8 @@
 //                        Si la fiche a un champ « logosCartes » (3 logos PNG transparents de logo/,
 //                        chacun avec sa couleur de fond), chaque logo est posé au centre d'une carte
 //                        16:10 de cette couleur ; ni la charte ni les cartes découpées ne sont lues.
+//   police-logo.webp     seulement si la fiche a un champ « polices.titre.logo » (logo sans police) :
+//                        le logo SVG ou PNG de logo/, fond transparent, 1200 px de large, q90
 //
 // Vidéo d'ouverture (facultative : dossier portfolio-sources/<slug>/video/, champ « video » de la
 // fiche), copiée sans réencodage :
@@ -325,6 +327,22 @@ async function logos(src, out, slug) {
   }
 }
 
+// 1re carte typo montrant le logo lui-même (logo sans police, champ « polices.titre.logo » de la
+// fiche) : le fichier SVG ou PNG de logo/ (« source ») est rendu tel quel, fond transparent, en
+// police-logo.webp, 1200 px de large au plus, q90.
+async function policeLogo(src, out, slug) {
+  const md = path.join(ROOT, 'src', 'content', 'portfolio', slug, 'index.md');
+  if (!existsSync(md)) return;
+  const source = readFileSync(md, 'utf8').match(/^[ \t]+logo:\s*\{\s*source:\s*['"]?([^'"\s,}]+\.(?:svg|png))/m)?.[1];
+  if (!source) return;
+  const file = path.join(src, 'logo', source);
+  if (!existsSync(file)) throw new Error(`polices.titre.logo : logo/${source} introuvable`);
+  // Un SVG est rendu à 3 fois sa densité par défaut avant réduction, pour des bords nets
+  const input = /\.svg$/i.test(source) ? sharp(file, { density: 216 }) : sharp(file);
+  const png = await input.resize({ width: 1200, withoutEnlargement: !/\.svg$/i.test(source) }).png().toBuffer();
+  await toWebp(png, path.join(out, 'police-logo.webp'), { quality: 90 });
+}
+
 function fonts(src, slug) {
   const siteFonts = path.join(src, 'site', 'fonts');
   const dir = existsSync(siteFonts) ? siteFonts : path.join(src, 'polices');
@@ -411,6 +429,7 @@ async function run(slug) {
   await captures(src, out);
   await reseaux(src, out);
   await logos(src, out, slug);
+  await policeLogo(src, out, slug);
   fonts(src, slug);
   await video(src, slug);
   profil(src, slug);

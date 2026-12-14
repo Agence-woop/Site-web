@@ -111,7 +111,11 @@ const bio = ig.bio[0] === ig.nomAffiche ? ig.bio.slice(1) : ig.bio;
 const posts = [1, 2, 3, 4, 5, 6].map((n) => img(p.slug, `post-${String(n).padStart(2, '0')}.webp`));
 const stories = [1, 2].map((n) => img(p.slug, `story-${String(n).padStart(2, '0')}.webp`));
 
-const titreFamily = fontFamily(p.slug, p.polices.titre.fichier);
+// 1re carte typo : une police, ou le logo lui-même (champ « logo », police-logo.webp du script)
+const titre = p.polices.titre;
+const titreFont = 'fichier' in titre ? titre : undefined;
+const titreLogo = 'logo' in titre ? { ...titre, src: img(p.slug, 'police-logo.webp'), ...(await imageSize(p.slug, 'police-logo.webp')) } : undefined;
+const titreFamily = titreFont ? fontFamily(p.slug, titreFont.fichier) : '';
 const texteFamily = fontFamily(p.slug, p.polices.texte.fichier);
 
 const description = `${p.nom}${NB}: identité de marque, site web et réseaux sociaux conçus par l'Agence WOOP. ${p.descriptionCarte}`;
@@ -484,10 +488,19 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
             </ul>
 
             <div class="uv-typos">
-              <div class="uv-typo">
-                <p class="uv-typo__label">{p.polices.titre.role} · {p.polices.titre.nom}</p>
-                <p class="uv-typo__title" style={`font-family:'${titreFamily}',var(--font-body);font-weight:${p.polices.titre.graisse};font-stretch:${p.polices.titre.etirement}%`}>{p.polices.titre.phrase}</p>
-              </div>
+              {titreFont && (
+                <div class="uv-typo">
+                  <p class="uv-typo__label">{titreFont.role} · {titreFont.nom}</p>
+                  <p class="uv-typo__title" style={`font-family:'${titreFamily}',var(--font-body);font-weight:${titreFont.graisse};font-stretch:${titreFont.etirement}%`}>{titreFont.phrase}</p>
+                </div>
+              )}
+              {titreLogo && (
+                <div class="uv-typo uv-typo--logo" style={`background:${titreLogo.logo.fond}`}>
+                  <p class="uv-typo__label">{titreLogo.role}</p>
+                  <img class="uv-typo__logo" src={titreLogo.src} alt={`Logo ${p.nom}`} width={titreLogo.width} height={titreLogo.height} loading="lazy" decoding="async" draggable="false" data-pf-protect />
+                  <p class="uv-typo__abc">{titreLogo.mention}</p>
+                </div>
+              )}
               <div class="uv-typo">
                 <p class="uv-typo__label">{p.polices.texte.role} · {p.polices.texte.nom}</p>
                 <p class="uv-typo__text" style={`font-family:'${texteFamily}',var(--font-body);font-weight:${p.polices.texte.graisse};font-stretch:${p.polices.texte.etirement}%`}>{p.polices.texte.phrase}</p>
@@ -1272,6 +1285,14 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     line-height: 1.6;
     letter-spacing: 0.04em;
     color: color-mix(in srgb, var(--uv-fg) 78%, var(--uv-bg));
+  }
+
+  /* 1re carte typo montrant le logo lui-même (logo sans police) : le logo occupe le milieu */
+  .uv-typo__logo {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: auto 0;
   }
 
   .uv-note {

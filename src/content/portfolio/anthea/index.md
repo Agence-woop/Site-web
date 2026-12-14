@@ -2,7 +2,7 @@
 # Identité
 nom: Anthéa 01
 slug: anthea
-ordre: 3
+ordre: 4
 secteur: medico-esthetique
 concept: true
 
