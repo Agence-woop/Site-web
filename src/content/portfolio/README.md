@@ -57,7 +57,8 @@ node scripts/portfolio-images.mjs <slug>
   (une page complète plus haute que 16 383 px, limite du format WebP, une fois à sa largeur Web,
   est découpée sans perte en tranches `site-mobile-1.webp`, `site-mobile-2.webp`… : la page projet
   les pose l'une sous l'autre et les fait défiler comme une seule image, à la même vitesse),
-  `story-01.webp`, `story-02.webp`, `avatar.webp`, `logo-1` à `logo-3.webp` ;
+  `story-01.webp`, `story-02.webp`, `avatar.webp`, `logo-1` à `logo-3.webp` (et `police-logo.webp`
+  si la fiche a un champ `polices.titre.logo`, voir l'étape 3) ;
 - `public/fonts/portfolio/<slug>/` : les polices citées par la fiche (champs `fichier:`) et les
   licences. Sans fiche, toutes les polices de `site/fonts/` sont copiées : relancer le script après
   l'étape 3 pour ne garder que celles qui servent ;
@@ -107,6 +108,14 @@ Points d'attention :
   script au centre d'une carte 16:10 de sa couleur (`fond`), dans l'ordre principal, inversé,
   monogramme. Vérifier que chaque logo est lisible sur son fond (principal sur clair, inversé sur
   foncé). Exemple : `denoue/index.md`.
+- `carrousel.logoStyle.taille` (facultatif, 1 par défaut) : échelle du nom dans le carrousel, à
+  baisser seulement si un mot, avec son espacement, ne tient pas dans la colonne de texte (le nom
+  serait coupé au milieu d'un mot). Vérifier jusqu'à 360 px de large. Exemple : `lumen/index.md`.
+- `polices.titre.logo` (à la place de `nom`, `phrase` et `fichier`) : pour un logo sans police (lettrage
+  vectorisé), la 1re carte typo montre le logo lui-même. `logo: { source: <fichier SVG ou PNG de
+  logo/>, fond: <couleur de la carte> }`, avec `role` (p. ex. « Logo ») et `mention` (p. ex.
+  « Lettrage du logo : Bodoni Moda, vectorisé »). Le script le rend en `police-logo.webp` (le SVG
+  n'est jamais servi). Exemple : `lumen/index.md`.
 - `carrousel.pillTexte` : seulement si la couleur `texte` n'atteint pas le contraste AA (4,5:1) sur
   `pillFond`.
 - `capturesVariantes` : seulement si les captures existent en plusieurs versions ; affiche le

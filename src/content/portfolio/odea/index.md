@@ -2,7 +2,7 @@
 # Identité
 nom: Odéa
 slug: odea
-ordre: 5
+ordre: 6
 secteur: sante
 concept: true
 

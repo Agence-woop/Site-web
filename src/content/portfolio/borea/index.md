@@ -2,7 +2,7 @@
 # Identité
 nom: Boréa
 slug: borea
-ordre: 2
+ordre: 3
 secteur: autre
 concept: true
 

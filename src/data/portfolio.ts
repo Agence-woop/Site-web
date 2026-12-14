@@ -65,7 +65,8 @@ export function fontFaces(projets: Projet[], { carrouselOnly = false } = {}): st
   for (const p of projets) {
     const l = p.carrousel.logoStyle;
     const files: { fichier?: string; fichierExt?: string }[] = [l, { fichier: p.carrousel.signaturePolice?.fichier }];
-    if (!carrouselOnly) files.push(p.polices.titre, p.polices.texte);
+    // 1re carte typo : le logo lui-même (champ « logo ») n'a pas de police à charger
+    if (!carrouselOnly) files.push('fichier' in p.polices.titre ? p.polices.titre : {}, p.polices.texte);
     for (const { fichier: f, fichierExt } of files) {
       if (!f) continue;
       const family = fontFamily(p.slug, f);
@@ -88,6 +89,8 @@ export function logoCss(p: Projet): string {
     `font-weight:${l.graisse}`,
     `font-stretch:${l.etirement}%`,
     `letter-spacing:${l.espacement}em`,
+    // Échelle du nom (champ « taille ») : posée seulement si elle n'est pas de 1
+    ...(l.taille !== 1 ? [`--pf-name-scale:${l.taille}`] : []),
   ].join(';');
 }
 
