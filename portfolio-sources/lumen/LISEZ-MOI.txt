@@ -1,0 +1,24 @@
+Clinique Lumen — soins infirmiers, Montréal (Rosemont) · Identité de marque 2027 (Agence WOOP)
+=============================================================================================
+
+site/          le site complet : ouvrir site/index.html (desktop et mobile)
+captures/      captures desktop et mobile (accueil, soins & tarifs, à domicile, page complète)
+reseaux/       6 posts Instagram 4:5 (01 = le plus récent), 2 stories 9:16,
+               avatar 320 px, lumen_profil.txt (bio, à la une, ordre du fil)
+charte/        charte graphique PDF (6 pages)
+logo/          logo principal, empilé, inversé, mot-symbole et symbole (SVG + PNG transparent)
+presentation/  couverture de l'étude de cas, planche logo, profil Instagram,
+               vidéo du hero (MP4, boucle de 10 s), pages de la charte en PNG (charte_pages/)
+
+Positionnement : clinique privée 100 % soins infirmiers (prélèvements, dépistage, vaccination,
+santé des femmes, soins courants, suivi des maladies chroniques, visites à domicile).
+Ton : classique et rassurant, couleurs santé (bleus des uniformes + sauge).
+Couleurs : marine #13284A · bleu roi #2B50A8 · bleu clair #DCE8F5 · bleu glacier #EEF4FA · sauge #7E9C88 · sauge foncé #4E6B59 · blanc #FFFFFF
+Logo : « CLINIQUE LUMEN » en capitales Bodoni Moda espacées (vectorisé) ; symbole = cercle fin et croix de cinq carrés, centre sauge.
+Polices : Plus Jakarta Sans (titres et texte) — licence OFL, dans site/fonts.
+Direction : inspirée de Pinterest (sites de cliniques) : grands blocs arrondis, photos en cadre arrondi,
+cartes flottantes, soins en bento, boutons en pilule.
+Marque fictive : adresse, téléphone, tarifs et équipe inventés. Tarifs alignés sur ceux d'une clinique infirmière privée du Plateau (Montréal), sans taxes : les soins de santé ne sont pas taxables au Québec.
+Vidéo du hero : vidéo stock Envato (licence de l'agence), en boucle, lecture automatique sans son ; l'image fixe s'affiche si la vidéo ne charge pas.
+Photos : Envato (licence de l'agence) pour l'équipe, la consultation, le domicile et le rendez-vous ; Pexels et Unsplash pour le reste. Portraits de l'équipe détourés sur un même fond bleu pâle, même cadrage.
+Direction photo inspirée de Pinterest (portraits en uniforme, stéthoscope, fond uni).
