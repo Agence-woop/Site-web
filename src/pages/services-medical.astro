@@ -91,16 +91,18 @@ const profiles: {
 ];
 
 // 02 · Nos services. Comme sur l'accueil : si `href` est défini, toute la tuile devient un lien
-// (effet au survol + chevron). Seule « Acquisition de patients » a un lien pour l'instant, vers la
-// page Publicité Google et Meta.
+// (effet au survol + chevron) vers la page Services correspondante.
 // Ordre de lecture = ordre de la grille. Formats :
 // - feat : bandeau dégradé, pleine largeur ;
 // - wide : 2 colonnes, en-tête et texte à gauche, illustration à droite ;
 // - sq   : 1 colonne.
+// Grille en zigzag sur ordinateur (4 rangées) : Expérience (pleine largeur) · Acquisition (large) et
+// Image de marque · Site web et Référencement (large) · Réseaux sociaux (large) et Réputation.
 // `step` : décalage d'apparition (data-reveal-step), recalculé dans l'ordre de lecture de chaque rangée :
-// Expérience 0 · Acquisition 0, Image de marque 1 · Site web 0, Réseaux sociaux 1, Réputation 2.
+// Expérience 0 · Acquisition 0, Image de marque 1 · Site web 0, Référencement 1 · Réseaux sociaux 0,
+// Réputation 1.
 const services: {
-  key: 'cx' | 'acq' | 'brand' | 'web' | 'social' | 'rep';
+  key: 'cx' | 'acq' | 'brand' | 'web' | 'seo' | 'social' | 'rep';
   shape: 'feat' | 'wide' | 'sq';
   title: string;
   text: string;
@@ -144,12 +146,20 @@ const services: {
     href: `${base}/creation-site-web/`,
   },
   {
+    key: 'seo',
+    shape: 'wide',
+    title: 'Référencement SEO et GEO',
+    text: 'Apparaître quand un patient cherche un soin près de chez lui, dans Google comme dans Claude, ChatGPT, Perplexity ou Gemini. Audit, pages par spécialité, articles et suivi chaque mois.',
+    reveal: 'up',
+    step: '1',
+    href: `${base}/referencement-seo-geo/`,
+  },
+  {
     key: 'social',
-    shape: 'sq',
+    shape: 'wide',
     title: 'Gestion des réseaux sociaux',
     text: "Un rôle par réseau, un calendrier éditorial régulier et les visages de votre équipe mis de l'avant.",
     reveal: 'up',
-    step: '1',
     href: `${base}/gestion-reseaux-sociaux/`,
   },
   {
@@ -158,10 +168,13 @@ const services: {
     title: 'Gestion de la réputation en ligne',
     text: "Avis Google, réponses aux avis, suivi de votre image sur le web. On vous aide à construire et protéger la réputation de votre clinique, aujourd'hui votre actif le plus visible.",
     reveal: 'up',
-    step: '2',
+    step: '1',
     href: `${base}/conseil-experience-patient/`,
   },
 ];
+
+// Tuile Référencement : Google, puis les outils d'IA (dans l'ordre du site), en monochrome
+const seoLogos = ['google', 'claude', 'chatgpt', 'perplexity', 'gemini'] as const;
 
 // 04 · Comment ça se passe
 const steps = [
@@ -298,6 +311,7 @@ const steps = [
               {t.key === 'acq' && (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6"/></svg>)}
               {t.key === 'brand' && (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 000 18c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 005-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/><circle cx="17.2" cy="11" r="1"/></svg>)}
               {t.key === 'web' && (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>)}
+              {t.key === 'seo' && (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="11" r="6"/><path d="M14.5 15.5L20 21"/><path d="M19 2.5v5M16.5 5h5"/></svg>)}
               {t.key === 'social' && (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>)}
               {t.key === 'rep' && (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 18.5 12 15.6 7 18.5l1.4-5.7L4 9l5.8-.7z"/></svg>)}
             </Fragment>
@@ -330,6 +344,13 @@ const steps = [
                       <div class="md-brw"><span></span><span></span><span></span></div>
                       <div class="md-pg"><i class="md-pg__h"></i><i class="md-pg__t"></i><span class="md-pg__cta"></span></div>
                       <div class="md-phn"><i></i><span></span></div>
+                    </>
+                  )}
+                  {t.key === 'seo' && (
+                    <>
+                      <div class="md-sg__q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>physio près de chez moi</span></div>
+                      <div class="md-sg__ai">{seoLogos.map((l) => <span><BrandLogo name={l} /></span>)}</div>
+                      <div class="md-sg__res"><span class="md-sg__pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><b>Votre clinique</b><span class="md-sg__st">★★★★★</span></div>
                     </>
                   )}
                   {t.key === 'social' && (
@@ -1042,8 +1063,14 @@ const steps = [
   .md-pbt i { display: block; width: 70px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text-primary) 70%, transparent); }
 
   /* ===== 3. NOS SERVICES ===== */
-  /* Grille bento : 1 colonne sur téléphone, 2 sur tablette (600 à 1099 px), 3 sur ordinateur.
-     L'ordre du HTML est l'ordre de lecture ; sur ordinateur, chaque tuile est placée explicitement. */
+  /* Grille bento : 1 colonne sur téléphone (ordre du HTML), 2 sur tablette (600 à 1099 px), 3 sur
+     ordinateur, en zigzag sur 4 rangées :
+     1. Expérience (pleine largeur)
+     2. Acquisition (large) + Image de marque
+     3. Site web + Référencement (large)
+     4. Réseaux sociaux (large) + Réputation
+     Tablette : tuiles larges sur 2 colonnes ; Image de marque et Site web côte à côte, puis
+     Réseaux sociaux (redevenue carrée) et Réputation côte à côte. Aucun trou à aucune largeur. */
   .md-svs {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1056,6 +1083,19 @@ const steps = [
     .md-sv--wide { grid-column: span 2; }
   }
 
+  /* Tablette : Réseaux sociaux (large sur ordinateur) reprend la mise en page d'une tuile carrée
+     (en-tête, texte, puis illustration en bas), à côté de Réputation */
+  @media (min-width: 600px) and (max-width: 1099px) {
+    .md-svs .md-sv--social {
+      grid-column: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .md-svs .md-sv--social .md-sv__text { margin-top: 0; }
+    .md-svs .md-sv--social .md-mui { align-self: stretch; height: 126px; margin-top: auto; }
+  }
+
   @media (min-width: 1100px) {
     .md-svs {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1065,13 +1105,18 @@ const steps = [
     .md-sv--acq { grid-column: 1 / span 2; grid-row: 2; }
     .md-sv--brand { grid-column: 3; grid-row: 2; }
     .md-sv--web { grid-column: 1; grid-row: 3; }
-    .md-sv--social { grid-column: 2; grid-row: 3; }
-    .md-sv--rep { grid-column: 3; grid-row: 3; }
+    .md-sv--seo { grid-column: 2 / span 2; grid-row: 3; }
+    .md-sv--social { grid-column: 1 / span 2; grid-row: 4; }
+    .md-sv--rep { grid-column: 3; grid-row: 4; }
   }
 
-  /* En-tête, texte, puis illustration en bas : Image de marque, Réseaux sociaux */
-  .md-sv--brand .md-mui,
-  .md-sv--social .md-mui { margin-top: auto; }
+  /* En-tête, texte, puis illustration en bas : Image de marque, Réseaux sociaux (téléphone et
+     tablette ; sur ordinateur, Réseaux sociaux est large, illustration à droite) */
+  .md-sv--brand .md-mui { margin-top: auto; }
+
+  @media (max-width: 599px) {
+    .md-sv--social .md-mui { margin-top: auto; }
+  }
 
   /* Tuiles-liens (Image de marque, Réseaux sociaux) : le titre laisse la place du chevron (en haut à droite) */
   .md-sv--brand :global(.md-sv__head),
@@ -1369,6 +1414,92 @@ const steps = [
   .md-so__p1 { background: var(--woop-gradient); }
   .md-so__p2 { background: var(--hp-plum); }
   .md-so__p3 { background: linear-gradient(150deg, var(--hp-pinklight), var(--woop-pink)); }
+
+  /* Réseaux sociaux, tuile large (ordinateur) : les 3 publications gardent un format proche du
+     carré, centrées dans l'illustration */
+  @media (min-width: 1100px) {
+    .md-mui--social { padding: 18px 22px; gap: 12px; }
+    .md-mui--social .md-so__grid { gap: 10px; }
+  }
+
+  /* Référencement : recherche locale, Google et les 4 outils d'IA (logos monochromes), puis la
+     clinique qui ressort en tête, surlignée en dégradé */
+  .md-mui--seo {
+    height: auto;
+    min-height: 126px;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--hp-plum), color-mix(in srgb, var(--woop-pink) 10%, var(--bg-deep)));
+  }
+
+  .md-sg__q {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--hp-light);
+    color: var(--hp-dark);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .md-sg__q svg { flex: none; width: 13px; height: 13px; color: var(--woop-pink); }
+  .md-sg__q span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  .md-sg__ai {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 4px;
+  }
+
+  .md-sg__ai span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 18%, transparent);
+    color: var(--text-primary);
+  }
+
+  .md-sg__ai :global(svg) { width: 14px; height: 14px; }
+
+  .md-sg__res {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px 7px 7px;
+    border-radius: 12px;
+    background: var(--woop-gradient);
+    box-shadow: 0 8px 20px rgba(230, 43, 127, 0.35);
+    color: var(--text-primary);
+  }
+
+  .md-sg__pin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--text-primary) 25%, transparent);
+  }
+
+  .md-sg__pin svg { width: 13px; height: 13px; }
+  .md-sg__res b { font-size: 12px; font-weight: 700; line-height: 1.2; }
+  .md-sg__st { margin-left: auto; font-size: 10px; letter-spacing: 1px; line-height: 1; }
+
+  @media (min-width: 1100px) {
+    .md-mui--seo { gap: 12px; padding: 18px 22px; }
+    .md-sg__ai span { width: 32px; height: 32px; }
+    .md-sg__ai :global(svg) { width: 16px; height: 16px; }
+  }
 
   /* Réputation : avis et réponse */
   .md-mui--rep {

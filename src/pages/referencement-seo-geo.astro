@@ -1,0 +1,1851 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ScrollReveal from '../components/ScrollReveal.astro';
+import SectionHead from '../components/SectionHead.astro';
+import VisibilityTeaser from '../components/VisibilityTeaser.astro';
+import FinalBand from '../components/FinalBand.astro';
+import StickyBar from '../components/StickyBar.astro';
+import BrandLogo from '../components/BrandLogo.astro';
+import ServiceHero from '../components/services/ServiceHero.astro';
+import AudienceCard from '../components/services/AudienceCard.astro';
+import Steps from '../components/services/Steps.astro';
+import SpecialistCard from '../components/services/SpecialistCard.astro';
+import Faq from '../components/services/Faq.astro';
+import FurtherReading from '../components/services/FurtherReading.astro';
+import ServiceCycle from '../components/services/ServiceCycle.astro';
+import { team } from '../data/team';
+import { service } from '../data/services';
+import { NB } from '../utils/typo';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const SITE_URL = 'https://agence-woop.ca';
+const PAGE_URL = `${SITE_URL}/referencement-seo-geo/`;
+
+// Vos questions (accordéon et données structurées FAQPage) : 4 questions par colonne, toutes fermées.
+// `html` : réponse affichée avec un lien ; `a` reste le texte simple des données structurées.
+const faq = [
+  {
+    q: `Qu'est-ce que le GEO${NB}?`,
+    a: `Le GEO, ou optimisation pour les moteurs génératifs, consiste à faire en sorte que les outils d'IA comme Claude, ChatGPT, Perplexity ou Gemini connaissent votre clinique ou votre cabinet, le comprennent et le citent dans leurs réponses. Il repose sur les mêmes fondations que le SEO${NB}: un site clair, des pages qui répondent aux vraies questions de vos clients et une marque cohérente partout sur le web.`,
+  },
+  {
+    q: `Quelle différence entre le SEO et le GEO${NB}?`,
+    a: `Le SEO vise les résultats de Google, dans la recherche et sur la carte. Le GEO vise les réponses des outils d'IA. Les deux s'appuient sur les mêmes fondations${NB}: c'est pourquoi on les travaille ensemble.`,
+  },
+  {
+    q: `Combien de temps avant des résultats${NB}?`,
+    a: "En général, entre 1 et 3 mois, le site est corrigé, les premières pages remontent et votre nom commence à apparaître dans les IA. Entre 3 et 6 mois, vous gagnez des places sur les recherches qui comptent. Entre 6 et 12 mois, chaque article publié continue de vous amener des visiteurs. Ces délais varient selon votre secteur, votre concurrence et l'état de départ de votre site.",
+  },
+  {
+    q: `Dois-je m'engager sur une durée${NB}?`,
+    a: `Non. Il n'y a aucun engagement, même pour le suivi mensuel. On vous recommande toutefois de prévoir au moins 6 mois${NB}: le référencement prend du temps, et un ou deux mois ne suffisent pas pour juger des résultats.`,
+  },
+  {
+    q: `Garantissez-vous une première position${NB}?`,
+    a: 'Non. Personne ne peut garantir une première position dans Google ou une citation par une IA. On vous le dit clairement, et on vous montre ce qui bouge chaque mois.',
+  },
+  {
+    q: `Faut-il refaire mon site${NB}?`,
+    a: "Pas forcément. L'audit montre ce qui doit changer. Souvent, optimiser les pages clés et corriger les problèmes techniques suffit. Si une refonte est nécessaire, notre équipe s'occupe aussi de la création de sites web.",
+    html: `Pas forcément. L'audit montre ce qui doit changer. Souvent, optimiser les pages clés et corriger les problèmes techniques suffit. Si une refonte est nécessaire, notre équipe s'occupe aussi de la <a class="link-inline" href="${base}/creation-site-web/">création de sites web</a>.`,
+  },
+  {
+    q: `Travaillez-vous sur WordPress et les autres plateformes${NB}?`,
+    a: "Oui. Notre équipe web intervient sur WordPress. Pour les autres plateformes, on vérifie ce qui est possible pendant l'audit.",
+  },
+  {
+    q: `Qui rédige les articles${NB}?`,
+    a: "Notre équipe, à partir des mots-clés trouvés pendant l'audit et avec le vocabulaire de votre secteur. Vous validez chaque article avant sa publication.",
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'Référencement SEO et GEO',
+    serviceType: 'Référencement naturel (SEO) et optimisation pour les moteurs génératifs (GEO)',
+    // Renvoie à la fiche de l'organisation publiée sur l'accueil
+    provider: { '@id': `${SITE_URL}/#organization`, name: 'Agence WOOP' },
+    areaServed: [
+      { '@type': 'City', name: 'Montréal' },
+      { '@type': 'AdministrativeArea', name: 'Québec' },
+    ],
+    audience: { '@type': 'Audience', audienceType: 'Cliniques et cabinets de recrutement' },
+    description: 'Audit, fondations et suivi mensuel pour être trouvé dans Google et recommandé par Claude, ChatGPT, Perplexity et Gemini.',
+    url: PAGE_URL,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: service('referencement').label, item: PAGE_URL },
+    ],
+  },
+];
+
+// Icônes au trait (même style que le reste du site)
+const ICONS = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  spark: '<path d="M12 3l2 5.6L19.5 10.5 14 12.4 12 18l-2-5.6-5.5-1.9L10 8.6z"/>',
+  browser: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9.5h18"/>',
+  phone: '<path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><path d="M12 7v5M9.5 9.5h5"/>',
+  case: '<rect x="4" y="7" width="16" height="12" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>',
+  chart: '<path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/>',
+  plus: '<path d="M12 4v16M4 12h16"/>',
+  team: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5M11 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>',
+  shieldCheck: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+} as const;
+type IconKey = keyof typeof ICONS;
+const icon = (k: IconKey) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+
+// Coche des listes (même tracé que la maquette)
+const CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.2l2.6 2.6L13 6.4"/></svg>';
+
+// Outils d'IA, toujours dans cet ordre : Claude, ChatGPT, Perplexity, Gemini (Google avant eux)
+type Brand = 'google' | 'claude' | 'chatgpt' | 'perplexity' | 'gemini';
+const AI: Brand[] = ['claude', 'chatgpt', 'perplexity', 'gemini'];
+const BRAND_LABEL: Record<Brand, string> = { google: 'Google', claude: 'Claude', chatgpt: 'ChatGPT', perplexity: 'Perplexity', gemini: 'Gemini' };
+
+// Hero : où la clinique ressort (5 rangées)
+const heroRows: { brand: Brand; name: string; state: string }[] = [
+  { brand: 'google', name: 'Google, recherche et Maps', state: 'Trouvée' },
+  { brand: 'claude', name: 'Claude', state: 'Recommandée' },
+  { brand: 'chatgpt', name: 'ChatGPT', state: 'Recommandée' },
+  { brand: 'perplexity', name: 'Perplexity', state: 'Citée' },
+  { brand: 'gemini', name: 'Gemini', state: 'Citée' },
+];
+
+// Le parcours de votre prochain client (sans numéro)
+const journey: { ic: IconKey; title: string; text: string }[] = [
+  { ic: 'search', title: 'On vous cherche', text: 'Sur Google, avec ses mots.' },
+  { ic: 'spark', title: "L'IA vous recommande", text: 'Votre nom ressort dans la réponse.' },
+  { ic: 'browser', title: 'On visite votre site', text: 'Il y trouve sa réponse.' },
+  { ic: 'phone', title: 'On vous contacte', text: 'Une demande de plus, chez vous.' },
+];
+
+// 01 · Pour qui ? (fonds de la maquette : dégradé, rose pâle, foncé, foncé)
+const profiles: { key: 'serp' | 'ai' | 'old' | 'pub'; title: string; lived: string; reveal: 'left' | 'right'; step?: string }[] = [
+  { key: 'serp', title: 'De bons avis, mais invisible dans Google.', lived: 'Ceux qui ne vous connaissent pas encore ne vous trouvent pas.', reveal: 'left' },
+  { key: 'ai', title: 'Les IA ne citent jamais votre cabinet.', lived: 'Vos concurrents sont dans la réponse, pas vous.', reveal: 'right', step: '1' },
+  { key: 'old', title: 'Un site qui date, et qui ne ressort plus.', lived: "Google et les outils d'IA ne le comprennent plus.", reveal: 'left' },
+  { key: 'pub', title: 'Vous publiez, sans voir de résultats.', lived: 'Pas sur les bonnes recherches, et sans suivi.', reveal: 'right', step: '1' },
+];
+
+// Calendrier de publication (carte 4) : 1 = jour avec une publication
+const calendar = [1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1];
+
+// 02 · Notre approche
+const phases: { key: 'audit' | 'fond' | 'growth'; tag: string; name: string; intro: string; items: string[]; reveal: 'left' | 'up' | 'right'; step?: string; hl?: boolean }[] = [
+  {
+    key: 'audit',
+    tag: 'Mandat ponctuel',
+    name: '01 Audit',
+    intro: 'Savoir où vous en êtes.',
+    items: ['Audit complet du site', 'Analyse des concurrents', 'Recherche de mots-clés', 'Mesure de départ dans Claude, ChatGPT, Perplexity et Gemini', "Plan d'action priorisé"],
+    reveal: 'left',
+  },
+  {
+    key: 'fond',
+    tag: 'Mandat ponctuel',
+    name: '02 Fondations',
+    intro: 'Un site que Google et les IA comprennent.',
+    items: ['Pages clés optimisées', 'Données structurées', "Fiche d'établissement Google", 'Corrections techniques', 'Pages par spécialité, avec vos régions desservies'],
+    reveal: 'up',
+    step: '1',
+  },
+  {
+    key: 'growth',
+    tag: 'Chaque mois · 2 ou 4 articles',
+    name: '03 Croissance',
+    intro: 'Monter dans les résultats, et y rester.',
+    items: ['Articles écrits pour les vraies recherches', 'Pages mises à jour selon les résultats', 'Suivi Google et IA', 'Rapport et rencontre chaque mois'],
+    reveal: 'right',
+    step: '2',
+    hl: true,
+  },
+];
+
+// 03 · Les délais : trois jalons sur la barre de progression
+const milestones: { n: string; stage: string; text: string }[] = [
+  { n: '1 à 3 mois', stage: 'Audit et fondations', text: 'Le site est corrigé, les premières pages remontent et votre nom commence à apparaître dans les IA.' },
+  { n: '3 à 6 mois', stage: 'Croissance', text: 'Vous gagnez des places sur les recherches qui comptent, et les demandes venant de Google devraient augmenter.' },
+  { n: '6 à 12 mois', stage: 'Croissance', text: 'Chaque article publié continue de vous amener des visiteurs, mois après mois.' },
+];
+
+// 04 · Notre différence : rapport d'exemple (Départ, Après). Colonnes : Google, puis les IA.
+// 1 = clinique citée. « Après » reste réaliste : pas de coche partout.
+const reportCols: Brand[] = ['google', ...AI];
+const reportQuestions = [`Clinique de physio à Laval${NB}?`, `Physio pour une commotion${NB}?`, `Physio sportive près de moi${NB}?`];
+const report: number[][][] = [
+  [
+    [1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+  ],
+  [
+    [1, 1, 1, 1, 0],
+    [1, 0, 1, 0, 1],
+    [1, 0, 0, 1, 1],
+  ],
+];
+
+const points: { ic: IconKey; title: string; text: string; step?: string }[] = [
+  { ic: 'plus', title: 'Spécialistes santé et recrutement', text: 'On connaît les questions de vos patients et de vos clients.' },
+  { ic: 'team', title: 'Une seule équipe', text: 'Site, contenu, réseaux et publicité. Un seul interlocuteur.', step: '1' },
+  { ic: 'shield', title: 'Des attentes réalistes', text: 'Personne ne peut garantir une première position. On vous montre ce qui bouge.', step: '2' },
+];
+
+// 05 · Comment ça se passe
+const steps = [
+  { n: '1', title: 'Un appel de 30 minutes', text: 'On vous dit franchement si on peut vous aider.', get: 'Un premier avis sur votre présence en ligne.', reveal: 'left' as const },
+  { n: '2', title: "L'audit", text: 'Votre point de départ, dans Google et dans les IA.', get: "Le rapport et votre plan d'action.", reveal: 'up' as const, step: '1' },
+  { n: '3', title: 'On se lance ensemble', text: 'Fondations, puis croissance mensuelle.', get: 'Un rapport et une rencontre chaque mois.', reveal: 'right' as const, step: '2', hot: true },
+];
+---
+<Layout
+  title="Référencement SEO et GEO pour cliniques et cabinets | WOOP"
+  description="Être trouvé dans Google et recommandé par Claude, ChatGPT, Perplexity et Gemini. Audit, fondations et suivi mensuel pour cliniques et cabinets de recrutement."
+  ogImage="/images/og-image.jpg"
+  jsonLd={jsonLd}
+>
+
+  <!-- Apparition des blocs au défilement (avant le premier bloc animé). Le hero n'est jamais animé. -->
+  <ScrollReveal />
+
+  <!-- Dégradé WOOP et étoile, partagés par les illustrations SVG de la page -->
+  <svg class="sg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sg-grad" x1="0" y1="0" x2="1" y2="0"><stop class="sg-stop-o" offset="0" /><stop class="sg-stop-p" offset="1" /></linearGradient>
+      <linearGradient id="sg-grad-fade" x1="0" y1="0" x2="0" y2="1"><stop class="sg-stop-w" offset="0" stop-opacity=".38" /><stop class="sg-stop-w" offset="1" stop-opacity="0" /></linearGradient>
+      <symbol id="sg-star" viewBox="0 0 10 10"><path d="M5 .6l1.3 2.8 3 .4-2.2 2.1.6 3L5 7.4 2.3 8.9l.6-3L.7 3.8l3-.4z" /></symbol>
+    </defs>
+  </svg>
+
+  <!-- 1. HERO (sans data-reveal ; texte et panneau immobiles) -->
+  <ServiceHero
+    layout="split"
+    pill="Référencement SEO et GEO"
+    sub={`Vos futurs patients et vos futurs clients posent leurs questions à Google, mais aussi à Claude, ChatGPT, Perplexity ou Gemini. Référencement dans Google et dans les IA, à Montréal et partout au Québec${NB}: audit, fondations, puis suivi chaque mois.`}
+    strong="On fait en sorte que votre clinique ou votre cabinet fasse partie de la réponse."
+    primary={{ href: `${base}/contact/`, label: 'Réserver un appel découverte' }}
+    secondary={{ href: `${base}/acquisition-client/`, label: 'Testez votre visibilité' }}
+  >
+    <Fragment slot="title">SEO et GEO{NB}: être trouvé dans Google, <span class="gradient-accent hp-kw">et recommandé par les IA</span>.</Fragment>
+
+    <Fragment slot="visual">
+    <Fragment set:html={"<!-- Illustration (maquette) : une recherche, et où la clinique ressort dans Google et dans les 4 outils d'IA -->"} />
+    <div class="sg-pan" aria-hidden="true">
+      <div class="sg-pan__q"><span set:html={icon('search')} />physiothérapie près de chez moi</div>
+      <p class="sg-pan__lab">Où votre clinique ressort</p>
+      <ul class="sg-pan__rows">
+        {heroRows.map((r) => (
+          <li class="sg-pan__rw">
+            <span class="sg-ai"><BrandLogo name={r.brand} color /></span>
+            <b>{r.name}</b>
+            <span class="sg-pan__pill">{r.state}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="sg-pan__res">
+        <span class="sg-pan__ic" set:html={icon('calendar')} />
+        <div><small>Ce qu'on vise</small><b>Une nouvelle demande, chez vous</b></div>
+      </div>
+    </div>
+    </Fragment>
+  </ServiceHero>
+
+  <!-- 2. EN BREF (sous le hero, comme dans la maquette) : SEO et GEO en h3 -->
+  <section class="hp-block sg-brief" aria-label="En bref">
+    <div class="container">
+      <div class="sg-def" data-reveal="up">
+        <p class="sg-def__lb">En bref</p>
+        <div class="sg-def__it">
+          <div class="sg-def__h">
+            <h3 class="sg-def__t"><span class="gradient-accent">SEO</span></h3>
+            <span class="sg-def__lgs" aria-hidden="true"><span class="sg-ai"><BrandLogo name="google" color /></span></span>
+          </div>
+          <p>Remonter dans <b>les résultats de Google</b>, sur la carte et dans la recherche.</p>
+        </div>
+        <div class="sg-def__it">
+          <div class="sg-def__h">
+            <h3 class="sg-def__t"><span class="gradient-accent">GEO</span></h3>
+            <span class="sg-def__lgs" aria-hidden="true">
+              {AI.map((b) => <span class="sg-ai"><BrandLogo name={b} color /></span>)}
+            </span>
+          </div>
+          <p>Être connu, compris et recommandé par <b>Claude, ChatGPT, Perplexity et Gemini</b>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. LE PARCOURS (sans numéro) : 4 étapes reliées, la dernière en dégradé -->
+  <section class="hp-block hp-sec" id="parcours" data-reveal-clip>
+    <div class="container">
+      <SectionHead over="Le parcours">Le parcours de votre <span class="gradient-accent">prochain client</span>.</SectionHead>
+
+      <ol class="sg-line">
+        {journey.map((j, i) => (
+          <li class="sg-li" data-reveal="up" data-reveal-step={i ? String(i) : undefined}>
+            <span class="sg-li__dot" aria-hidden="true" set:html={icon(j.ic)} />
+            <div>
+              <h3>{j.title}</h3>
+              <p>{j.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. 01 · POUR QUI ? : 4 cartes, 4 illustrations SVG plates (une forme chacune) -->
+  <section class="hp-block hp-sec" id="pour-qui" data-reveal-clip>
+    <div class="container">
+      <SectionHead over={`01 · Pour qui${NB}?`}>Vous vous <span class="gradient-accent">reconnaissez</span>{NB}?</SectionHead>
+
+      <div class="sg-prs">
+        {profiles.map((p) => (
+          <AudienceCard kind={p.key} title={p.title} lived={p.lived} reveal={p.reveal} step={p.step}>
+            {p.key === 'serp' && (
+              <svg class="sg-ill" viewBox="0 0 300 180" focusable="false">
+                <title>Résultats Google{NB}: trois concurrents en haut, votre clinique en bas</title>
+                <rect x="45" y="6" width="210" height="168" rx="16" class="f-light" />
+                <rect x="59" y="20" width="182" height="22" rx="11" class="f-tint" />
+                <circle cx="73" cy="31" r="4.5" class="s-pink" fill="none" stroke-width="1.8" />
+                <path d="M76.4 34.4l3.2 3.2" class="s-pink" stroke-width="1.8" stroke-linecap="round" />
+                <rect x="86" y="28" width="96" height="6" rx="3" class="f-skel" />
+                {[0, 1, 2].map((i) => (
+                  <g transform={`translate(59 ${52 + i * 28})`}>
+                    <circle cx="9" cy="10" r="9" class="f-plum" />
+                    <text x="9" y="13.6" text-anchor="middle" class="t-num">{i + 1}</text>
+                    <rect x="26" y="3" width={[104, 88, 96][i]} height="7" rx="3.5" class="f-ink" />
+                    <rect x="26" y="14" width={[146, 128, 138][i]} height="5" rx="2.5" class="f-skel" />
+                  </g>
+                ))}
+                <g class="f-skel"><circle cx="142" cy="137" r="2" /><circle cx="150" cy="137" r="2" /><circle cx="158" cy="137" r="2" /></g>
+                <rect x="59" y="145" width="182" height="22" rx="8" class="f-tint" />
+                <text x="70" y="160" class="t-off">Votre clinique</text>
+                {[0, 1, 2, 3, 4].map((i) => <use href="#sg-star" x={174 + i * 12} y="150" width="11" height="11" class="f-orange" />)}
+              </svg>
+            )}
+            {p.key === 'ai' && (
+              <svg class="sg-ill" viewBox="0 0 300 180" focusable="false">
+                <title>Réponse d'une IA{NB}: trois cabinets cités, votre cabinet absent</title>
+                <rect x="22" y="6" width="256" height="168" rx="18" class="f-light" />
+                {AI.map((b, i) => (
+                  <g>
+                    <circle cx={44 + i * 26} cy="26" r="11" class="f-tint" />
+                    <svg x={44 + i * 26 - 6.5} y="19.5" width="13" height="13"><BrandLogo name={b} color /></svg>
+                  </g>
+                ))}
+                <rect x="70" y="44" width="194" height="36" rx="12" class="f-deep" />
+                <text x="82" y="59" class="t-q">Quel cabinet pour recruter</text>
+                <text x="82" y="72" class="t-q">des infirmières à Montréal{NB}?</text>
+                {[0, 1, 2].map((i) => (
+                  <g transform={`translate(36 ${90 + i * 17})`}>
+                    <circle cx="6" cy="6" r="6" class="f-grad" />
+                    <text x="6" y="9" text-anchor="middle" class="t-num-s">{i + 1}</text>
+                    <rect x="18" y="3" width={[118, 96, 108][i]} height="6" rx="3" class="f-ink" />
+                  </g>
+                ))}
+                <rect x="34" y="143" width="232" height="24" rx="8" class="s-off" fill="none" stroke-width="1.4" stroke-dasharray="4 3" />
+                <text x="46" y="159" class="t-off">Votre cabinet</text>
+                <rect x="210" y="148.5" width="46" height="13" rx="6.5" class="f-tint2" />
+                <text x="233" y="158" text-anchor="middle" class="t-pill">Absent</text>
+              </svg>
+            )}
+            {p.key === 'old' && (
+              <svg class="sg-ill" viewBox="0 0 300 180" focusable="false">
+                <title>Un vieux site web, avec un point d'interrogation</title>
+                <rect x="46" y="16" width="208" height="150" rx="6" class="f-old1" />
+                <path d="M52 16h196a6 6 0 016 6v12H46V22a6 6 0 016-6z" class="f-old3" />
+                <rect x="58" y="21" width="58" height="6" rx="1" class="f-old1" />
+                {[0, 1, 2].map((i) => <rect x={214 + i * 11} y="20" width="8" height="8" rx="1" class="f-old1" />)}
+                <rect x="54" y="39" width="192" height="10" rx="1" class="f-old0" />
+                <rect x="58" y="42" width="70" height="4" rx="1" class="f-old2" />
+                <rect x="54" y="53" width="192" height="108" class="f-old0" />
+                <rect x="58" y="57" width="184" height="22" class="f-old2" />
+                <text x="150" y="72" text-anchor="middle" class="t-serif">BIENVENUE</text>
+                <rect x="58" y="83" width="44" height="74" class="f-old2" />
+                {[0, 1, 2, 3].map((i) => (
+                  <g>
+                    <rect x="63" y={89 + i * 16} width={[30, 24, 32, 22][i]} height="4" rx="1" class="f-old3" />
+                    <rect x="63" y={95 + i * 16} width={[30, 24, 32, 22][i]} height="1.2" class="f-old3" />
+                  </g>
+                ))}
+                <rect x="108" y="83" width="54" height="40" class="f-old2" />
+                <path d="M108 83l54 40M162 83l-54 40" class="s-old" stroke-width="1.2" />
+                {[0, 1, 2, 3].map((i) => <rect x="168" y={86 + i * 9} width={[70, 62, 68, 48][i]} height="4" rx="1" class="f-old2" />)}
+                <rect x="108" y="129" width="130" height="4" rx="1" class="f-old2" />
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <g>
+                    <rect x={108 + i * 13} y="140" width="11" height="14" rx="1" class="f-old4" />
+                    <text x={113.5 + i * 13} y="150.5" text-anchor="middle" class="t-mono">{'000127'[i]}</text>
+                  </g>
+                ))}
+                <circle cx="250" cy="24" r="18" class="f-grad s-bg" stroke-width="4" />
+                <text x="250" y="31.5" text-anchor="middle" class="t-qm">?</text>
+              </svg>
+            )}
+            {p.key === 'pub' && (
+              <svg class="sg-ill" viewBox="0 0 300 180" focusable="false">
+                <title>Un calendrier de publication rempli, et une courbe de demandes plate</title>
+                <rect x="20" y="14" width="148" height="152" rx="14" class="f-light" />
+                <path d="M34 14h120a14 14 0 0114 14v10H20V28a14 14 0 0114-14z" class="f-grad" />
+                <text x="34" y="30.5" class="t-head">Publications</text>
+                {calendar.map((on, i) => (
+                  <rect x={32 + (i % 5) * 26} y={48 + Math.floor(i / 5) * 28} width="20" height="20" rx="6" class={on ? 'f-grad' : 'f-tint'} />
+                ))}
+                <rect x="180" y="14" width="100" height="152" rx="14" class="f-glass s-line" stroke-width="1" />
+                <text x="192" y="34" class="t-lbl">DEMANDES</text>
+                <g class="s-line" stroke-width="1"><path d="M192 64h76M192 94h76M192 124h76M192 150h76" /></g>
+                <path d="M192 139l15-1.5 14 2 14-1.5 14 1 19-.5" class="s-flat" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="268" cy="138.5" r="3.5" class="f-flat" />
+              </svg>
+            )}
+          </AudienceCard>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 02 · NOTRE APPROCHE : 3 temps (la 3e carte mise en avant), puis le bandeau clinique / cabinet -->
+  <section class="hp-block hp-sec" id="approche" data-reveal-clip>
+    <div class="container">
+      <SectionHead over="02 · Notre approche">Trois temps, <span class="gradient-accent">des livrables clairs</span>.</SectionHead>
+
+      <div class="sg-phs">
+        {phases.map((ph) => (
+          <article class:list={['sg-ph', { 'md-glass': !ph.hl, 'sg-ph--hl': ph.hl }]} data-reveal={ph.reveal} data-reveal-step={ph.step}>
+            <div class:list={['sg-sv', `sg-sv--${ph.key}`]} aria-hidden="true">
+              {ph.key === 'audit' && (
+                <svg viewBox="0 0 250 124" focusable="false">
+                  <rect x="8" y="6" width="234" height="112" rx="12" class="f-light" />
+                  <path d="M20 6h210a12 12 0 0112 12v8H8v-8A12 12 0 0120 6z" class="f-tint2" />
+                  <circle cx="20" cy="16" r="3" class="f-skel" /><circle cx="30" cy="16" r="3" class="f-skel" /><circle cx="40" cy="16" r="3" class="f-skel" />
+                  <rect x="24" y="40" width="120" height="10" rx="4" class="f-skel" />
+                  <rect x="24" y="64" width="130" height="6" rx="3" class="f-skel2" />
+                  <rect x="24" y="74" width="110" height="6" rx="3" class="f-skel2" />
+                  <rect x="24" y="92" width="64" height="16" rx="8" class="f-skel2" />
+                  <rect x="172" y="36" width="56" height="42" rx="6" class="f-tint" />
+                  <rect x="18" y="34" width="132" height="22" rx="6" class="s-pink" fill="none" stroke-width="2" />
+                  <rect x="18" y="87" width="76" height="26" rx="8" class="s-pink" fill="none" stroke-width="2" />
+                  <circle cx="150" cy="34" r="9" class="f-pink" />
+                  <text x="150" y="38" text-anchor="middle" class="t-badge">1</text>
+                  <circle cx="94" cy="87" r="9" class="f-pink" />
+                  <text x="94" y="91" text-anchor="middle" class="t-badge">2</text>
+                  <rect x="164" y="90" width="66" height="22" rx="11" class="f-proof" />
+                  <text x="197" y="105" text-anchor="middle" class="t-proof">Preuve P01</text>
+                </svg>
+              )}
+              {ph.key === 'fond' && (
+                <svg viewBox="0 0 260 124" focusable="false">
+                  <path d="M130 46v18M42 64h176M42 64v18M130 64v18M218 64v18" class="s-tree" fill="none" stroke-width="1.6" />
+                  <rect x="88" y="20" width="84" height="26" rx="13" class="f-light" />
+                  <text x="130" y="37" text-anchor="middle" class="t-home">Accueil</text>
+                  <!-- Épingle de carte sur « Accueil » : la fiche d'établissement Google -->
+                  <path d="M171 25c-5-4.4-8.2-8-8.2-12a8.2 8.2 0 0116.4 0c0 4-3.2 7.6-8.2 12z" class="f-grad s-bg2" stroke-width="2" />
+                  <circle cx="171" cy="12.8" r="2.8" class="f-light" />
+                  {['Services', 'Spécialités', 'FAQ'].map((label, i) => (
+                    <g>
+                      <rect x={4 + i * 88} y="82" width="76" height="24" rx="12" class="f-pill s-pill" stroke-width="1" />
+                      <text x={42 + i * 88} y="98" text-anchor="middle" class="t-pill-d">{label}</text>
+                      <circle cx={74 + i * 88} cy="83" r="7" class="f-grad s-bg2" stroke-width="2" />
+                      <path d={`M${70.8 + i * 88} 83.2l2.2 2.2 4-4.2`} class="s-white" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    </g>
+                  ))}
+                </svg>
+              )}
+              {ph.key === 'growth' && (
+                <svg viewBox="0 0 270 130" focusable="false">
+                  <g class="s-wline" stroke-width="1"><path d="M10 110h250M10 80h250M10 50h250M10 20h250" /></g>
+                  <path d="M10 104 C50 100 70 94 100 86 S150 64 180 52 S230 22 258 14 L258 110 L10 110Z" fill="url(#sg-grad-fade)" />
+                  <path d="M10 104 C50 100 70 94 100 86 S150 64 180 52 S230 22 258 14" class="s-white" fill="none" stroke-width="3" stroke-linecap="round" />
+                  <circle cx="100" cy="86" r="4" class="f-white" /><circle cx="180" cy="52" r="4" class="f-white" />
+                  <circle cx="258" cy="14" r="11" class="f-white" fill-opacity=".3" />
+                  <circle cx="258" cy="14" r="6" class="f-white" />
+                  <rect x="10" y="10" width="112" height="24" rx="12" class="f-shade" />
+                  <path d="M22 27l6-6 4 4 6-7" class="s-white" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <text x="46" y="26" class="t-vis">VISIBILITÉ</text>
+                </svg>
+              )}
+            </div>
+            <span class="sg-ph__tp">{ph.tag}</span>
+            <h3 class="sg-ph__nm"><span class="gradient-accent">{ph.name}</span></h3>
+            <p class="sg-ph__in">{ph.intro}</p>
+            <ul class="sg-ph__ul">
+              {ph.items.map((it) => <li><span class="sg-chk" aria-hidden="true" set:html={CHECK} />{it}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      <div class="sg-sect md-glass" data-reveal="up">
+        <div>
+          <span class="sg-sect__ic" aria-hidden="true" set:html={icon('pin')} />
+          <div><p class="sg-sect__lb">Pour une clinique</p><p>Apparaître quand un patient cherche un soin près de chez lui.</p></div>
+        </div>
+        <div>
+          <span class="sg-sect__ic" aria-hidden="true" set:html={icon('case')} />
+          <div><p class="sg-sect__lb">Pour un cabinet de recrutement</p><p>Être cité quand un employeur demande à une IA à quel cabinet confier son recrutement.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 03 · LES DÉLAIS : barre de progression qui se remplit à l'apparition du bloc (même
+       déclenchement que ScrollReveal) ; horizontale sur ordinateur et tablette, verticale sur
+       téléphone ; pleine et fixe avec prefers-reduced-motion ou sans JavaScript -->
+  <section class="hp-block hp-sec" id="delais" data-reveal-clip>
+    <div class="container">
+      <SectionHead over="03 · Les délais">À quoi s'attendre, <span class="gradient-accent">mois après mois</span>.</SectionHead>
+
+      <div class="sg-tl" data-reveal="up">
+        <div class="sg-tl__bar" aria-hidden="true"><span class="sg-tl__fill"></span></div>
+        <ol class="sg-tl__ms">
+          {milestones.map((m, i) => (
+            <li class="sg-tl__m" style={`--i: ${i}`}>
+              <span class="sg-tl__dot" aria-hidden="true"></span>
+              <p class="sg-tl__n"><span class="gradient-accent">{m.n}</span></p>
+              <p class="sg-tl__st">{m.stage}</p>
+              <p class="sg-tl__tx">{m.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <p class="sg-tl__note" data-reveal="up"><span class="sg-tl__ni" aria-hidden="true" set:html={icon('clock')} /><span>Aucun engagement, même pour le suivi mensuel. On vous recommande toutefois de prévoir au moins 6 mois{NB}: le référencement prend du temps, et un ou deux mois ne suffisent pas pour juger des résultats.</span></p>
+    </div>
+  </section>
+
+  <!-- 7. 04 · NOTRE DIFFÉRENCE : 2 rangées alternées, puis 3 points -->
+  <section class="hp-block hp-sec" id="difference" data-reveal-clip>
+    <div class="container">
+      <SectionHead over="04 · Notre différence">Le SEO et le GEO, <span class="gradient-accent">dans tout votre marketing</span>.</SectionHead>
+
+      <div class="sg-zz">
+        <div class="sg-zr md-glass" data-reveal="up">
+          <div class="sg-zr__tx">
+            <span class="sg-zr__ic" aria-hidden="true" set:html={icon('target')} />
+            <h3>La publicité guide le SEO.</h3>
+            <p>Si vous avez déjà des campagnes Google Ads, les recherches qui vous apportent des demandes deviennent nos mots-clés prioritaires.</p>
+          </div>
+          <div class="sg-vis sg-kws" aria-hidden="true">
+            <p class="sg-kws__lb">Vos campagnes Google Ads</p>
+            <p class="sg-kw">physio commotion cérébrale<em>Demandes</em></p>
+            <p class="sg-kw">physio sportive Laval<em>Demandes</em></p>
+            <span class="sg-kwa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg></span>
+            <p class="sg-kws__lb">Vos mots-clés SEO prioritaires</p>
+            <p class="sg-kw sg-kw--p">physio commotion cérébrale</p>
+            <p class="sg-kw sg-kw--p">physio sportive Laval</p>
+          </div>
+        </div>
+
+        <!-- Rapport d'exemple : bascule Départ / Après toutes les 3,5 s (script en bas de page) -->
+        <div class="sg-zr sg-zr--rev md-glass" data-reveal="up">
+          <div class="sg-zr__tx">
+            <span class="sg-zr__ic" aria-hidden="true" set:html={icon('chart')} />
+            <h3>Mesuré sur Google et dans les IA.</h3>
+            <p>Une mesure de départ, puis un rapport chaque mois. Vous voyez ce qui bouge.</p>
+          </div>
+          <div class="sg-vis sg-rep" data-sg-report={JSON.stringify(report)}>
+            <div class="sg-tg" role="group" aria-label="Moment du rapport">
+              <button type="button" aria-pressed="true" data-sg-t="0">Départ</button>
+              <button type="button" aria-pressed="false" data-sg-t="1">Après</button>
+            </div>
+            <table class="sg-tb">
+              <caption class="visually-hidden">Exemple de rapport{NB}: votre clinique est-elle citée, pour chaque question, dans Google et dans les outils d'IA{NB}?</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Question posée</th>
+                  {reportCols.map((b) => <th scope="col"><span class="sg-ai sg-ai--tb"><BrandLogo name={b} color label={BRAND_LABEL[b]} /></span></th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {reportQuestions.map((q, ri) => (
+                  <tr>
+                    <th scope="row">{q}</th>
+                    {report[0][ri].map((v) => (
+                      <td><span class:list={['sg-cell', { 'is-ok': v }]}><span class="sg-cell__i" aria-hidden="true" set:html={CHECK} /><span class="visually-hidden" data-sg-txt>{v ? 'Citée' : 'Absente'}</span></span></td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="sg-note">Exemple de rapport, à titre d'illustration</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg-duo">
+        {points.map((pt) => (
+          <div data-reveal="up" data-reveal-step={pt.step}>
+            <span class="sg-duo__ic" aria-hidden="true" set:html={icon(pt.ic)} />
+            <h3>{pt.title}</h3>
+            <p>{pt.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. 05 · COMMENT ÇA SE PASSE -->
+  <section class="hp-block hp-sec" id="deroulement" data-reveal-clip>
+    <div class="container">
+      <SectionHead over="05 · Comment ça se passe">Simple et <span class="gradient-accent">sans engagement</span>.</SectionHead>
+      <Steps steps={steps} />
+    </div>
+  </section>
+
+  <!-- 9. 06 · L'ÉCOSYSTÈME (cycle des 6 services), puis le Test de visibilité -->
+  <section class="hp-block hp-sec" id="ecosysteme" data-reveal-clip>
+    <div class="container">
+      <ServiceCycle current="referencement" over="06 · L'écosystème" />
+
+      <div class="sg-teaser">
+        <VisibilityTeaser />
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. 07 · POURQUOI WOOP -->
+  <section class="hp-block hp-sec" id="pourquoi" data-reveal-clip>
+    <div class="container">
+      <SectionHead over="07 · Pourquoi WOOP">Deux regards sur <span class="gradient-accent">votre visibilité</span>.</SectionHead>
+
+      <SpecialistCard members={[team.kevin, team.emma]} badge="Spécialistes santé et recrutement" cta={{ href: `${base}/contact/`, label: 'Parler de votre référencement' }}>
+        <p class="md-spc__lead">La publicité montre ce que vos clients cherchent. Le référencement fait en sorte qu'ils vous trouvent.</p>
+        <p>Kevin et Emma mènent votre audit à deux. Kevin, cofondateur de WOOP, a piloté le marketing d'un cabinet de recrutement spécialisé en santé{NB}: il pilote votre stratégie et votre suivi chaque mois. Emma, spécialiste de la publicité Google et Meta, analyse vos concurrents et vos campagnes pour trouver les recherches qui comptent vraiment.</p>
+        <Fragment slot="badge-icon"><Fragment set:html={icon('shieldCheck')} /></Fragment>
+      </SpecialistCard>
+    </div>
+  </section>
+
+  <!-- 11. VOS QUESTIONS (sans surtitre), puis « Pour aller plus loin » -->
+  <section class="hp-block hp-sec" id="faq" data-reveal-clip>
+    <div class="container">
+      <SectionHead>Vos <span class="gradient-accent">questions</span>.</SectionHead>
+
+      <!-- 8 questions, toutes fermées à l'arrivée : 4 par colonne -->
+      <Faq items={faq} name="faq-referencement" />
+
+      <FurtherReading slugs={['marque-claire-referencement-ia', 'clinique-introuvable-en-ligne', 'mandat-perdu-sans-le-savoir']} />
+    </div>
+  </section>
+
+  <!-- 12. BANDEAU FINAL -->
+  <FinalBand
+    title="Parlons de votre projet."
+    text="Un appel découverte de 30 minutes, sans engagement."
+    cta={{ href: `${base}/contact/`, label: 'Réserver un appel découverte' }}
+  />
+
+  <!-- BANDEAU COLLANT (bas d'écran) : hors data-reveal, piloté par le script du composant StickyBar -->
+  <StickyBar lead="Être trouvé dans Google," strong="et recommandé par les IA." order={['gauthier', 'kevin', 'ludo', 'emma']} />
+
+</Layout>
+
+<script>
+  // ===== 04 · RAPPORT D'EXEMPLE : bascule Départ / Après =====
+  // Toutes les 3,5 s (maquette), seulement quand le tableau est à l'écran, que son bloc est apparu
+  // (ScrollReveal) et que l'onglet est affiché. Un clic sur Départ ou Après affiche ce moment et
+  // arrête la bascule automatique (le visiteur garde la main). prefers-reduced-motion : aucune
+  // bascule automatique (Départ, puis au clic). Sans JavaScript : Départ.
+  (function () {
+    const rep = document.querySelector<HTMLElement>('[data-sg-report]');
+    if (!rep) return;
+    const data = JSON.parse(rep.dataset.sgReport || '[]') as number[][][];
+    const btns = Array.from(rep.querySelectorAll<HTMLButtonElement>('[data-sg-t]'));
+    const rows = Array.from(rep.querySelectorAll<HTMLTableRowElement>('tbody tr'));
+    let cur = 0;
+
+    const show = (n: number) => {
+      cur = n;
+      btns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+      rows.forEach((tr, ri) => {
+        tr.querySelectorAll<HTMLElement>('.sg-cell').forEach((cell, ci) => {
+          const ok = Boolean(data[n]?.[ri]?.[ci]);
+          cell.classList.toggle('is-ok', ok);
+          const txt = cell.querySelector<HTMLElement>('[data-sg-txt]');
+          if (txt) txt.textContent = ok ? 'Citée' : 'Absente';
+        });
+      });
+    };
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const box = rep.closest<HTMLElement>('[data-reveal]');
+    const revealed = () => !document.documentElement.classList.contains('reveal-js') || !box || box.classList.contains('is-revealed');
+    const state = { visible: false, hidden: document.hidden, user: reduced };
+    let timer = 0;
+    const running = () => state.visible && !state.hidden && !state.user && revealed();
+    const update = () => {
+      if (running() && !timer) timer = window.setInterval(() => show(1 - cur), 3500);
+      else if (!running() && timer) { window.clearInterval(timer); timer = 0; }
+    };
+
+    btns.forEach((b, i) => b.addEventListener('click', () => {
+      state.user = true;
+      show(i);
+      update();
+    }));
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => entries.forEach((e) => { state.visible = e.isIntersecting; update(); }), { threshold: 0.35 }).observe(rep);
+    }
+    if (box && !revealed()) {
+      const mo = new MutationObserver(() => { if (revealed()) { mo.disconnect(); update(); } });
+      mo.observe(box, { attributes: true, attributeFilter: ['class'] });
+    }
+    document.addEventListener('visibilitychange', () => { state.hidden = document.hidden; update(); });
+  })();
+</script>
+
+<style>
+  /* =====================================================================
+     PAGE RÉFÉRENCEMENT SEO ET GEO : styles locaux (scopés).
+     Même modèle que les autres pages Services : classes hp-* et md-* communes, classes sg-*
+     propres à cette page.
+     Couleurs : les jetons de global.css, leurs mélanges (color-mix) et des rgba() dérivées de
+     #FA6244 et #E62B7F. Seule exception : les logos des outils d'IA et de Google, en couleurs de
+     marque dans les « écrans » (panneau du hero, En bref, carte 2 de la section 01, rapport),
+     comme dans la maquette d'Emma. Contraste hybride : sur le dégradé, petits textes en
+     --hp-on-grad (--bg-deep), titres en blanc.
+     ===================================================================== */
+
+  /* ===== ESPACEMENTS DE RÉFÉRENCE (mêmes valeurs que l'accueil) ===== */
+  .hp-hero,
+  .hp-block {
+    --home-section-gap: 80px;
+    --home-head-gap: 16px;
+    --home-head-content: 36px;
+  }
+
+  @media (min-width: 768px) {
+    .hp-hero,
+    .hp-block { --home-section-gap: 100px; }
+  }
+
+  @media (min-width: 900px) {
+    .hp-hero,
+    .hp-block {
+      --home-head-gap: 20px;
+      --home-head-content: 46px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hp-hero,
+    .hp-block { --home-section-gap: 120px; }
+  }
+
+  /* Pas de mot seul en fin de paragraphe */
+  p { text-wrap: pretty; }
+
+  .hp-hero + .hp-block,
+  .hp-block + .hp-block { margin-top: var(--home-section-gap); }
+
+  /* Couleurs des fiches claires des illustrations, teintées de rose */
+  .sg-pan,
+  .hp-block {
+    --sg-paper: color-mix(in srgb, var(--grey-illustration) 9%, var(--text-primary));
+    --sg-tint: color-mix(in srgb, var(--woop-pink) 7%, var(--text-primary));
+    --sg-tint-2: color-mix(in srgb, var(--woop-pink) 13%, var(--text-primary));
+    --sg-ink: color-mix(in srgb, var(--bg-deep) 72%, var(--text-primary));
+  }
+
+  .sg-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .sg-stop-o { stop-color: var(--woop-orange); }
+  .sg-stop-p { stop-color: var(--woop-pink); }
+  .sg-stop-w { stop-color: var(--text-primary); }
+
+  /* Pastille blanche d'un logo (Google, outils d'IA) */
+  .sg-ai {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--text-primary);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--bg-deep) 10%, transparent);
+  }
+
+  .sg-ai :global(svg) { width: 18px; height: 18px; }
+
+  /* ===== 1. HERO : panneau clair (maquette), 5 rangées compactes ===== */
+  .sg-pan {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: 28px;
+    background: var(--sg-paper);
+    color: var(--bg-deep);
+    box-shadow: 0 40px 80px var(--hp-shadow);
+  }
+
+  @media (min-width: 600px) {
+    .sg-pan { padding: 24px; }
+  }
+
+  .sg-pan__q {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--text-primary);
+    box-shadow: inset 0 0 0 1px var(--sg-tint-2);
+    font-size: 14px;
+    color: var(--text-muted-on-light);
+  }
+
+  .sg-pan__q :global(svg) {
+    width: 17px;
+    height: 17px;
+    color: var(--text-muted-on-light);
+  }
+
+  .sg-pan__lab {
+    margin: 18px 0 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted-on-light);
+  }
+
+  .sg-pan__rows { list-style: none; }
+
+  .sg-pan__rw {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+  }
+
+  .sg-pan__rw + .sg-pan__rw { border-top: 1px solid color-mix(in srgb, var(--bg-deep) 8%, transparent); }
+
+  .sg-pan__rw .sg-ai {
+    width: 34px;
+    height: 34px;
+  }
+
+  .sg-pan__rw b {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .sg-pan__pill {
+    flex: none;
+    width: 104px;
+    padding: 5px 0;
+    border-radius: 999px;
+    background: var(--hp-blush);
+    color: var(--md-pink-deep);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  @media (max-width: 399px) {
+    .sg-pan__rw b { font-size: 14px; }
+
+    .sg-pan__pill { width: 92px; }
+  }
+
+  .sg-pan__res {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: var(--woop-gradient);
+    box-shadow: 0 18px 36px rgba(230, 43, 127, 0.3);
+  }
+
+  .sg-pan__ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--text-primary);
+    color: var(--woop-pink);
+  }
+
+  .sg-pan__ic :global(svg) { width: 20px; height: 20px; }
+
+  .sg-pan__res small {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--hp-on-grad);
+  }
+
+  .sg-pan__res b {
+    display: block;
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  /* ===== 2. EN BREF : filet, puis l'étiquette et les 2 définitions ===== */
+  .hp-hero + .sg-brief { margin-top: 0; }
+
+  .sg-def {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-top: 36px;
+    border-top: 1px solid var(--hp-line);
+  }
+
+  @media (min-width: 700px) {
+    .sg-def {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 40px;
+    }
+
+    .sg-def__lb { grid-column: 1 / -1; }
+  }
+
+  @media (min-width: 1100px) {
+    .sg-def {
+      grid-template-columns: 180px repeat(2, minmax(0, 1fr));
+      gap: 56px;
+      padding-top: 44px;
+    }
+
+    .sg-def__lb { grid-column: auto; }
+  }
+
+  .sg-def__lb {
+    padding-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--md-pink-soft);
+  }
+
+  .sg-def__h {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .sg-def__t {
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .sg-def__lgs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .sg-def p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .sg-def p b {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  /* ===== 3. LE PARCOURS =====
+     Téléphone : les 4 étapes l'une sous l'autre, reliées par une ligne verticale. Tablette (700 à
+     1099 px) : 2 × 2, sans ligne. Ordinateur : sur une ligne, reliées (maquette). */
+  .sg-line {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    list-style: none;
+  }
+
+  .sg-line::before {
+    content: '';
+    position: absolute;
+    left: 27px;
+    top: 28px;
+    bottom: 28px;
+    width: 2px;
+    background: linear-gradient(180deg, rgba(230, 43, 127, 0.15), rgba(230, 43, 127, 0.6));
+  }
+
+  .sg-li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+  }
+
+  @media (min-width: 700px) {
+    .sg-line {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px 32px;
+    }
+
+    .sg-line::before { display: none; }
+
+    .sg-li {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: 22px;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .sg-line { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    /* Ligne du centre de la 1re pastille au centre de la dernière */
+    .sg-line::before {
+      display: block;
+      left: 28px;
+      right: calc((100% - 96px) / 4 - 28px);
+      top: 27px;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(230, 43, 127, 0.15), rgba(230, 43, 127, 0.6));
+    }
+  }
+
+  .sg-li__dot {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    box-shadow: inset 0 0 0 1.5px rgba(230, 43, 127, 0.55), 0 0 0 8px var(--bg-deep);
+    color: var(--md-pink-soft);
+  }
+
+  .sg-li__dot :global(svg) { width: 24px; height: 24px; }
+
+  .sg-li:last-child .sg-li__dot {
+    background: var(--woop-gradient);
+    box-shadow: 0 0 0 8px var(--bg-deep), 0 12px 30px rgba(230, 43, 127, 0.35);
+    color: var(--hp-ink);
+  }
+
+  .sg-li h3 {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .sg-li p {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  /* ===== 4. POUR QUI ? : 2 × 2 dès 600 px (maquette) ===== */
+  .sg-prs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  @media (min-width: 600px) {
+    .sg-prs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1100px) {
+    .sg-prs { gap: 22px; }
+  }
+
+  /* Fonds des illustrations (maquette) : dégradé, rose pâle, foncé, foncé */
+  /* Illustrations plus hautes que la carte par défaut : leurs petits textes restent lisibles */
+  .sg-prs .md-pr__vis--serp,
+  .sg-prs .md-pr__vis--ai,
+  .sg-prs .md-pr__vis--old,
+  .sg-prs .md-pr__vis--pub {
+    height: 220px;
+    padding: 12px 14px;
+  }
+
+  @media (min-width: 621px) {
+    .sg-prs .md-pr__vis--serp,
+    .sg-prs .md-pr__vis--ai,
+    .sg-prs .md-pr__vis--old,
+    .sg-prs .md-pr__vis--pub { height: 250px; }
+  }
+
+  .md-pr__vis--serp { background: var(--woop-gradient); }
+  .md-pr__vis--ai { background: var(--hp-blush); }
+
+  .md-pr__vis--old,
+  .md-pr__vis--pub {
+    background: color-mix(in srgb, var(--text-primary) 3%, transparent);
+    box-shadow: inset 0 -1px 0 var(--hp-line);
+  }
+
+  .sg-ill {
+    display: block;
+    width: min(100%, 400px);
+    height: 100%;
+    max-height: 100%;
+    overflow: visible;
+    font-family: var(--font-body);
+  }
+
+  .md-pr__vis--serp .sg-ill,
+  .md-pr__vis--ai .sg-ill { filter: drop-shadow(0 14px 24px color-mix(in srgb, var(--bg-deep) 18%, transparent)); }
+
+  /* ===== Remplissages et textes des illustrations SVG ===== */
+  .f-light { fill: var(--text-primary); }
+  .f-white { fill: var(--text-primary); }
+  .f-tint { fill: var(--sg-tint); }
+  .f-tint2 { fill: var(--sg-tint-2); }
+  .f-skel { fill: var(--hp-skel); }
+  .f-skel2 { fill: var(--hp-skel-2); }
+  .f-plum { fill: var(--hp-plum); }
+  .f-ink { fill: var(--sg-ink); }
+  .f-deep { fill: var(--bg-deep); }
+  .f-pink { fill: var(--woop-pink); }
+  .f-orange { fill: var(--woop-orange); }
+  .f-grad { fill: url(#sg-grad); }
+  .f-proof { fill: color-mix(in srgb, var(--woop-pink) 18%, var(--bg-deep)); }
+  .f-glass { fill: color-mix(in srgb, var(--text-primary) 6%, transparent); }
+  .f-shade { fill: color-mix(in srgb, var(--bg-deep) 20%, transparent); }
+  .f-pill { fill: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+  .f-flat { fill: var(--text-secondary); }
+  /* Vieux site : gris seulement */
+  .f-old0 { fill: color-mix(in srgb, var(--grey-illustration) 10%, var(--text-primary)); }
+  .f-old1 { fill: color-mix(in srgb, var(--grey-illustration) 30%, var(--text-primary)); }
+  .f-old2 { fill: color-mix(in srgb, var(--grey-illustration) 22%, var(--text-primary)); }
+  .f-old3 { fill: color-mix(in srgb, var(--grey-illustration) 70%, var(--text-primary)); }
+  .f-old4 { fill: color-mix(in srgb, var(--grey-illustration) 60%, var(--bg-deep)); }
+
+  .s-pink { stroke: var(--woop-pink); }
+  .s-white { stroke: var(--text-primary); }
+  .s-wline { stroke: color-mix(in srgb, var(--text-primary) 22%, transparent); }
+  .s-line { stroke: var(--hp-line); }
+  .s-off { stroke: color-mix(in srgb, var(--grey-illustration) 45%, var(--text-primary)); }
+  .s-old { stroke: color-mix(in srgb, var(--grey-illustration) 45%, var(--text-primary)); }
+  .s-tree { stroke: rgba(230, 43, 127, 0.6); }
+  .s-pill { stroke: color-mix(in srgb, var(--text-primary) 16%, transparent); }
+  .s-flat { stroke: var(--text-secondary); }
+  /* Liseré couleur du fond, pour détacher une pastille de ce qu'elle chevauche */
+  .s-bg { stroke: color-mix(in srgb, var(--text-primary) 3%, var(--bg-deep)); }
+  .s-bg2 { stroke: color-mix(in srgb, var(--woop-pink) 4%, var(--bg-elevated)); }
+
+  .sg-ill text,
+  .sg-sv text { font-family: var(--font-body); }
+
+  .t-num { font-size: 10px; font-weight: 800; fill: var(--text-primary); }
+  .t-num-s { font-size: 7.5px; font-weight: 800; fill: var(--hp-on-grad); }
+  .t-off { font-size: 11px; font-weight: 700; fill: var(--grey-illustration); }
+  .t-q { font-size: 10.5px; font-weight: 600; fill: var(--text-primary); }
+  .t-pill { font-size: 8px; font-weight: 700; fill: var(--text-muted-on-light); }
+  .t-serif { font-family: Georgia, 'Times New Roman', serif !important; font-size: 11px; letter-spacing: 0.12em; fill: color-mix(in srgb, var(--grey-illustration) 80%, var(--bg-deep)); }
+  .t-mono { font-family: 'Courier New', monospace !important; font-size: 9px; font-weight: 700; fill: var(--text-primary); }
+  .t-qm { font-size: 22px; font-weight: 800; fill: var(--text-primary); }
+  .t-head { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; fill: var(--text-primary); }
+  .t-lbl { font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; fill: var(--text-muted); }
+  .t-badge { font-size: 11px; font-weight: 700; fill: var(--text-primary); }
+  .t-proof { font-size: 10px; font-weight: 700; fill: var(--text-primary); }
+  .t-home { font-size: 11.5px; font-weight: 700; fill: var(--bg-deep); }
+  .t-pill-d { font-size: 10.5px; font-weight: 600; fill: var(--text-primary); }
+  .t-vis { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; fill: var(--text-primary); }
+
+  /* ===== 5. NOTRE APPROCHE : 3 cartes (en ligne dès 1100 px), la 3e mise en avant ===== */
+  .sg-phs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  @media (min-width: 1100px) {
+    .sg-phs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+  }
+
+  .sg-ph {
+    display: flex;
+    flex-direction: column;
+    padding: 28px 24px 30px;
+    border-radius: 28px;
+  }
+
+  @media (min-width: 1024px) {
+    .sg-ph { padding: 34px 30px 34px; }
+  }
+
+  .sg-ph--hl {
+    position: relative;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--woop-pink) 30%, var(--bg-deep)), color-mix(in srgb, var(--woop-pink) 8%, var(--bg-elevated)));
+    box-shadow: inset 0 0 0 1px rgba(230, 43, 127, 0.55), 0 24px 60px rgba(230, 43, 127, 0.18);
+  }
+
+  .sg-sv {
+    display: grid;
+    place-items: center;
+    height: 150px;
+    margin: -6px -6px 24px;
+    padding: 0 12px;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .sg-sv svg {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    height: auto;
+    max-height: 132px;
+  }
+
+  .sg-sv--audit { background: var(--sg-paper); }
+
+  .sg-sv--fond {
+    background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+    box-shadow: inset 0 0 0 1px var(--hp-line);
+  }
+
+  .sg-sv--growth { background: var(--woop-gradient); }
+
+  .sg-ph__tp {
+    align-self: flex-start;
+    padding: 6px 12px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgba(230, 43, 127, 0.5);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--md-pink-soft);
+  }
+
+  .sg-ph__nm {
+    margin-top: 22px;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+  }
+
+  .sg-ph__in {
+    margin: 8px 0 24px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .sg-ph__ul {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 22px;
+    border-top: 1px solid var(--hp-line);
+    list-style: none;
+  }
+
+  .sg-ph__ul li {
+    display: flex;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text-primary);
+  }
+
+  .sg-chk {
+    display: inline-flex;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: rgba(230, 43, 127, 0.16);
+    color: var(--md-pink-soft);
+  }
+
+  .sg-chk :global(svg) { width: 18px; height: 18px; }
+
+  .sg-ph--hl .sg-chk {
+    background: var(--woop-gradient);
+    color: var(--hp-on-grad);
+  }
+
+  /* Bandeau clinique / cabinet : 2 colonnes dès 700 px */
+  .sg-sect {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 22px;
+    border-radius: 24px;
+  }
+
+  @media (min-width: 700px) {
+    .sg-sect { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .sg-sect > div {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 22px;
+  }
+
+  @media (min-width: 768px) {
+    .sg-sect > div { padding: 26px 32px; }
+  }
+
+  .sg-sect > div + div { border-top: 1px solid var(--hp-line); }
+
+  @media (min-width: 700px) {
+    .sg-sect > div + div {
+      border-top: 0;
+      border-left: 1px solid var(--hp-line);
+    }
+  }
+
+  .sg-sect__ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: var(--woop-gradient);
+    color: var(--hp-ink);
+  }
+
+  .sg-sect__ic :global(svg) { width: 22px; height: 22px; }
+
+  .sg-sect p {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+
+  .sg-sect p.sg-sect__lb {
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--md-pink-soft);
+  }
+
+  /* ===== 6. LES DÉLAIS : barre de progression et 3 jalons =====
+     Ordinateur et tablette (dès 700 px) : barre horizontale en haut, jalons en 3 colonnes, une
+     pastille par jalon posée sur la barre. Téléphone : barre verticale à gauche, jalons l'un sous
+     l'autre. La barre se remplit (1,8 s) quand le bloc apparaît (classe is-revealed posée par
+     ScrollReveal), les pastilles s'allument au passage. */
+  .sg-tl {
+    position: relative;
+    --sg-dot: 22px;
+  }
+
+  .sg-tl__bar {
+    position: absolute;
+    left: calc(var(--sg-dot) / 2 - 4px);
+    top: calc(var(--sg-dot) / 2);
+    bottom: 8px;
+    width: 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+    overflow: hidden;
+  }
+
+  .sg-tl__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, var(--woop-orange), var(--woop-pink));
+    transform-origin: top;
+  }
+
+  .sg-tl__ms {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+    list-style: none;
+  }
+
+  .sg-tl__m {
+    position: relative;
+    padding-left: calc(var(--sg-dot) + 22px);
+  }
+
+  .sg-tl__dot {
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: var(--sg-dot);
+    height: var(--sg-dot);
+    border-radius: 50%;
+    background: var(--woop-gradient);
+    box-shadow: 0 0 0 6px var(--bg-deep), 0 0 22px rgba(230, 43, 127, 0.55);
+  }
+
+  .sg-tl__n {
+    font-size: 30px;
+    line-height: 1.05;
+  }
+
+  .sg-tl__n .gradient-accent { letter-spacing: 0.02em; }
+
+  .sg-tl__st {
+    display: inline-flex;
+    margin-top: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(230, 43, 127, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(230, 43, 127, 0.45);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--md-pink-soft);
+  }
+
+  .sg-tl__tx {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 700px) {
+    .sg-tl__bar {
+      left: 0;
+      right: 0;
+      top: calc(var(--sg-dot) / 2 - 4px);
+      bottom: auto;
+      width: auto;
+      height: 8px;
+    }
+
+    .sg-tl__fill {
+      background: var(--woop-gradient);
+      transform-origin: left;
+    }
+
+    .sg-tl__ms {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+    }
+
+    .sg-tl__m { padding: calc(var(--sg-dot) + 30px) 0 0; }
+
+    .sg-tl__dot { top: 0; }
+  }
+
+  @media (min-width: 1100px) {
+    .sg-tl__ms { gap: 48px; }
+
+    .sg-tl__n { font-size: 40px; }
+  }
+
+  /* Remplissage : seulement si ScrollReveal anime (JavaScript actif, mouvement non réduit) */
+  html.reveal-js .sg-tl:not(.is-revealed) .sg-tl__fill { transform: scaleY(0); }
+
+  html.reveal-js .sg-tl:not(.is-revealed) .sg-tl__dot {
+    background: var(--bg-elevated);
+    box-shadow: 0 0 0 6px var(--bg-deep), inset 0 0 0 2px rgba(230, 43, 127, 0.45);
+  }
+
+  html.reveal-js .sg-tl__fill { transition: transform 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.35s; }
+
+  html.reveal-js .sg-tl__dot { transition: background 0.4s ease, box-shadow 0.4s ease; transition-delay: calc(0.35s + var(--i) * 0.75s); }
+
+  @media (min-width: 700px) {
+    html.reveal-js .sg-tl:not(.is-revealed) .sg-tl__fill { transform: scaleX(0); }
+  }
+
+  /* Note sous la barre : bien lisible */
+  .sg-tl__note {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 40px;
+    padding: 22px 22px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, rgba(250, 98, 68, 0.12), rgba(230, 43, 127, 0.14));
+    box-shadow: inset 0 0 0 1px rgba(230, 43, 127, 0.35);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 768px) {
+    .sg-tl__note {
+      align-items: center;
+      margin-top: 52px;
+      padding: 24px 30px;
+      font-size: 17px;
+    }
+  }
+
+  .sg-tl__ni {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--woop-gradient);
+    color: var(--hp-ink);
+  }
+
+  .sg-tl__ni :global(svg) { width: 20px; height: 20px; }
+
+  /* ===== 7. NOTRE DIFFÉRENCE : rangées alternées (dès 1100 px), puis 3 points ===== */
+  .sg-zz {
+    display: grid;
+    gap: 22px;
+  }
+
+  .sg-zr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px 20px;
+    border-radius: 28px;
+  }
+
+  @media (min-width: 600px) {
+    .sg-zr { padding: 36px; }
+  }
+
+  @media (min-width: 1100px) {
+    .sg-zr {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: 56px;
+      padding: 48px;
+    }
+
+    .sg-zr--rev .sg-zr__tx { order: 2; }
+  }
+
+  .sg-zr__ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--woop-gradient);
+    color: var(--hp-ink);
+    box-shadow: 0 8px 20px rgba(230, 43, 127, 0.3);
+  }
+
+  .sg-zr__ic :global(svg) { width: 22px; height: 22px; }
+
+  .sg-zr h3 {
+    margin-top: 22px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 768px) {
+    .sg-zr h3 { font-size: 26px; }
+  }
+
+  .sg-zr__tx p {
+    max-width: 440px;
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .sg-vis {
+    min-width: 0;
+    padding: 22px;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--bg-deep) 35%, transparent);
+    box-shadow: inset 0 0 0 1px var(--hp-line);
+  }
+
+  @media (max-width: 599px) {
+    .sg-vis { padding: 16px 12px; }
+  }
+
+  /* Mots-clés : de Google Ads au SEO (maquette) */
+  .sg-kws__lb {
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .sg-kw {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .sg-kw:last-child { margin-bottom: 0; }
+
+  .sg-kw em {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--md-pink-soft);
+  }
+
+  .sg-kw--p {
+    background: rgba(230, 43, 127, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(230, 43, 127, 0.4);
+  }
+
+  .sg-kwa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 8px auto 12px;
+    border-radius: 50%;
+    background: var(--woop-gradient);
+    color: var(--hp-on-grad);
+  }
+
+  .sg-kwa svg { width: 15px; height: 15px; }
+
+  /* Rapport : bouton Départ / Après et tableau à 5 colonnes */
+  .sg-tg {
+    display: inline-flex;
+    margin-bottom: 14px;
+    padding: 3px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  }
+
+  .sg-tg button {
+    padding: 7px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--text-secondary);
+    font: 700 12px/1.3 var(--font-body);
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .sg-tg button[aria-pressed='true'] {
+    background: var(--text-primary);
+    color: var(--bg-deep);
+  }
+
+  .sg-tg button:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--woop-pink) 55%, var(--text-primary));
+    outline-offset: 2px;
+  }
+
+  .sg-tb {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13.5px;
+  }
+
+  .sg-tb th,
+  .sg-tb td {
+    padding: 12px 2px;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .sg-tb thead th { padding-top: 2px; }
+
+  .sg-tb th:first-child {
+    width: 42%;
+    padding-right: 8px;
+    text-align: left;
+    color: var(--text-secondary);
+  }
+
+  .sg-tb tbody th,
+  .sg-tb td { border-top: 1px solid var(--hp-line); }
+
+  .sg-tb tbody th { line-height: 1.35; }
+
+  .sg-ai--tb {
+    width: 32px;
+    height: 32px;
+  }
+
+  @media (max-width: 599px) {
+    .sg-tb { font-size: 12px; }
+
+    .sg-tb th:first-child { width: 36%; }
+
+    .sg-ai--tb {
+      width: 24px;
+      height: 24px;
+    }
+
+    .sg-ai--tb :global(svg) {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  /* Case : coche ronde en dégradé, ou petit rond gris vide */
+  .sg-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    vertical-align: middle;
+  }
+
+  .sg-cell__i {
+    display: inline-flex;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-primary) 24%, transparent);
+    color: transparent;
+    transition: width 0.3s, height 0.3s, background 0.3s, color 0.3s, box-shadow 0.3s;
+  }
+
+  .sg-cell__i :global(svg) { width: 100%; height: 100%; }
+
+  .sg-cell.is-ok .sg-cell__i {
+    width: 22px;
+    height: 22px;
+    background: var(--woop-gradient);
+    box-shadow: 0 4px 12px rgba(230, 43, 127, 0.35);
+    color: var(--text-primary);
+  }
+
+  .sg-note {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .sg-duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    margin-top: 48px;
+  }
+
+  @media (min-width: 900px) {
+    .sg-duo {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 40px;
+      margin-top: 64px;
+    }
+  }
+
+  .sg-duo__ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    box-shadow: inset 0 0 0 1.5px rgba(230, 43, 127, 0.5);
+    color: var(--md-pink-soft);
+  }
+
+  .sg-duo__ic :global(svg) { width: 20px; height: 20px; }
+
+  .sg-duo h3 {
+    margin-top: 18px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .sg-duo p {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  /* ===== 9. L'ÉCOSYSTÈME : test de visibilité sous le cycle ===== */
+  .sg-teaser { margin-top: 34px; }
+
+  @media (min-width: 900px) {
+    .sg-teaser { margin-top: 50px; }
+  }
+
+  /* Mouvement réduit : barre pleine et fixe, aucune transition */
+  @media (prefers-reduced-motion: reduce) {
+    .sg-tl__fill,
+    .sg-tl__dot,
+    .sg-cell__i,
+    .sg-tg button { transition: none !important; }
+  }
+</style>

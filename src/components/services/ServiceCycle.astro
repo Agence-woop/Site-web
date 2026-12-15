@@ -1,18 +1,21 @@
 ---
-// « L'écosystème » : les 5 services WOOP dans l'ordre réel d'un patient, en cycle.
-// Réseaux sociaux (fait connaître) → Publicité Google et Meta (amène) → Sites web (fait réserver)
-// → Expérience client (fait revenir et recommander), puis les avis relancent le cycle.
+// « L'écosystème » : les 6 services WOOP, soit 5 services dans l'ordre réel d'un patient, en
+// cycle, autour de l'image de marque. Réseaux sociaux (fait connaître) → Publicité Google et Meta
+// (fait venir) → Référencement SEO et GEO (fait trouver) → Sites web (fait réserver) → Expérience
+// client (fait revenir et recommander), puis les avis relancent le cycle.
 // L'image de marque, au centre, est la fondation de chaque étape.
 //
 // Style repris de la section « L'écosystème » de la maquette d'Emma
 // (docs/maquettes/service-reseaux-sociaux.html), sur le fond de la page (sans cadre) :
-// - Ordinateur (dès 900 px) : cycle sur toute la largeur du contenu, 460 px de haut, en carré :
-//   Réseaux sociaux en haut à gauche, Publicité en haut à droite, Sites web en bas à droite,
-//   Expérience client en bas à gauche, Image de marque au centre (reliée à aucune carte).
-//   Les liaisons suivent les 4 côtés d'un rectangle arrondi (SVG 1000 × 460), dans le sens des
-//   aiguilles d'une montre : pointillés roses en dégradé (épaisseur 2,5, tirets 7 / 6) qui
-//   défilent en continu (décalage de -26 en 1,4 s, linéaire), le côté gauche étant la ligne de
-//   retour. Cartes assez larges pour que chaque titre tienne sur une ligne.
+// - Ordinateur (dès 1100 px) : cycle sur toute la largeur du contenu, 460 px de haut, en
+//   rectangle : 3 cartes en haut (Réseaux sociaux à gauche, Publicité au centre, Référencement à
+//   droite), 2 en bas (Sites web à droite, Expérience client à gauche), Image de marque au centre
+//   (reliée à aucune carte). Les liaisons suivent les 4 côtés d'un rectangle arrondi (SVG
+//   1000 × 460), dans le sens des aiguilles d'une montre : pointillés roses en dégradé (épaisseur
+//   2,5, tirets 7 / 6) qui défilent en continu (décalage de -26 en 1,4 s, linéaire), le côté
+//   gauche étant la ligne de retour. Cartes assez larges pour que chaque titre tienne sur une
+//   ligne, sans chevauchement (d'où le passage à 1100 px : en dessous, les 3 cartes du haut ne
+//   tiennent pas sur une ligne).
 // - Cartes : fond foncé, titre blanc, libellé court en rose. Centre : carte blanche, titre foncé,
 //   « La fondation de tout le reste » en rose. Carte du service de la page : dégradé WOOP et halo
 //   lumineux, signalée par aria-current="page" et « Vous êtes ici » pour les lecteurs d'écran
@@ -24,9 +27,9 @@
 //   en blanc ;
 // - une icône par carte (src/data/services.ts), à gauche du titre (au-dessus au centre) : carré en
 //   dégradé (aussi sur la carte blanche du centre), version claire sur la carte en dégradé ;
-// - téléphone et tablette : version verticale (image de marque en haut, puis les 4 services l'un
-//   sous l'autre), avec les mêmes pointillés qui défilent entre les cartes et sur la ligne de
-//   retour, courbe, sur le côté ;
+// - téléphone et tablette (moins de 1100 px) : version verticale (image de marque en haut, puis
+//   les 5 services l'un sous l'autre), avec les mêmes pointillés qui défilent entre les cartes et
+//   sur la ligne de retour, courbe, sur le côté ;
 // - l'animation démarre quand le cycle est à l'écran (IntersectionObserver) et se met en pause
 //   hors de l'écran ; sans JavaScript ou avec prefers-reduced-motion, pointillés fixes ;
 // - liens : seules les cartes des pages en ligne (href dans src/data/services.ts) sont
@@ -57,17 +60,18 @@ const ring = CYCLE.map((key, i) => ({ ...service(key), area: `s${i + 1}` }));
 const at = CYCLE.indexOf(current);
 const next = service(at >= 0 ? CYCLE[(at + 1) % CYCLE.length] : CYCLE[0]);
 
-// Boucle (repère 1000 × 460) passant par le centre des 4 cartes, aux points (18 %, 18 %),
-// (82 %, 18 %), (82 %, 82 %) et (18 %, 82 %), coins arrondis comme chez Emma (sous les cartes).
-// Parcourue dans le sens des aiguilles d'une montre : côté haut (Réseaux → Publicité), côté droit
-// (Publicité → Sites web), côté bas (Sites web → Expérience client), côté gauche (retour).
-const LOOP = 'M240 83 H760 Q820 83 820 143 V317 Q820 377 760 377 H240 Q180 377 180 317 V143 Q180 83 240 83 Z';
+// Boucle (repère 1000 × 460) passant par le centre des cartes des coins, aux points (16 %, 18 %),
+// (84 %, 18 %), (84 %, 82 %) et (16 %, 82 %), coins arrondis comme chez Emma (sous les cartes).
+// La carte Publicité est posée au milieu du côté haut (50 %, 18 %). Parcourue dans le sens des
+// aiguilles d'une montre : côté haut (Réseaux → Publicité → Référencement), côté droit
+// (Référencement → Sites web), côté bas (Sites web → Expérience client), côté gauche (retour).
+const LOOP = 'M220 83 H780 Q840 83 840 143 V317 Q840 377 780 377 H220 Q160 377 160 317 V143 Q160 83 220 83 Z';
 
 // Carte : lien si la page est en ligne (et n'est pas la page en cours), sinon simple bloc.
 const linkOf = (s: Service) => (s.href && s.key !== current ? `${base}${s.href}` : undefined);
 ---
 <SectionHead over={over} intro={`L'ordre réel d'un patient${NB}: il vous découvre, il cherche, il réserve, il revient et il recommande. Votre image de marque nourrit chaque étape, et les avis relancent le cycle.`}>
-  Cinq services, <span class="gradient-accent">un seul cycle</span>.
+  Six services, <span class="gradient-accent">un seul cycle</span>.
 </SectionHead>
 
 <div class="sc-wrap" data-reveal="up">
@@ -175,7 +179,9 @@ const linkOf = (s: Service) => (s.href && s.key !== current ? `${base}${s.href}`
       'back a2'
       'back s3'
       'back a3'
-      'back s4';
+      'back s4'
+      'back a4'
+      'back s5';
   }
 
   .sc-defs {
@@ -220,9 +226,11 @@ const linkOf = (s: Service) => (s.href && s.key !== current ? `${base}${s.href}`
   .sc-s2 { grid-area: s2; }
   .sc-s3 { grid-area: s3; }
   .sc-s4 { grid-area: s4; }
+  .sc-s5 { grid-area: s5; }
   .sc-a1 { grid-area: a1; }
   .sc-a2 { grid-area: a2; }
   .sc-a3 { grid-area: a3; }
+  .sc-a4 { grid-area: a4; }
   .sc-back { grid-area: back; }
   .sc-cell { display: flex; list-style: none; }
 
@@ -402,10 +410,11 @@ const linkOf = (s: Service) => (s.href && s.key !== current ? `${base}${s.href}`
     color: var(--md-pink-soft);
   }
 
-  /* ===== Ordinateur : cycle en carré sur toute la largeur du contenu (460 px de haut) =====
-     Cartes centrées sur leurs points : Réseaux (18 %, 18 %), Publicité (82 %, 18 %),
-     Sites web (82 %, 82 %), Expérience client (18 %, 82 %), Image de marque (50 %, 50 %). */
-  @media (min-width: 900px) {
+  /* ===== Ordinateur : cycle en rectangle sur toute la largeur du contenu (460 px de haut) =====
+     Cartes centrées sur leurs points : Réseaux (16 %, 18 %), Publicité (50 %, 18 %),
+     Référencement (84 %, 18 %), Sites web (84 %, 82 %), Expérience client (16 %, 82 %),
+     Image de marque (50 %, 50 %). */
+  @media (min-width: 1100px) {
     .sc {
       display: block;
       height: 460px;
@@ -425,10 +434,11 @@ const linkOf = (s: Service) => (s.href && s.key !== current ? `${base}${s.href}`
       transform: translate(-50%, -50%);
     }
 
-    .sc-s1 { left: 18%; top: 18%; }
-    .sc-s2 { left: 82%; top: 18%; }
-    .sc-s3 { left: 82%; top: 82%; }
-    .sc-s4 { left: 18%; top: 82%; }
+    .sc-s1 { left: 16%; top: 18%; }
+    .sc-s2 { left: 50%; top: 18%; }
+    .sc-s3 { left: 84%; top: 18%; }
+    .sc-s4 { left: 84%; top: 82%; }
+    .sc-s5 { left: 16%; top: 82%; }
 
     .sc-card {
       gap: 12px;
@@ -478,7 +488,7 @@ const linkOf = (s: Service) => (s.href && s.key !== current ? `${base}${s.href}`
     /* Étiquette posée sur le côté gauche de la boucle (la ligne de retour) */
     .sc-back {
       position: absolute;
-      left: 18%;
+      left: 16%;
       top: 50%;
       margin: 0;
       transform: translate(-50%, -50%);
