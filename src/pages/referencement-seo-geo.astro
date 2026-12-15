@@ -13,6 +13,7 @@ import SpecialistCard from '../components/services/SpecialistCard.astro';
 import Faq from '../components/services/Faq.astro';
 import FurtherReading from '../components/services/FurtherReading.astro';
 import ServiceCycle from '../components/services/ServiceCycle.astro';
+import CtaIcon from '../components/CtaIcon.astro';
 import { team } from '../data/team';
 import { service } from '../data/services';
 import { NB } from '../utils/typo';
@@ -247,7 +248,7 @@ const steps = [
     primary={{ href: `${base}/contact/`, label: 'Réserver un appel découverte' }}
     secondary={{ href: `${base}/acquisition-client/`, label: 'Testez votre visibilité' }}
   >
-    <Fragment slot="title">SEO et GEO{NB}: être trouvé dans Google, <span class="gradient-accent hp-kw">et recommandé par les IA</span>.</Fragment>
+    <Fragment slot="title">SEO et GEO{NB}: être trouvé dans Google, <span class="gradient-accent hp-kw">et{NB}recommandé par les IA</span>.</Fragment>
 
     <Fragment slot="visual">
     <Fragment set:html={"<!-- Illustration (maquette) : une recherche, et où la clinique ressort dans Google et dans les 4 outils d'IA -->"} />
@@ -423,6 +424,10 @@ const steps = [
           </AudienceCard>
         ))}
       </div>
+
+      <div class="md-svc-cta" data-reveal="up">
+        <a class="cta" href={`${base}/contact/`}>Parler de votre référencement<CtaIcon /></a>
+      </div>
     </div>
   </section>
 
@@ -517,11 +522,11 @@ const steps = [
     <div class="container">
       <SectionHead over="03 · Les délais">À quoi s'attendre, <span class="gradient-accent">mois après mois</span>.</SectionHead>
 
-      <div class="sg-tl" data-reveal="up">
+      <div class="sg-tl" data-reveal="up" data-sg-tl>
         <div class="sg-tl__bar" aria-hidden="true"><span class="sg-tl__fill"></span></div>
         <ol class="sg-tl__ms">
           {milestones.map((m, i) => (
-            <li class="sg-tl__m" style={`--i: ${i}`}>
+            <li class="sg-tl__m">
               <span class="sg-tl__dot" aria-hidden="true"></span>
               <p class="sg-tl__n"><span class="gradient-accent">{m.n}</span></p>
               <p class="sg-tl__st">{m.stage}</p>
@@ -532,13 +537,17 @@ const steps = [
       </div>
 
       <p class="sg-tl__note" data-reveal="up"><span class="sg-tl__ni" aria-hidden="true" set:html={icon('clock')} /><span>Aucun engagement, même pour le suivi mensuel. On vous recommande toutefois de prévoir au moins 6 mois{NB}: le référencement prend du temps, et un ou deux mois ne suffisent pas pour juger des résultats.</span></p>
+
+      <div class="md-svc-cta" data-reveal="up">
+        <a class="cta" href={`${base}/contact/`}>Réserver un appel découverte<CtaIcon /></a>
+      </div>
     </div>
   </section>
 
   <!-- 7. 04 · NOTRE DIFFÉRENCE : 2 rangées alternées, puis 3 points -->
   <section class="hp-block hp-sec" id="difference" data-reveal-clip>
     <div class="container">
-      <SectionHead over="04 · Notre différence">Le SEO et le GEO, <span class="gradient-accent">dans tout votre marketing</span>.</SectionHead>
+      <SectionHead over="04 · Notre différence">Le SEO et le GEO,<br class="sg-br" /> <span class="gradient-accent">dans tout votre marketing</span>.</SectionHead>
 
       <div class="sg-zz">
         <div class="sg-zr md-glass" data-reveal="up">
@@ -663,6 +672,62 @@ const steps = [
 </Layout>
 
 <script>
+  // ===== 03 · LES DÉLAIS : remplissage de la barre =====
+  // Quand le bloc apparaît (classe is-revealed posée par ScrollReveal), la barre se remplit en
+  // 3,6 s. Chaque rond et sa durée passent au dégradé (classe is-on) au moment où la barre les
+  // atteint : la position de chaque rond sur la barre est mesurée, et comparée à chaque image à la
+  // progression réelle du remplissage (le 1er rond, au départ de la barre, change tout de suite).
+  // Barre horizontale (dès 700 px) ou verticale (téléphone), même logique. Sans JavaScript, ou si
+  // ScrollReveal n'anime pas (mouvement réduit) : rien n'est fait, tout reste en dégradé, barre pleine.
+  (function () {
+    const tl = document.querySelector<HTMLElement>('[data-sg-tl]');
+    if (!tl) return;
+    if (!document.documentElement.classList.contains('reveal-js')) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const bar = tl.querySelector<HTMLElement>('.sg-tl__bar');
+    const fill = tl.querySelector<HTMLElement>('.sg-tl__fill');
+    const ms = Array.from(tl.querySelectorAll<HTMLElement>('.sg-tl__m'));
+    if (!bar || !fill || !ms.length) return;
+
+    tl.classList.add('is-js');
+    const DURATION = 3600;
+    const DELAY = 350;
+    // Même courbe que l'ancienne transition (accélère, puis ralentit)
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    const run = () => {
+      const b = bar.getBoundingClientRect();
+      const horiz = b.width >= b.height;
+      // Seuil de chaque rond : position de son centre sur la barre, de 0 (début) à 1 (fin)
+      const th = ms.map((m, i) => {
+        if (i === 0) return 0;
+        const d = m.querySelector<HTMLElement>('.sg-tl__dot')?.getBoundingClientRect();
+        if (!d) return 1;
+        const v = horiz ? (d.left + d.width / 2 - b.left) / b.width : (d.top + d.height / 2 - b.top) / b.height;
+        return Math.min(1, Math.max(0, v));
+      });
+      let start = 0;
+      const frame = (now: number) => {
+        if (!start) start = now;
+        const p = ease(Math.min(1, (now - start) / DURATION));
+        fill.style.transform = horiz ? `scaleX(${p})` : `scaleY(${p})`;
+        ms.forEach((m, i) => { if (p >= th[i]) m.classList.add('is-on'); });
+        if (p < 1) window.requestAnimationFrame(frame);
+        else fill.style.transform = 'none';
+      };
+      window.requestAnimationFrame(frame);
+    };
+
+    const go = () => window.setTimeout(run, DELAY);
+    if (tl.classList.contains('is-revealed')) go();
+    else {
+      const mo = new MutationObserver(() => {
+        if (tl.classList.contains('is-revealed')) { mo.disconnect(); go(); }
+      });
+      mo.observe(tl, { attributes: true, attributeFilter: ['class'] });
+    }
+  })();
+
   // ===== 04 · RAPPORT D'EXEMPLE : bascule Départ / Après =====
   // Toutes les 3,5 s (maquette), seulement quand le tableau est à l'écran, que son bloc est apparu
   // (ScrollReveal) et que l'onglet est affiché. Un clic sur Départ ou Après affiche ce moment et
@@ -796,7 +861,20 @@ const steps = [
 
   .sg-ai :global(svg) { width: 18px; height: 18px; }
 
-  /* ===== 1. HERO : panneau clair (maquette), 5 rangées compactes ===== */
+  /* ===== 1. HERO : panneau clair (maquette), 5 rangées compactes =====
+     Ordinateur (dès 1024 px) : le panneau est poussé à droite, son bord droit sur le bord du
+     conteneur (comme le bouton téléphone de l'en-tête) ; la colonne de texte prend toute la place
+     restante. Titre en coupure équilibrée ; espace insécable entre « et » et « recommandé ». */
+  @media (min-width: 1024px) {
+    .hp-hero.md-hero--split :global(.container.container) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    }
+
+    .hp-hero.md-hero--split :global(.md-hero__title.md-hero__title) { text-wrap: balance; }
+
+    .md-hero--split .sg-pan { margin: 0 0 0 auto; }
+  }
+
   .sg-pan {
     width: 100%;
     max-width: 460px;
@@ -994,7 +1072,8 @@ const steps = [
 
   /* ===== 3. LE PARCOURS =====
      Téléphone : les 4 étapes l'une sous l'autre, reliées par une ligne verticale. Tablette (700 à
-     1099 px) : 2 × 2, sans ligne. Ordinateur : sur une ligne, reliées (maquette). */
+     1099 px) : 2 × 2, sans ligne. Ordinateur : sur une ligne, reliées (maquette). Dès 700 px,
+     chaque étape est centrée dans sa colonne : le rond, puis le titre et le texte centrés dessous. */
   .sg-line {
     position: relative;
     display: grid;
@@ -1032,18 +1111,21 @@ const steps = [
     .sg-li {
       grid-template-columns: minmax(0, 1fr);
       align-items: start;
+      justify-items: center;
       gap: 22px;
+      text-align: center;
     }
   }
 
   @media (min-width: 1100px) {
     .sg-line { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
-    /* Ligne du centre de la 1re pastille au centre de la dernière */
+    /* Ligne du centre du 1er rond au centre du dernier (milieu des colonnes 1 et 4 ; 3 écarts
+       de 32 px entre les 4 colonnes) */
     .sg-line::before {
       display: block;
-      left: 28px;
-      right: calc((100% - 96px) / 4 - 28px);
+      left: calc((100% - 96px) / 8);
+      right: calc((100% - 96px) / 8);
       top: 27px;
       bottom: auto;
       width: auto;
@@ -1384,8 +1466,10 @@ const steps = [
   /* ===== 6. LES DÉLAIS : barre de progression et 3 jalons =====
      Ordinateur et tablette (dès 700 px) : barre horizontale en haut, jalons en 3 colonnes, une
      pastille par jalon posée sur la barre. Téléphone : barre verticale à gauche, jalons l'un sous
-     l'autre. La barre se remplit (1,8 s) quand le bloc apparaît (classe is-revealed posée par
-     ScrollReveal), les pastilles s'allument au passage. */
+     l'autre. La barre se remplit (3,6 s) quand le bloc apparaît (classe is-revealed posée par
+     ScrollReveal), pilotée par le script de la page (classe is-js) : avant le remplissage, les 3
+     ronds et les 3 durées sont en gris discret ; chacun passe au dégradé (classe is-on) quand la
+     barre l'atteint. Sans JavaScript ou en mouvement réduit : tout en dégradé, barre pleine. */
   .sg-tl {
     position: relative;
     --sg-dot: 22px;
@@ -1494,21 +1578,25 @@ const steps = [
     .sg-tl__n { font-size: 40px; }
   }
 
-  /* Remplissage : seulement si ScrollReveal anime (JavaScript actif, mouvement non réduit) */
-  html.reveal-js .sg-tl:not(.is-revealed) .sg-tl__fill { transform: scaleY(0); }
-
-  html.reveal-js .sg-tl:not(.is-revealed) .sg-tl__dot {
-    background: var(--bg-elevated);
-    box-shadow: 0 0 0 6px var(--bg-deep), inset 0 0 0 2px rgba(230, 43, 127, 0.45);
-  }
-
-  html.reveal-js .sg-tl__fill { transition: transform 1.8s cubic-bezier(0.45, 0, 0.2, 1) 0.35s; }
-
-  html.reveal-js .sg-tl__dot { transition: background 0.4s ease, box-shadow 0.4s ease; transition-delay: calc(0.35s + var(--i) * 0.75s); }
+  /* Remplissage piloté par le script (classe is-js) : barre vide au départ (le script règle
+     ensuite transform à chaque image), ronds et durées en gris tant que la barre ne les a pas
+     atteints */
+  .sg-tl.is-js .sg-tl__fill { transform: scaleY(0); }
 
   @media (min-width: 700px) {
-    html.reveal-js .sg-tl:not(.is-revealed) .sg-tl__fill { transform: scaleX(0); }
+    .sg-tl.is-js .sg-tl__fill { transform: scaleX(0); }
   }
+
+  .sg-tl__dot { transition: filter 0.15s ease-out, box-shadow 0.15s ease-out; }
+
+  .sg-tl__n .gradient-accent { transition: filter 0.15s ease-out; }
+
+  .sg-tl.is-js .sg-tl__m:not(.is-on) .sg-tl__dot {
+    filter: grayscale(1) brightness(0.55);
+    box-shadow: 0 0 0 6px var(--bg-deep);
+  }
+
+  .sg-tl.is-js .sg-tl__m:not(.is-on) .sg-tl__n .gradient-accent { filter: grayscale(1) opacity(0.45); }
 
   /* Note sous la barre : bien lisible */
   .sg-tl__note {
@@ -1549,7 +1637,27 @@ const steps = [
 
   .sg-tl__ni :global(svg) { width: 20px; height: 20px; }
 
-  /* ===== 7. NOTRE DIFFÉRENCE : rangées alternées (dès 1100 px), puis 3 points ===== */
+  /* Boutons dans le défilement (fin de 01 · Pour qui ? et de 03 · Les délais) : même modèle que
+     sous la grille des services de la page Santé */
+  .md-svc-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 34px;
+  }
+
+  @media (min-width: 768px) {
+    .md-svc-cta { margin-top: 44px; }
+  }
+
+  /* ===== 7. NOTRE DIFFÉRENCE : rangées alternées (dès 1100 px), puis 3 points =====
+     Titre : retour à la ligne après « Le SEO et le GEO, » sur ordinateur seulement */
+  .sg-br { display: none; }
+
+  @media (min-width: 1024px) {
+    .sg-br { display: inline; }
+  }
+
   .sg-zz {
     display: grid;
     gap: 22px;
@@ -1834,6 +1942,16 @@ const steps = [
     color: var(--text-secondary);
   }
 
+  /* ===== 8. COMMENT ÇA SE PASSE : sur ordinateur, marges intérieures des cartes un peu réduites
+     (24 px sur les côtés, comme sur téléphone) et texte de « Vous recevez » à 14 px dans les 3
+     cartes, pour que ce texte et la description de la carte 1 tiennent sur une ligne, comme dans
+     les cartes 2 et 3 (aucune largeur maximale en cause : le texte dépassait de quelques pixels) */
+  @media (min-width: 1024px) {
+    #deroulement :global(.md-st) { padding: 30px 24px; }
+
+    #deroulement :global(.md-st p.md-st__get) { font-size: 14px; }
+  }
+
   /* ===== 9. L'ÉCOSYSTÈME : test de visibilité sous le cycle ===== */
   .sg-teaser { margin-top: 34px; }
 
@@ -1845,6 +1963,7 @@ const steps = [
   @media (prefers-reduced-motion: reduce) {
     .sg-tl__fill,
     .sg-tl__dot,
+    .sg-tl__n .gradient-accent,
     .sg-cell__i,
     .sg-tg button { transition: none !important; }
   }
