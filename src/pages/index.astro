@@ -7,6 +7,7 @@ import VisibilityTeaser from '../components/VisibilityTeaser.astro';
 import FinalBand from '../components/FinalBand.astro';
 import StickyBar from '../components/StickyBar.astro';
 import TeamAvatar from '../components/team/TeamAvatar.astro';
+import BrandLogo from '../components/BrandLogo.astro';
 import { rosterIn, isMascot, ORDER_GRID_WITH_MASCOT } from '../data/team';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -68,14 +69,15 @@ const peopleCount = gridMembers.filter((m) => !isMascot(m)).length;
 const roles = ['Stratège', 'Créatif', 'Spécialiste Paid Media', 'Analyste'];
 
 // Tuiles de Nos services. Si `href` est défini, toute la tuile devient un lien
-// (effet au survol + chevron). Seules les tuiles Publicité, Réseaux sociaux et Image de marque ont
-// un lien pour l'instant : ajouter `href` aux autres dès que leur page est en ligne.
+// (effet au survol + chevron). Les 6 tuiles ont un lien vers leur page Services.
+// Grille : Publicité (2 × 2) et Expérience patient, Image de marque et Sites web à côté ; puis
+// Réseaux sociaux et Référencement SEO et GEO côte à côte (2 colonnes chacune) sur ordinateur.
 const services: {
-  key: 'ads' | 'cx' | 'brand' | 'web' | 'social';
+  key: 'ads' | 'cx' | 'brand' | 'web' | 'social' | 'seo';
   title: string;
   text: string | string[];
   variant: 'grad' | 'blush' | 'plum' | 'orange' | 'rose';
-  layout: 'ads' | 'cx' | 'sq' | 'social';
+  layout: 'ads' | 'cx' | 'sq' | 'social' | 'seo';
   reveal: 'left' | 'right' | 'up';
   step?: string;
   icoGrad?: boolean;
@@ -85,8 +87,18 @@ const services: {
   { key: 'cx', title: 'Conseil en expérience patient', text: 'Du premier clic au rendez-vous, on rend chaque étape plus simple pour vos patients.', variant: 'blush', layout: 'cx', reveal: 'right', href: `${base}/conseil-experience-patient/` },
   { key: 'brand', title: 'Image de marque', text: 'Logo, charte, système complet. Une identité cohérente qui inspire confiance dès le premier regard.', variant: 'plum', layout: 'sq', reveal: 'up', step: '1', icoGrad: true, href: `${base}/image-de-marque/` },
   { key: 'web', title: 'Création de sites web', text: 'Un site clair et rapide, conçu pour inspirer confiance et donner envie de prendre rendez-vous.', variant: 'orange', layout: 'sq', reveal: 'right', step: '2', href: `${base}/creation-site-web/` },
-  { key: 'social', title: 'Gestion des réseaux sociaux', text: ['Instagram, Facebook, LinkedIn.', 'On crée et on publie vos contenus.'], variant: 'rose', layout: 'social', reveal: 'up', href: `${base}/gestion-reseaux-sociaux/` },
+  { key: 'social', title: 'Gestion des réseaux sociaux', text: ['Instagram, Facebook, LinkedIn.', 'On crée et on publie vos contenus.'], variant: 'rose', layout: 'social', reveal: 'left', href: `${base}/gestion-reseaux-sociaux/` },
+  { key: 'seo', title: 'Référencement SEO et GEO', text: 'Être trouvé dans Google, et recommandé par Claude, ChatGPT, Perplexity et Gemini.', variant: 'blush', layout: 'seo', reveal: 'right', step: '1', href: `${base}/referencement-seo-geo/` },
 ];
+
+// Tuile Référencement : rangée de logos, en monochrome (Google, puis les outils d'IA dans l'ordre du site)
+const seoLogos = [
+  { name: 'google', label: 'Google' },
+  { name: 'claude', label: 'Claude' },
+  { name: 'chatgpt', label: 'ChatGPT' },
+  { name: 'perplexity', label: 'Perplexity' },
+  { name: 'gemini', label: 'Gemini' },
+] as const;
 
 const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
   {
@@ -263,6 +275,7 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
                 {t.key === 'brand' && (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 000 18c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 005-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/><circle cx="17.2" cy="11" r="1"/></svg>)}
                 {t.key === 'web' && (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 8h18"/><path d="M12 12l6 2.5-2.6 1-1 2.6z"/></svg>)}
                 {t.key === 'social' && (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>)}
+                {t.key === 'seo' && (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="11" r="6"/><path d="M14.5 15.5L20 21"/><path d="M19 2.5v5M16.5 5h5"/></svg>)}
               </span>
               {t.href && (
                 <span class="hp-tile__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg></span>
@@ -310,6 +323,17 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
                       <div class="hp-post__cap"><i></i><i></i></div>
                     </div>
                   ))}
+                </div>
+              )}
+              {t.key === 'seo' && (
+                <div class="hp-seo" aria-hidden="true">
+                  <div class="hp-ad__search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+                    <i></i>
+                  </div>
+                  <div class="hp-seo__logos">
+                    {seoLogos.map((l) => <span><BrandLogo name={l.name} /></span>)}
+                  </div>
                 </div>
               )}
             </Tag>
@@ -1129,13 +1153,19 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
     gap: 20px;
   }
 
+  /* Tablette (640 à 1099 px), 2 colonnes : Publicité, Expérience patient, Réseaux sociaux et
+     Référencement sur toute la largeur ; Image de marque et Sites web côte à côte */
   @media (min-width: 640px) {
     .hp-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hp-tile--ads,
     .hp-tile--cx,
-    .hp-tile--social { grid-column: span 2; }
+    .hp-tile--social,
+    .hp-tile--seo { grid-column: span 2; }
   }
 
+  /* Ordinateur (dès 1100 px), 4 colonnes : Publicité (2 × 2) à gauche, Expérience patient, puis
+     Image de marque et Sites web à droite ; dernière rangée : Réseaux sociaux et Référencement, 2
+     colonnes chacune */
   @media (min-width: 1100px) {
     .hp-bento {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1144,7 +1174,8 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
     .hp-tile--ads { grid-column: span 2; grid-row: span 2; }
     .hp-tile--cx { grid-column: span 2; }
     .hp-tile--sq { grid-column: span 1; }
-    .hp-tile--social { grid-column: span 4; }
+    .hp-tile--social,
+    .hp-tile--seo { grid-column: span 2; }
   }
 
   .hp-tile {
@@ -1291,7 +1322,8 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
     }
     .hp-tile--ads,
     .hp-tile--orange,
-    .hp-tile--social { grid-column: span 2; }
+    .hp-tile--social,
+    .hp-tile--seo { grid-column: span 2; }
     .hp-tile--cx,
     .hp-tile--plum {
       min-height: 0;
@@ -1394,7 +1426,9 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
     background: color-mix(in srgb, var(--text-primary) 70%, transparent);
   }
 
-  /* Publications réseaux sociaux */
+  /* Publications réseaux sociaux. Icône, texte, puis les 3 publications, sous le texte, à toutes
+     les largeurs (sur ordinateur, la tuile occupe 2 colonnes, à côté du Référencement : les
+     publications restent sur une ligne, sous le texte, alignées en bas de la tuile). */
   .hp-tile--social {
     justify-content: flex-start;
   }
@@ -1408,19 +1442,56 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
   }
 
   @media (min-width: 1100px) {
-    .hp-tile--social {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      grid-template-rows: auto 1fr;
-      column-gap: 32px;
-      align-items: end;
-      min-height: 300px;
+    .hp-posts {
+      gap: 14px;
+      margin-top: auto;
+      padding-top: 18px;
     }
-    .hp-tile--social .hp-ico { grid-column: 1; grid-row: 1; align-self: start; }
-    .hp-tile--social .hp-tile__txt { grid-column: 1 / 3; grid-row: 2; max-width: 380px; }
-    .hp-posts { grid-column: 3; grid-row: 1 / 3; gap: 16px; padding-top: 0; }
-    /* Tuile-lien : les publications laissent la place du chevron (en haut à droite) */
-    .hp-tile--social.hp-tile--link { padding-right: 90px; }
+  }
+
+  /* Référencement SEO et GEO : icône, texte, puis la recherche et les 5 logos (monochromes), en
+     bas de la tuile (même rythme que les Réseaux sociaux, sa voisine sur ordinateur) */
+  .hp-tile--seo { justify-content: flex-start; }
+
+  .hp-seo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 420px;
+    margin-top: auto;
+    padding: 18px;
+    border-radius: 22px;
+    background: var(--hp-light);
+    color: var(--hp-dark);
+    box-shadow: 0 24px 50px color-mix(in srgb, var(--woop-pink) 22%, transparent);
+    transform: rotate(1.5deg);
+    align-self: center;
+  }
+
+  .hp-seo__logos {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hp-seo__logos span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--hp-plum);
+    color: var(--hp-blush);
+  }
+
+  .hp-seo__logos :global(svg) { width: 22px; height: 22px; }
+
+  @media (min-width: 1100px) {
+    .hp-seo { max-width: 460px; gap: 20px; padding: 22px; margin-bottom: 4px; }
+    .hp-seo__logos span { width: 56px; height: 56px; }
+    .hp-seo__logos :global(svg) { width: 26px; height: 26px; }
   }
 
   /* Téléphone : tuiles pleine largeur compactes. Icône et titre sur une ligne,
@@ -1428,7 +1499,8 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
   @media (max-width: 599px) {
     .hp-tile--ads,
     .hp-tile--orange,
-    .hp-tile--social {
+    .hp-tile--social,
+    .hp-tile--seo {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       grid-template-areas:
@@ -1442,10 +1514,12 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
     }
     .hp-tile--ads .hp-tile__txt,
     .hp-tile--orange .hp-tile__txt,
-    .hp-tile--social .hp-tile__txt { display: contents; }
+    .hp-tile--social .hp-tile__txt,
+    .hp-tile--seo .hp-tile__txt { display: contents; }
     .hp-tile--ads .hp-ico,
     .hp-tile--orange .hp-ico,
-    .hp-tile--social .hp-ico {
+    .hp-tile--social .hp-ico,
+    .hp-tile--seo .hp-ico {
       grid-area: ico;
       width: 48px;
       height: 48px;
@@ -1453,16 +1527,19 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
     }
     .hp-tile--ads .hp-ico svg,
     .hp-tile--orange .hp-ico svg,
-    .hp-tile--social .hp-ico svg { width: 24px; height: 24px; }
+    .hp-tile--social .hp-ico svg,
+    .hp-tile--seo .hp-ico svg { width: 24px; height: 24px; }
     .hp-tile--ads h3,
     .hp-tile--orange h3,
-    .hp-tile--social h3 {
+    .hp-tile--social h3,
+    .hp-tile--seo h3 {
       grid-area: title;
       font-size: 21px;
     }
     .hp-tile--ads p,
     .hp-tile--orange p,
-    .hp-tile--social p {
+    .hp-tile--social p,
+    .hp-tile--seo p {
       grid-area: text;
       max-width: none;
       margin-top: 14px;
@@ -1483,6 +1560,13 @@ const testimonials: { paragraphs: string[]; name: string; role?: string }[] = [
       width: 75%;
       zoom: 0.75;
       padding-top: 37.333px; /* 28 px une fois réduit */
+    }
+    .hp-tile--seo .hp-seo {
+      grid-area: ill;
+      justify-self: center;
+      width: 75%;
+      zoom: 0.75;
+      margin-top: 32px; /* 24 px une fois réduit */
     }
   }
 
