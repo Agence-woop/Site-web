@@ -476,7 +476,8 @@ const isCurrent = (href?: string) => !!href && href !== `${base}/` && here.start
   }
 
   /* Menu complet à partir de 1280 px (en dessous, menu burger) : aucun libellé sur deux lignes.
-     Avec « Portfolio » : écarts de 20 px entre les liens (28 px avant), 24 px à partir de 1400 px.
+     Avec « Portfolio » : écarts de 20 px entre les liens (28 px avant), 16 px de 1280 à 1319 px,
+     24 px à partir de 1400 px.
      (1170 px avant l'entrée « Services » : avec elle, le menu complet ne tient sur une ligne
      qu'à partir de 1240 px environ.) */
   @media (min-width: 1280px) {
@@ -509,6 +510,12 @@ const isCurrent = (href?: string) => !!href && href !== `${base}/` && here.start
     .header__link {
       font-size: 13px;
       padding: 8px 0;
+    }
+
+    /* De 1280 à 1319 px : écarts de 16 px entre les liens, pour que l'en-tête tienne exactement
+       dans le conteneur (avec 20 px, il dépassait de 13 px à 1280 px) ; 20 px dès 1320 px */
+    @media (max-width: 1319px) {
+      .header__links { gap: 16px; }
     }
 
     @media (min-width: 1400px) {
