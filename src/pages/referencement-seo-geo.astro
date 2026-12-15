@@ -603,7 +603,7 @@ const steps = [
         </div>
       </div>
 
-      <div class="sg-duo">
+      <div class="sg-duo" data-sg-duo>
         {points.map((pt) => (
           <div data-reveal="up" data-reveal-step={pt.step}>
             <span class="sg-duo__ic" aria-hidden="true" set:html={icon(pt.ic)} />
@@ -672,6 +672,56 @@ const steps = [
 </Layout>
 
 <script>
+  // ===== 04 · LES 3 POINTS : espaces visibles égaux =====
+  // Dès 900 px, les 3 blocs sont sur une ligne (flex, space-between). Un texte qui passe à la ligne
+  // laisse un vide à droite de sa boîte : chaque bloc reçoit la largeur de son contenu réel (son
+  // titre ou la plus longue ligne de son texte, mesurées), et space-between répartit des espaces
+  // égaux. Recalculé quand la largeur change. En dessous de 900 px (blocs empilés) : rien.
+  (function () {
+    const duo = document.querySelector<HTMLElement>('[data-sg-duo]');
+    if (!duo) return;
+    const blocks = Array.from(duo.children) as HTMLElement[];
+    const mq = window.matchMedia('(min-width: 900px)');
+
+    // Largeur du contenu d'un bloc, depuis son bord gauche : icône, lignes du titre et du texte
+    const inkWidth = (b: HTMLElement) => {
+      const left = b.getBoundingClientRect().left;
+      let right = left;
+      b.querySelectorAll<HTMLElement>('.sg-duo__ic, h3, p').forEach((el) => {
+        const rects = el.matches('.sg-duo__ic') ? [el.getBoundingClientRect()] : (() => {
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          return Array.from(r.getClientRects());
+        })();
+        rects.forEach((x) => { if (x.right > right) right = x.right; });
+      });
+      return right - left;
+    };
+
+    const fit = () => {
+      blocks.forEach((b) => { b.style.width = ''; b.style.flexShrink = ''; });
+      if (!mq.matches) return;
+      // 1re mesure sans compression (titre sur une ligne, texte à 34 caractères au plus), puis
+      // une 2e une fois les largeurs posées (si la place manque, les blocs se compriment et les
+      // lignes se répartissent autrement)
+      blocks.forEach((b) => { b.style.flexShrink = '0'; });
+      let widths = blocks.map(inkWidth);
+      blocks.forEach((b, i) => { b.style.flexShrink = ''; b.style.width = `${widths[i]}px`; });
+      widths = blocks.map(inkWidth);
+      blocks.forEach((b, i) => { b.style.width = `${widths[i]}px`; });
+    };
+
+    let raf = 0;
+    const schedule = () => {
+      window.cancelAnimationFrame(raf);
+      raf = window.requestAnimationFrame(fit);
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(duo);
+    else window.addEventListener('resize', schedule);
+    document.fonts?.ready.then(schedule);
+    schedule();
+  })();
+
   // ===== 03 · LES DÉLAIS : remplissage de la barre =====
   // Quand le bloc apparaît (classe is-revealed posée par ScrollReveal), la barre se remplit en
   // 3,6 s. Chaque rond et sa durée passent au dégradé (classe is-on) au moment où la barre les
@@ -1899,8 +1949,14 @@ const steps = [
     color: var(--text-muted);
   }
 
-  /* 3 points sous les rangées : 3 colonnes de même largeur dès 900 px (même écart, du bord gauche
-     au bord droit du conteneur, aucune largeur maximale), empilés sur téléphone */
+  /* 3 points sous les rangées. Téléphone : empilés. Dès 900 px : sur une ligne, chaque bloc à la
+     largeur de son contenu (texte limité à 34 caractères environ, titre sur une ligne), le 1er
+     sur la marge de gauche, le 3e sur la marge de droite, et deux espaces égaux entre eux
+     (justify-content: space-between ; 40 px au minimum). Texte aligné à gauche.
+     Un texte qui passe à la ligne laisse un vide à droite de sa boîte (le CSS ne sait pas réduire
+     une boîte à sa plus longue ligne) : le script de la page règle la largeur de chaque bloc sur
+     son contenu réel (titre ou plus longue ligne), pour que les espaces visibles soient égaux.
+     Sans JavaScript : blocs de 34 caractères au plus, espaces entre les boîtes égaux. */
   .sg-duo {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1910,10 +1966,15 @@ const steps = [
 
   @media (min-width: 900px) {
     .sg-duo {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      display: flex;
+      justify-content: space-between;
       gap: 40px;
       margin-top: 64px;
     }
+
+    .sg-duo > div { flex: 0 1 auto; min-width: 0; }
+
+    .sg-duo p { max-width: 34ch; }
   }
 
   .sg-duo__ic {
