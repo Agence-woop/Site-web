@@ -209,8 +209,8 @@ const report: number[][][] = [
 
 const points: { ic: IconKey; title: string; text: string; step?: string }[] = [
   { ic: 'plus', title: 'Spécialistes santé et recrutement', text: 'On connaît les questions de vos patients et de vos clients.' },
-  { ic: 'team', title: 'Une seule équipe', text: 'Site, contenu, réseaux et publicité. Un seul interlocuteur.', step: '1' },
-  { ic: 'shield', title: 'Des attentes réalistes', text: 'Personne ne peut garantir une première position. On vous montre ce qui bouge.', step: '2' },
+  { ic: 'team', title: 'Une seule équipe', text: `Site, contenu, réseaux et publicité. Un${NB}seul interlocuteur.`, step: '1' },
+  { ic: 'shield', title: 'Des attentes réalistes', text: `Personne ne peut garantir une première position. On${NB}vous montre ce qui bouge.`, step: '2' },
 ];
 
 // 05 · Comment ça se passe
@@ -1899,6 +1899,8 @@ const steps = [
     color: var(--text-muted);
   }
 
+  /* 3 points sous les rangées : 3 colonnes de même largeur dès 900 px (même écart, du bord gauche
+     au bord droit du conteneur, aucune largeur maximale), empilés sur téléphone */
   .sg-duo {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1937,6 +1939,8 @@ const steps = [
 
   .sg-duo p {
     margin-top: 6px;
+    /* Pas de mot seul en fin ou en début de ligne (avec les espaces insécables des textes) */
+    text-wrap: pretty;
     font-size: 15px;
     line-height: 1.55;
     color: var(--text-secondary);
