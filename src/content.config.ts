@@ -71,7 +71,7 @@ const portfolio = defineCollection({
       pillFond: couleur(),
       /** Texte de la pastille secteur, si « texte » n'atteint pas le contraste AA sur pillFond */
       pillTexte: couleur().optional(),
-      /** Nom du projet stylé comme son logo */
+      /** Nom du projet stylé comme son logo (requis sans « logoSvg ») */
       logoStyle: z.object({
         /** Texte affiché, avec sa casse (« sillage », « GAIA ») */
         texte: z.string(),
@@ -89,13 +89,18 @@ const portfolio = defineCollection({
         taille: z.number().min(0.3).max(1).default(1),
         /** Lettre d'une autre couleur (1re occurrence), p. ex. le O de ROUND */
         lettre: z.object({ caractere: z.string().length(1), couleur: couleur() }).optional(),
-      }),
+      }).optional(),
+      /** Logo SVG de portfolio-sources/<slug>/logo/, affiché à la place du nom (facultatif) : copié
+          par scripts/portfolio-images.mjs en src/content/portfolio/<slug>/logo-carrousel.svg et
+          intégré en ligne dans la page (aucun fichier SVG n'est servi). Prendre une version lisible
+          sur « fond ». */
+      logoSvg: z.string().regex(/^[\w.-]+\.svg$/, 'nom de fichier SVG').optional(),
       /** Petite ligne sous le nom (« YOGA · MONTRÉAL ») */
       signature: z.string(),
       /** Police de la signature (sinon Inter) */
       signaturePolice: z.object({ police: z.string(), fichier: fichierPolice(), graisse: z.number().int().default(400) }).optional(),
       phrase: texte(),
-    }),
+    }).refine((c) => c.logoStyle || c.logoSvg, { message: 'logoStyle ou logoSvg est requis', path: ['logoStyle'] }),
 
     // Carte de la grille
     descriptionCarte: texte(),

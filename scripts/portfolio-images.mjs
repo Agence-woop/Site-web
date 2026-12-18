@@ -8,6 +8,9 @@
 //   public/images/portfolio/<slug>/   images WebP, sans métadonnées, aux noms fixes ci-dessous
 //   public/fonts/portfolio/<slug>/    polices de la marque et leurs fichiers de licence
 //   src/content/portfolio/<slug>/profil.txt   copie du profil Instagram (données de la fiche)
+//   src/content/portfolio/<slug>/logo-carrousel.svg   seulement si la fiche a un champ
+//                        « carrousel.logoSvg » : copie nettoyée du logo SVG de logo/, intégrée en
+//                        ligne dans le carrousel de /portfolio/ (jamais servie comme fichier)
 //   public/videos/portfolio/<slug>/   vidéo d'ouverture, seulement si les sources ont un dossier video/
 //
 // Images (WebP, métadonnées retirées : sharp n'en écrit aucune sans withMetadata()) :
@@ -58,7 +61,7 @@
 // Prérequis : sharp (devDependency) et pdftoppm (poppler-utils).
 
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -409,6 +412,36 @@ async function video(src, slug) {
   else console.warn('  ! aucune affiche <slug>_hero_poster.jpg dans video/');
 }
 
+// Logo SVG du carrousel (champ « carrousel.logoSvg » de la fiche) : copie nettoyée, intégrée en
+// ligne par /portfolio/ à la place du nom. Prologue XML, width/height, role et aria-label retirés
+// (le titre de la diapositive porte déjà le nom) ; un SVG avec script, gestionnaire d'événement,
+// lien externe ou <foreignObject> est refusé.
+function logoCarrousel(src, slug) {
+  const dir = path.join(ROOT, 'src', 'content', 'portfolio', slug);
+  const out = path.join(dir, 'logo-carrousel.svg');
+  const md = path.join(dir, 'index.md');
+  const source = existsSync(md) ? readFileSync(md, 'utf8').match(/^[ \t]+logoSvg:\s*['"]?([^'"\s]+\.svg)/m)?.[1] : undefined;
+  if (!source) {
+    rmSync(out, { force: true });
+    return;
+  }
+  const file = path.join(src, 'logo', source);
+  if (!existsSync(file)) throw new Error(`carrousel.logoSvg : logo/${source} introuvable`);
+  let svg = readFileSync(file, 'utf8');
+  if (/<script|\son[a-z]+\s*=|<foreignObject|(?:xlink:)?href\s*=\s*["'](?!#)/i.test(svg)) throw new Error(`carrousel.logoSvg : logo/${source} contient du script ou un lien externe`);
+  svg = svg
+    .replace(/<\?xml[^>]*\?>/g, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<svg\b[^>]*>/, (tag) =>
+      tag
+        .replace(/\s(?:width|height|role|aria-label)="[^"]*"/g, '')
+        .replace(/>$/, ' aria-hidden="true" focusable="false">'),
+    )
+    .trim();
+  writeFileSync(out, `${svg}\n`);
+  console.log('  ✓', path.relative(ROOT, out));
+}
+
 function profil(src, slug) {
   const f = list(path.join(src, 'reseaux'), /_profil\.txt$/i)[0];
   if (!f) return;
@@ -433,6 +466,7 @@ async function run(slug) {
   fonts(src, slug);
   await video(src, slug);
   profil(src, slug);
+  logoCarrousel(src, slug);
 }
 
 const slugs = process.argv.slice(2).length

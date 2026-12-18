@@ -12,7 +12,7 @@ import Laptop from '../../components/portfolio/Laptop.astro';
 import Phone from '../../components/portfolio/Phone.astro';
 import Protect from '../../components/portfolio/Protect.astro';
 import RoundCtrl from '../../components/portfolio/RoundCtrl.astro';
-import { SECTEURS, SIZES, fontFaces, fontFamily, getProjets, img, logoCss, logoParts, projetHref, secteurLabel } from '../../data/portfolio';
+import { SECTEURS, SIZES, fontFaces, fontFamily, getProjets, img, logoCss, logoParts, logoSvg, projetHref, secteurLabel } from '../../data/portfolio';
 import { NB } from '../../utils/typo';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -22,6 +22,10 @@ const PAGE_URL = `${SITE_URL}/portfolio/`;
 const OG_IMAGE = '/images/og-image.jpg';
 
 const projets = await getProjets();
+// Logos SVG du carrousel (champ « carrousel.logoSvg »), intégrés en ligne à la place du nom
+const logosSvg: Record<string, string> = Object.fromEntries(
+  await Promise.all(projets.filter((p) => p.carrousel.logoSvg).map(async (p) => [p.slug, await logoSvg(p.slug)])),
+);
 
 // Compteurs des filtres
 const counts = Object.fromEntries(SECTEURS.map((s) => [s.key, projets.filter((p) => p.secteur === s.key).length]));
@@ -108,9 +112,13 @@ const jsonLd = [
                     <span class="pf-pill pf-pill--fill">{secteurLabel(p.secteur)}</span>
                     {p.concept && <span class="pf-pill pf-pill--line">Projet concept</span>}
                   </div>
-                  <h3 class="pf-slide__name" style={logoCss(p)} aria-label={p.nom}>
-                    {parts.before}{parts.letter && <span style={`color:${parts.color}`}>{parts.letter}</span>}{parts.after}
-                  </h3>
+                  {logosSvg[p.slug] ? (
+                    <h3 class="pf-slide__name pf-slide__name--logo" aria-label={p.nom} set:html={logosSvg[p.slug]} />
+                  ) : (
+                    <h3 class="pf-slide__name" style={logoCss(p)} aria-label={p.nom}>
+                      {parts.before}{parts.letter && <span style={`color:${parts.color}`}>{parts.letter}</span>}{parts.after}
+                    </h3>
+                  )}
                   <p
                     class="pf-slide__sig"
                     style={p.carrousel.signaturePolice ? `font-family:'${fontFamily(p.slug, p.carrousel.signaturePolice.fichier)}',var(--font-body);font-weight:${p.carrousel.signaturePolice.graisse}` : undefined}
@@ -401,6 +409,15 @@ const jsonLd = [
 
   @media (min-width: 600px) {
     .pf-slide__name { font-size: calc(80px * var(--pf-name-scale, 1)); }
+  }
+
+  /* Nom dessiné par le logo SVG de la marque (champ « logoSvg ») : même hauteur de lettres que
+     les noms écrits en texte, sans dépasser la colonne */
+  .pf-slide__name--logo :global(svg) {
+    display: block;
+    width: auto;
+    height: 1.05em;
+    max-width: 100%;
   }
 
   .pf-slide__sig {

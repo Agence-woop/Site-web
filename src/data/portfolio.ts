@@ -63,7 +63,8 @@ export function fontFaces(projets: Projet[], { carrouselOnly = false } = {}): st
   const seen = new Set<string>();
   const rules: string[] = [];
   for (const p of projets) {
-    const l = p.carrousel.logoStyle;
+    // Nom dessiné par le logo SVG (champ « logoSvg ») : pas de police à charger pour le nom
+    const l = p.carrousel.logoStyle ?? {};
     const files: { fichier?: string; fichierExt?: string }[] = [l, { fichier: p.carrousel.signaturePolice?.fichier }];
     // 1re carte typo : le logo lui-même (champ « logo ») n'a pas de police à charger
     if (!carrouselOnly) files.push('fichier' in p.polices.titre ? p.polices.titre : {}, p.polices.texte);
@@ -81,9 +82,10 @@ export function fontFaces(projets: Projet[], { carrouselOnly = false } = {}): st
   return rules.join('\n');
 }
 
-/** Styles en ligne du nom du projet, dessiné comme son logo */
-export function logoCss(p: Projet): string {
+/** Styles en ligne du nom du projet, dessiné comme son logo (aucun si le nom est le logo SVG) */
+export function logoCss(p: Projet): string | undefined {
   const l = p.carrousel.logoStyle;
+  if (!l) return undefined;
   return [
     `font-family:'${fontFamily(p.slug, l.fichier)}',var(--font-body)`,
     `font-weight:${l.graisse}`,
@@ -97,10 +99,27 @@ export function logoCss(p: Projet): string {
 /** Nom du logo découpé : la lettre en couleur (1re occurrence) isolée */
 export function logoParts(p: Projet): { before: string; letter?: string; after: string; color?: string } {
   const l = p.carrousel.logoStyle;
+  if (!l) return { before: p.nom, after: '' };
   if (!l.lettre) return { before: l.texte, after: '' };
   const i = l.texte.indexOf(l.lettre.caractere);
   if (i < 0) return { before: l.texte, after: '' };
   return { before: l.texte.slice(0, i), letter: l.texte[i], after: l.texte.slice(i + 1), color: l.lettre.couleur };
+}
+
+/**
+ * Logo SVG du carrousel (champ « carrousel.logoSvg »), à intégrer en ligne : la copie nettoyée
+ * écrite par scripts/portfolio-images.mjs dans src/content/portfolio/<slug>/logo-carrousel.svg
+ * (jamais servie comme fichier). Lue au build ; le build échoue si le script n'a pas été lancé.
+ */
+export async function logoSvg(slug: string): Promise<string> {
+  const { readFile } = await import('node:fs/promises');
+  const { join } = await import('node:path');
+  const file = join(process.cwd(), 'src', 'content', 'portfolio', slug, 'logo-carrousel.svg');
+  try {
+    return (await readFile(file, 'utf8')).trim();
+  } catch {
+    throw new Error(`${slug} : logo-carrousel.svg introuvable, lancer node scripts/portfolio-images.mjs ${slug}`);
+  }
 }
 
 /** Largeur et hauteur réelles d'une image du projet (lues au build, pour width et height) */
