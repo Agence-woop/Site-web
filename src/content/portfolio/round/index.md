@@ -2,7 +2,7 @@
 # Identité
 nom: Round
 slug: round
-ordre: 9
+ordre: 10
 secteur: bien-etre
 concept: true
 

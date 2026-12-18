@@ -63,6 +63,9 @@ node scripts/portfolio-images.mjs <slug>
   licences. Sans fiche, toutes les polices de `site/fonts/` sont copiées : relancer le script après
   l'étape 3 pour ne garder que celles qui servent ;
 - `src/content/portfolio/<slug>/profil.txt` : la copie du profil Instagram ;
+- `src/content/portfolio/<slug>/logo-carrousel.svg` (seulement si la fiche a un champ
+  `carrousel.logoSvg`, voir l'étape 3) : copie nettoyée du logo SVG, intégrée en ligne dans le
+  carrousel ; elle n'est jamais servie comme fichier ;
 - `public/videos/portfolio/<slug>/` (seulement s'il y a un dossier `video/`) : `hero-desktop.mp4`,
   `hero-mobile.mp4` (copiés sans réencodage) et `hero-affiche.webp` (1440 px de large).
 
@@ -108,6 +111,11 @@ Points d'attention :
   script au centre d'une carte 16:10 de sa couleur (`fond`), dans l'ordre principal, inversé,
   monogramme. Vérifier que chaque logo est lisible sur son fond (principal sur clair, inversé sur
   foncé). Exemple : `denoue/index.md`.
+- `carrousel.logoSvg` (facultatif, à la place de `logoStyle`) : nom d'un logo SVG de `logo/`,
+  affiché dans le carrousel à la place du nom écrit en texte (même hauteur de lettres). Prendre la
+  version lisible sur `carrousel.fond` (p. ex. le logo inversé sur un fond foncé). Le script en
+  écrit une copie nettoyée (sans prologue, dimensions ni script) et refuse un SVG avec script ou
+  lien externe ; relancer le script après avoir écrit la fiche. Exemple : `atout-rh/index.md`.
 - `carrousel.logoStyle.taille` (facultatif, 1 par défaut) : échelle du nom dans le carrousel, à
   baisser seulement si un mot, avec son espacement, ne tient pas dans la colonne de texte (le nom
   serait coupé au milieu d'un mot). Vérifier jusqu'à 360 px de large. Exemple : `lumen/index.md`.
