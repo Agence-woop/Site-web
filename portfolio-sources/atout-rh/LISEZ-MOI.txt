@@ -1,0 +1,21 @@
+Atout RH — recrutement et solutions RH, Montréal · Identité de marque 2027 (Agence WOOP)
+=========================================================================================
+
+site/          le site complet : ouvrir site/index.html (desktop et mobile)
+captures/      captures desktop et mobile (accueil et page complète)
+reseaux/       6 posts Instagram 4:5 (01 = le plus récent), 2 stories 9:16,
+               avatar 320 px, atout-rh_profil.txt (bio, à la une, ordre du fil)
+charte/        charte graphique PDF (6 pages)
+logo/          logo principal, inversé, mot seul, sur bordeaux et le point (avatar) — SVG + PNG transparent
+presentation/  couverture de l'étude de cas, planche logo, profil Instagram, pages de la charte en PNG
+
+Positionnement : agence de recrutement pour les postes clés (cadres et professionnels), évaluation
+et conseil RH. Trois finalistes en cinq semaines, garantie de douze mois.
+Logo : mot-symbole typographique en DM Sans. Le « o » d'atout devient un point plein bordeaux,
+« rh » en graisse légère. Le point seul sert d'avatar, de favicon et de puce.
+Ton : clair, chaleureux, professionnel. Titres en graisse légère, formes arrondies, boutons pilule,
+grandes photos en situation, portrait clé cadré en cercle.
+Couleurs : encre #121417 · bordeaux #6B1E2E · rosé #C77B8A · brume #ECEEF0 · papier #F2F3F5 · ardoise #4F5560
+Police : DM Sans (licence OFL), dans site/fonts.
+Marque fictive : adresse, téléphone, chiffres, salaires, témoignage, équipe et logos clients inventés.
+Photos : Envato Elements (licence de l'agence).
