@@ -56,7 +56,8 @@
 //
 // Polices : lues dans site/fonts/ (ou polices/ s'il n'y a pas de site/fonts/). Si src/content/portfolio/<slug>/index.md existe, seuls les fichiers qu'il cite
 // (champs « fichier: » et « fichierExt: ») sont copiés ; sinon, toutes les polices de site/fonts/. Les fichiers de
-// licence (*.txt) sont toujours copiés.
+// licence (*.txt) sont toujours copiés. Un fichier cité « <autre-slug>/<fichier> » est déjà servi par
+// un autre projet : il est réutilisé, pas copié.
 //
 // Prérequis : sharp (devDependency) et pdftoppm (poppler-utils).
 
@@ -360,7 +361,13 @@ function fonts(src, slug) {
   if (existsSync(md)) {
     const cited = new Set([...readFileSync(md, 'utf8').matchAll(/fichier(?:Ext)?:\s*['"]?([^'"\s,}]+)/g)].map((m) => m[1]));
     wanted = all.filter((f) => cited.has(f));
-    const missing = [...cited].filter((f) => !all.includes(f));
+    // « <autre-slug>/<fichier> » : police déjà servie par un autre projet, réutilisée sans copie
+    const shared = [...cited].filter((f) => f.includes('/'));
+    for (const f of shared) {
+      if (!existsSync(path.join(ROOT, 'public', 'fonts', 'portfolio', f))) throw new Error(`police réutilisée introuvable : public/fonts/portfolio/${f}`);
+      console.log('  · police réutilisée, non copiée :', f);
+    }
+    const missing = [...cited].filter((f) => !f.includes('/') && !all.includes(f));
     if (missing.length) console.warn(`  ! polices citées mais absentes de ${path.relative(src, dir)}/ : ${missing.join(', ')}`);
   }
   for (const f of [...wanted, ...list(dir, /\.txt$/i)]) {

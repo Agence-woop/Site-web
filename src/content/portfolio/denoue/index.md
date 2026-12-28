@@ -2,7 +2,7 @@
 # Identité
 nom: Dénoue
 slug: denoue
-ordre: 2
+ordre: 3
 secteur: medico-esthetique
 concept: true
 

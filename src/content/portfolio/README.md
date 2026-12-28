@@ -107,6 +107,10 @@ Points d'attention :
 - `fichierExt` (facultatif, à côté de `fichier`) : 2e fichier d'une police découpée en sous-ensembles
   (p. ex. `gloock-latin-ext-400-normal.woff2`) ; il est déclaré avec `unicode-range` et n'est
   téléchargé que si la page affiche un caractère latin étendu. Exemple : `denoue/index.md`.
+- Police déjà servie par un autre projet : écrire `<autre-slug>/<fichier>` au lieu du nom seul (p. ex.
+  `anthea/geist-latin-wght-normal.woff2`) dans n'importe quel champ `fichier` ou `fichierExt`. Le
+  fichier de `public/fonts/portfolio/<autre-slug>/` est réutilisé, pas copié ; ne pas le retirer de
+  la fiche de l'autre projet. Exemple : `amplitude/index.md`.
 - `logosCartes` (facultatif) : 3 logos PNG transparents de `logo/` (`source`), chacun posé par le
   script au centre d'une carte 16:10 de sa couleur (`fond`), dans l'ordre principal, inversé,
   monogramme. Vérifier que chaque logo est lisible sur son fond (principal sur clair, inversé sur
@@ -119,6 +123,9 @@ Points d'attention :
 - `carrousel.logoStyle.taille` (facultatif, 1 par défaut) : échelle du nom dans le carrousel, à
   baisser seulement si un mot, avec son espacement, ne tient pas dans la colonne de texte (le nom
   serait coupé au milieu d'un mot). Vérifier jusqu'à 360 px de large. Exemple : `lumen/index.md`.
+- `titreTaille` (facultatif, 1 par défaut) : échelle du nom en titre de la page projet, à baisser
+  seulement si un mot ne tient pas dans la colonne (il serait coupé). Vérifier à 320, 960 et 1280 px
+  de large, où la colonne est la plus étroite pour la taille du titre. Exemple : `amplitude/index.md`.
 - `polices.titre.logo` (à la place de `nom`, `phrase` et `fichier`) : pour un logo sans police (lettrage
   vectorisé), la 1re carte typo montre le logo lui-même. `logo: { source: <fichier SVG ou PNG de
   logo/>, fond: <couleur de la carte> }`, avec `role` (p. ex. « Logo ») et `mention` (p. ex.

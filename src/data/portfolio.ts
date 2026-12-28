@@ -73,8 +73,9 @@ export function fontFaces(projets: Projet[], { carrouselOnly = false } = {}): st
       const family = fontFamily(p.slug, f);
       if (seen.has(family)) continue;
       seen.add(family);
+      // « <autre-slug>/<fichier> » : fichier déjà servi par un autre projet, réutilisé tel quel
       const face = (file: string, range?: string) =>
-        `@font-face{font-family:'${family}';src:url('${base}/fonts/portfolio/${p.slug}/${file}') format('${FORMATS[file.split('.').pop()!.toLowerCase()]}');font-weight:1 1000;font-stretch:50% 200%;font-style:normal;font-display:swap${range ? `;unicode-range:${range}` : ''}}`;
+        `@font-face{font-family:'${family}';src:url('${base}/fonts/portfolio/${file.includes('/') ? file : `${p.slug}/${file}`}') format('${FORMATS[file.split('.').pop()!.toLowerCase()]}');font-weight:1 1000;font-stretch:50% 200%;font-style:normal;font-display:swap${range ? `;unicode-range:${range}` : ''}}`;
       if (fichierExt) rules.push(face(fichierExt, LATIN_EXT), face(f, LATIN));
       else rules.push(face(f));
     }
