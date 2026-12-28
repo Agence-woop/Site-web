@@ -1,0 +1,25 @@
+Amplitude — physiothérapie et réadaptation sportive, Québec · Identité de marque 2027 (Agence WOOP)
+=================================================================================================
+
+site/          le site complet : ouvrir site/index.html (desktop et mobile)
+captures/      captures desktop et mobile (accueil, services, réservation, page complète)
+reseaux/       6 posts Instagram 4:5 (01 = le plus récent), 2 stories 9:16,
+               avatar 320 px, amplitude_profil.txt (bio, à la une, ordre du fil)
+charte/        charte graphique PDF (6 pages)
+logo/          logo principal, inversé, sans mention, sur bleu, monogramme « a » (SVG + PNG transparent)
+presentation/  couverture de l'étude de cas, planche logo, profil Instagram, pages de la charte en PNG
+
+Pourquoi ce projet : le portfolio WOOP n'avait encore ni physiothérapie ni réadaptation sportive,
+alors que c'est un des secteurs annoncés sur le site de l'agence.
+Positionnement : clinique de physio à Québec (Saint-Roch). Évaluation complète, plan chiffré,
+prix affichés, sans prescription, réservation en ligne.
+Idée : l'amplitude articulaire se mesure en degrés. Le logo est un mot-symbole seul (Funnel Display)
+avec la mention « physiothérapie | réadaptation sportive » en Geist Mono. Les couleurs viennent de la bande de kinésio (rose et bleu), en touches
+sur une base encre et brume. Les progrès se montrent comme dans une appli : cartes de suivi, courbes, degrés.
+Couleurs : encre #101314 · bleu kinésio #19A7E6 · rose kinésio #FF5C8A · brume #F2F3F3 · bleu pâle #DDF2FC · rose pâle #FFE3EB
+Polices : Funnel Display (titres, chiffres), Geist (texte) et Geist Mono (mesures), licences OFL, dans site/fonts.
+Marque fictive : adresse, téléphone, prix, témoignage et équipe inventés (numéros masqués).
+Photo du hero et de la couverture : Envato (licence Agence WOOP), blouse recolorée en bleu de la marque, t-shirt du patient en noir.
+Autres photos : Unsplash (licence Unsplash, usage commercial autorisé), IDs :
+photo-1739776073455, photo-1758875569256, photo-1717500251688, photo-1709880754472,
+photo-1706353399656, photo-1649751361457, photo-1706806594828
