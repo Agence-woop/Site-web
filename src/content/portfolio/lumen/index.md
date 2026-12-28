@@ -2,7 +2,7 @@
 # Identité
 nom: Clinique Lumen
 slug: lumen
-ordre: 1
+ordre: 2
 secteur: sante
 concept: true
 

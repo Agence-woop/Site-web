@@ -599,6 +599,17 @@ const jsonLd = [
     to { clip-path: inset(0 0 0 0); }
   }
 
+  /* Téléphone : avec 11 points, la rangée (400 px) dépassait l'écran. Les points passent sur leur
+     propre ligne, les chevrons et la pause dessous ; les cibles de 24 px sont conservées. */
+  @media (max-width: 439px) {
+    .pf-car__nav { flex-wrap: wrap; }
+    .pf-dots {
+      order: -1;
+      flex: 0 0 100%;
+      justify-content: center;
+    }
+  }
+
   /* ===== FILTRES ===== */
   .pf-chips {
     display: flex;

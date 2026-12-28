@@ -2,7 +2,7 @@
 # Identité
 nom: Atout RH
 slug: atout-rh
-ordre: 3
+ordre: 4
 secteur: rh
 concept: true
 

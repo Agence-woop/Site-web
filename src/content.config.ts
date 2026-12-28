@@ -36,8 +36,9 @@ const couleur = () => z.string().regex(/^(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\))$/, '
 const fichierVideo = () => z.string().regex(/^[\w.-]+\.(mp4|webm)$/, 'nom de fichier vidéo (mp4, webm)');
 const fichierImage = () => z.string().regex(/^[\w.-]+\.(webp|avif|jpe?g|png)$/, "nom de fichier d'image (webp, avif, jpg, png)");
 // Une police de la marque : famille affichée, fichier dans public/fonts/portfolio/<slug>/, graisse
-// et largeur (font-stretch, en %) à utiliser.
-const fichierPolice = () => z.string().regex(/^[\w.-]+\.(woff2?|ttf|otf)$/, 'nom de fichier de police (woff2, woff, ttf, otf)');
+// et largeur (font-stretch, en %) à utiliser. « <autre-slug>/<fichier> » réutilise le fichier déjà
+// servi par un autre projet, sans le dupliquer (p. ex. « anthea/geist-latin-wght-normal.woff2 »).
+const fichierPolice = () => z.string().regex(/^([a-z0-9-]+\/)?[\w.-]+\.(woff2?|ttf|otf)$/, 'nom de fichier de police (woff2, woff, ttf, otf), précédé au besoin du slug du projet qui le sert déjà');
 
 const portfolio = defineCollection({
   loader: glob({ pattern: '*/index.md', base: './src/content/portfolio' }),
@@ -51,6 +52,10 @@ const portfolio = defineCollection({
     secteur: z.enum(['sante', 'medico-esthetique', 'bien-etre', 'rh', 'autre']),
     /** Affiche le badge « Projet concept » */
     concept: z.boolean().default(false),
+
+    /** Échelle du nom en titre de la page projet (1 = taille normale) : à baisser seulement si un mot
+        ne tient pas dans la colonne et se coupe (p. ex. « AMPLITUDE ») */
+    titreTaille: z.number().min(0.3).max(1).default(1),
 
     // Textes du projet
     accroche: texte(),

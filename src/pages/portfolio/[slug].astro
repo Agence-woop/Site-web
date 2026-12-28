@@ -173,7 +173,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
             <HeroPill label={secteur} />
             {p.concept && <p class="pj-pill-line">Projet concept</p>}
           </div>
-          <h1 class="pj-h1">{p.nom}</h1>
+          <h1 class="pj-h1" style={p.titreTaille !== 1 ? `--pj-h1-scale:${p.titreTaille}` : undefined}>{p.nom}</h1>
           <p class="pj-accroche">{p.accroche}</p>
         </div>
         <div class="pj-hero__defi">
@@ -626,7 +626,8 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
     margin-top: 24px;
     font-family: var(--font-display);
     font-weight: normal;
-    font-size: 64px;
+    /* --pj-h1-scale : champ « titreTaille » de la fiche (1 par défaut) */
+    font-size: calc(64px * var(--pj-h1-scale, 1));
     line-height: 0.95;
     text-transform: uppercase;
     color: var(--text-primary);
@@ -634,11 +635,11 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
   }
 
   @media (min-width: 600px) {
-    .pj-h1 { font-size: 96px; }
+    .pj-h1 { font-size: calc(96px * var(--pj-h1-scale, 1)); }
   }
 
   @media (min-width: 1280px) {
-    .pj-h1 { font-size: 120px; }
+    .pj-h1 { font-size: calc(120px * var(--pj-h1-scale, 1)); }
   }
 
   .pj-accroche {

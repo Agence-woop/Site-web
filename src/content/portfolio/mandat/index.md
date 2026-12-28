@@ -2,7 +2,7 @@
 # Identité
 nom: Mandat
 slug: mandat
-ordre: 6
+ordre: 7
 secteur: rh
 concept: true
 
