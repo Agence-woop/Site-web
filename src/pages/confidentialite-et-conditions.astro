@@ -1,9 +1,55 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import LegalTable from '../components/LegalTable.astro';
+
+// Tableaux de la politique : une entrée de rows par ligne, dans l'ordre des colonnes
+const renseignements = {
+  columns: ['Situation', 'Renseignements'],
+  rows: [
+    ['Vous remplissez le formulaire de contact', 'Nom, courriel, message et, si vous les donnez, téléphone, nom et type de votre structure, personne à qui vous voulez parler'],
+    ['Vous faites notre test de visibilité', 'Prénom, courriel, vos réponses et votre score et, si vous les donnez, entreprise et téléphone'],
+    ['Vous êtes client ou en discussion avec nous', 'Coordonnées de travail, comptes rendus de rencontres, ententes, factures et paiements'],
+    ['Nous vous écrivons ou vous appelons pour présenter nos services', 'Nom, fonction et coordonnées de travail, trouvés sur le site de votre entreprise, sur LinkedIn ou dans une autre source publique'],
+    ['Vous visitez le site', "Adresse IP, type d'appareil et, si vous l'acceptez, pages vues, ville approximative et provenance de la visite"],
+  ],
+};
+
+const fournisseurs = {
+  columns: ['Fournisseur', 'Rôle', 'Où les données peuvent être traitées'],
+  rows: [
+    ['Hostinger', 'Hébergement de notre application de gestion des clients', 'France (serveur) et Lituanie (sauvegardes)'],
+    ['Google Workspace', 'Courriels, agenda, documents et notes de rencontre', "Stockage en Europe, traitement possible dans d'autres pays"],
+    ['Formspree', 'Réception des formulaires du site', 'États-Unis'],
+    ['GitHub', 'Hébergement du site web', 'États-Unis'],
+    ['Google Analytics et Google Ads', 'Statistiques et publicité', 'États-Unis et autres pays'],
+    ['Meta et LinkedIn', "Mesure de la publicité, si vous l'acceptez", 'États-Unis et autres pays'],
+    ['CookieYes', 'Gestion de vos choix de témoins', 'Union européenne (entreprise du Royaume-Uni)'],
+  ],
+};
+
+const durees = {
+  columns: ['Renseignements', 'Durée'],
+  rows: [
+    ['Demande ou discussion sans suite', '2 ans après le dernier échange'],
+    ["Coordonnées et notes d'un ancien client", '3 ans après la fin du mandat'],
+    ['Résumés de rencontres faits par Gemini', '2 ans'],
+    ['Factures et ententes signées', "Tant qu'Agence WOOP existe, puis 6 ans après sa fermeture"],
+    ['Statistiques de visite', "2 mois pour le détail des visites, 14 mois après votre dernière visite pour l'identifiant du visiteur"],
+  ],
+};
+
+const temoins = {
+  columns: ['Catégorie', 'À quoi ils servent', 'Sans votre accord'],
+  rows: [
+    ['Nécessaires', 'Faire fonctionner le site et retenir vos choix', 'Toujours actifs'],
+    ['Statistiques', 'Google Analytics compte les visites et les pages vues', 'Aucun témoin. Google reçoit des signaux limités, sans identifiant'],
+    ['Publicité', 'Google Ads, Meta et LinkedIn mesurent nos campagnes et peuvent vous montrer nos annonces', "Meta et LinkedIn ne sont pas chargés. Google Ads n'enregistre aucun témoin"],
+  ],
+};
 ---
 <Layout
   title="WOOP — Politique de confidentialité & Conditions d'utilisation"
-  description="Politique de confidentialité de l'Agence WOOP, conforme à la Loi 25 du Québec. Découvrez comment nous protégeons vos données personnelles."
+  description="Quels renseignements personnels Agence WOOP recueille, pourquoi, où ils sont gardés et comment exercer vos droits. Conditions d'utilisation du site."
   ogImage="/images/og-image.jpg"
 >
 
@@ -15,7 +61,7 @@ import Layout from '../layouts/Layout.astro';
         <span class="legal-hero__line">Politique de confidentialit&eacute;</span>
         <span class="gradient-accent">& Conditions d'utilisation</span>
       </h1>
-      <p class="legal-hero__subtitle">Derni&egrave;re mise &agrave; jour&nbsp;: 27 f&eacute;vrier 2025</p>
+      <p class="legal-hero__subtitle">Derni&egrave;re mise &agrave; jour&nbsp;: 1er janvier 2027</p>
     </div>
   </section>
 
@@ -23,87 +69,141 @@ import Layout from '../layouts/Layout.astro';
   <section class="legal-content">
     <div class="container">
       <p class="legal-intro">
-        Chez Agence WOOP, nous accordons une grande importance &agrave; la protection de vos renseignements personnels. Cette politique de confidentialit&eacute; et conditions d'utilisation explique quelles donn&eacute;es nous collectons, comment nous les utilisons et quels sont vos droits en vertu de la Loi 25 au Qu&eacute;bec.
+        Cette page explique quels renseignements personnels Agence WOOP recueille, pourquoi, où ils sont gardés et comment exercer vos droits. Elle s'applique au site agence-woop.ca et à nos échanges avec nos clients, nos prospects et nos partenaires.
       </p>
 
-      <article class="legal-section">
-        <h2 class="legal-section__title"><span class="legal-section__num">01</span>Collecte des renseignements personnels</h2>
-        <p>Nous recueillons certaines informations lorsque vous&nbsp;:</p>
-        <ul class="legal-list">
-          <li>Naviguez sur notre site web</li>
-          <li>Remplissez un formulaire de contact</li>
-          <li>Vous abonnez &agrave; notre infolettre</li>
-          <li>Interagissez avec nous via les r&eacute;seaux sociaux</li>
-        </ul>
-        <p>Les renseignements collect&eacute;s peuvent inclure&nbsp;:</p>
-        <ul class="legal-list">
-          <li>Votre nom et pr&eacute;nom</li>
-          <li>Votre adresse courriel</li>
-          <li>Votre num&eacute;ro de t&eacute;l&eacute;phone</li>
-          <li>Votre entreprise (le cas &eacute;ch&eacute;ant)</li>
-          <li>Donn&eacute;es de navigation et cookies</li>
-        </ul>
-      </article>
+      <section class="legal-part" id="politique" aria-labelledby="politique-titre">
+        <h2 class="legal-part__title" id="politique-titre">Politique de confidentialité</h2>
 
-      <article class="legal-section">
-        <h2 class="legal-section__title"><span class="legal-section__num">02</span>Utilisation des renseignements personnels</h2>
-        <p>Nous utilisons vos renseignements personnels pour&nbsp;:</p>
-        <ul class="legal-list">
-          <li>Fournir nos services (r&eacute;ponses aux demandes, envoi d'informations, suivi des projets)</li>
-          <li>Optimiser votre exp&eacute;rience sur notre site web</li>
-          <li>Am&eacute;liorer nos strat&eacute;gies marketing via des analyses et statistiques</li>
-          <li>Respecter nos obligations l&eacute;gales</li>
-        </ul>
-        <p>Nous ne vendons ni ne partageons vos donn&eacute;es avec des tiers &agrave; des fins commerciales.</p>
-      </article>
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">01</span>Responsable de la protection des renseignements personnels</h3>
+          <p>Gauthier Figueres, cofondateur, est responsable de la protection des renseignements personnels chez Agence WOOP.</p>
+          <ul class="legal-list legal-list--plain">
+            <li>Courriel&nbsp;: <a href="mailto:contact@agence-woop.ca" class="legal-link">contact@agence-woop.ca</a></li>
+            <li>Téléphone&nbsp;: <a href="tel:+14388152295" class="legal-link legal-link--tel">438 815-2295</a></li>
+          </ul>
+        </article>
 
-      <article class="legal-section">
-        <h2 class="legal-section__title"><span class="legal-section__num">03</span>Consentement et droits des utilisateurs</h2>
-        <p>En nous fournissant vos informations, vous acceptez leur utilisation conform&eacute;ment &agrave; cette politique. Conform&eacute;ment &agrave; la Loi 25, vous disposez des droits suivants&nbsp;:</p>
-        <ul class="legal-list">
-          <li><strong>Acc&egrave;s &agrave; vos renseignements&nbsp;:</strong> Vous pouvez demander quelles informations nous d&eacute;tenons sur vous.</li>
-          <li><strong>Rectification&nbsp;:</strong> Vous pouvez corriger ou faire mettre &agrave; jour vos donn&eacute;es.</li>
-          <li><strong>Retrait du consentement&nbsp;:</strong> Vous pouvez refuser ou retirer votre consentement &agrave; tout moment en nous contactant.</li>
-          <li><strong>Suppression de vos donn&eacute;es&nbsp;:</strong> Vous pouvez demander leur suppression sauf en cas d'obligation l&eacute;gale.</li>
-        </ul>
-        <p>Pour exercer ces droits, contactez-nous &agrave; <a href="mailto:contact@agence-woop.ca" class="legal-link">contact@agence-woop.ca</a>. Nous traiterons votre demande dans un d&eacute;lai maximal de 30 jours.</p>
-      </article>
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">02</span>Les renseignements que nous recueillons</h3>
+          <LegalTable label="Les renseignements que nous recueillons" {...renseignements} />
+          <p>Nous ne demandons aucun renseignement de santé. Si vous représentez une clinique ou un cabinet, ne nous envoyez pas de renseignements sur vos patients ou vos candidats par ces formulaires.</p>
+        </article>
 
-      <article class="legal-section">
-        <h2 class="legal-section__title"><span class="legal-section__num">04</span>S&eacute;curit&eacute; des donn&eacute;es</h2>
-        <p>Nous mettons en place des mesures de s&eacute;curit&eacute; rigoureuses pour prot&eacute;ger vos donn&eacute;es contre tout acc&egrave;s non autoris&eacute;, perte ou modification.</p>
-      </article>
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">03</span>À quoi ils servent</h3>
+          <ul class="legal-list">
+            <li>Répondre à votre demande et préparer une proposition.</li>
+            <li>Réaliser nos mandats, planifier les rencontres et facturer.</li>
+            <li>Vous présenter nos services. Chaque fois, nous disons qui nous sommes, et vous pouvez demander que nous arrêtions.</li>
+            <li>Mesurer la fréquentation du site et l'efficacité de nos publicités, si vous l'acceptez.</li>
+            <li>Respecter nos obligations légales et fiscales.</li>
+          </ul>
+          <p>Nous ne vendons aucun renseignement personnel.</p>
+        </article>
 
-      <article class="legal-section">
-        <h2 class="legal-section__title"><span class="legal-section__num">05</span>H&eacute;bergement des donn&eacute;es</h2>
-        <p>Certains de nos services peuvent &ecirc;tre h&eacute;berg&eacute;s &agrave; l'ext&eacute;rieur du Qu&eacute;bec (par exemple Google Analytics, h&eacute;bergeur web). Dans ce cas, nous &eacute;valuons les risques li&eacute;s au transfert de donn&eacute;es et nous assurons qu'ils respectent les normes de protection applicables.</p>
-      </article>
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">04</span>Rencontres en ligne</h3>
+          <p>Pendant certaines rencontres sur Google Meet, l'outil Gemini prend des notes. Nous vous le disons au début, et vous pouvez refuser. Nous gardons le résumé et les prochaines étapes pour le suivi de votre projet.</p>
+        </article>
 
-      <article class="legal-section">
-        <h2 class="legal-section__title"><span class="legal-section__num">06</span>Responsable de la protection des renseignements personnels</h2>
-        <p>Conform&eacute;ment &agrave; la Loi 25, nous avons d&eacute;sign&eacute; un Responsable de la protection des renseignements personnels.</p>
-        <ul class="legal-list legal-list--plain">
-          <li><strong>Nom et titre&nbsp;:</strong> Gauthier Figueres</li>
-          <li><strong>Courriel&nbsp;:</strong> <a href="mailto:contact@agence-woop.ca" class="legal-link">contact@agence-woop.ca</a></li>
-          <li><strong>T&eacute;l&eacute;phone&nbsp;:</strong> <a href="tel:+14388152295" class="legal-link">(438) 815-2295</a></li>
-        </ul>
-      </article>
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">05</span>Qui y a accès</h3>
+          <p>Seules les personnes de l'équipe qui en ont besoin pour leur travail voient vos renseignements. Nos sous-traitants et notre comptable voient seulement ce qui concerne leur mandat.</p>
+          <p>Nous faisons aussi appel à ces fournisseurs&nbsp;:</p>
+          <LegalTable label="Nos fournisseurs" {...fournisseurs} />
+        </article>
 
-      <article class="legal-section">
-        <h2 class="legal-section__title"><span class="legal-section__num">07</span>Utilisation des cookies</h2>
-        <p>Notre site web utilise des cookies pour&nbsp;:</p>
-        <ul class="legal-list">
-          <li>Am&eacute;liorer votre exp&eacute;rience utilisateur</li>
-          <li>Analyser la performance de notre site</li>
-          <li>Personnaliser notre contenu et nos publicit&eacute;s</li>
-        </ul>
-        <p>Vous pouvez g&eacute;rer ou d&eacute;sactiver les cookies dans les param&egrave;tres de votre navigateur. Une banni&egrave;re de consentement vous permet d'accepter ou de refuser ces cookies lors de votre premi&egrave;re visite.</p>
-      </article>
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">06</span>Renseignements gardés à l'extérieur du Québec</h3>
+          <p>Comme le montre ce tableau, vos renseignements peuvent être gardés ou traités à l'extérieur du Québec. Les lois de ces pays s'appliquent alors, et elles peuvent permettre à leurs autorités d'y accéder dans certains cas.</p>
+        </article>
 
-      <article class="legal-section">
-        <h2 class="legal-section__title"><span class="legal-section__num">08</span>Modifications de la politique de confidentialit&eacute;</h2>
-        <p>Nous nous r&eacute;servons le droit de mettre &agrave; jour cette politique &agrave; tout moment. La derni&egrave;re version sera toujours disponible sur notre site.</p>
-      </article>
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">07</span>Combien de temps nous les gardons</h3>
+          <LegalTable label="Combien de temps nous les gardons" {...durees} />
+          <p>Après un effacement, une copie peut rester dans nos sauvegardes pendant quelques mois, le temps qu'elles soient remplacées.</p>
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">08</span>Comment nous les protégeons</h3>
+          <p>Les échanges avec notre site et notre application sont chiffrés. Chaque membre de l'équipe a son propre compte, avec des accès limités à son rôle. Nous gardons des sauvegardes et un registre des incidents.</p>
+          <p>Si un incident présentait un risque de préjudice sérieux pour vous, nous vous en aviserions rapidement, ainsi que la Commission d'accès à l'information.</p>
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">09</span>Témoins et outils de mesure</h3>
+          <p>Un témoin («&nbsp;cookie&nbsp;») est un petit fichier enregistré par votre navigateur. À votre première visite, un bandeau vous permet de choisir ceux que vous acceptez. Vous pouvez changer d'avis en tout temps avec le lien «&nbsp;<a href="#" class="legal-link cky-banner-element">Gérer les témoins</a>&nbsp;», au bas de chaque page.</p>
+          <LegalTable label="Témoins et outils de mesure" {...temoins} />
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">10</span>Vos droits</h3>
+          <p>Vous pouvez nous demander&nbsp;:</p>
+          <ul class="legal-list">
+            <li>si nous avons des renseignements sur vous, et d'en recevoir une copie&nbsp;;</li>
+            <li>de corriger un renseignement inexact ou incomplet&nbsp;;</li>
+            <li>de retirer votre consentement ou de ne plus vous contacter&nbsp;;</li>
+            <li>d'effacer vos renseignements, sauf ceux que la loi nous oblige à garder.</li>
+          </ul>
+          <p>Écrivez à <a href="mailto:contact@agence-woop.ca" class="legal-link">contact@agence-woop.ca</a>. Gauthier Figueres vous répond par écrit dans les 30 jours. Il peut vous demander de confirmer votre identité.</p>
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">11</span>Plainte</h3>
+          <p>Si vous n'êtes pas satisfait de la façon dont nous traitons vos renseignements, écrivez d'abord à notre responsable. Vous pouvez aussi vous adresser à la Commission d'accès à l'information du Québec&nbsp;: <a href="https://www.cai.gouv.qc.ca" target="_blank" rel="noopener" class="legal-link">cai.gouv.qc.ca</a>.</p>
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">12</span>Changements</h3>
+          <p>Nous mettons cette page à jour quand nos outils ou nos façons de faire changent. La date en haut indique la dernière version.</p>
+        </article>
+      </section>
+
+      <section class="legal-part" id="conditions" aria-labelledby="conditions-titre">
+        <h2 class="legal-part__title" id="conditions-titre">Conditions d'utilisation</h2>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">01</span>Le site</h3>
+          <p>Le site agence-woop.ca est exploité par Agence WOOP, à Montréal. Il présente nos services, nos réalisations et des articles. En l'utilisant, vous acceptez ces conditions.</p>
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">02</span>Le contenu</h3>
+          <p>Les textes, les images, les logos et le code du site appartiennent à Agence WOOP ou aux personnes qui nous ont permis de les utiliser. Vous pouvez partager un lien vers nos pages ou citer un court extrait en nommant la source. Toute autre reproduction demande notre accord écrit.</p>
+          <p>Les marques de nos clients leur appartiennent. Certains projets du portfolio présentent des marques fictives, créées pour montrer notre travail.</p>
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">03</span>Les articles et le test de visibilité</h3>
+          <p>Nos articles donnent de l'information générale. Le score du test de visibilité est une estimation faite à partir de vos réponses. Ni l'un ni l'autre ne remplace une analyse de votre situation ou l'avis d'un professionnel, par exemple d'un avocat ou de votre ordre.</p>
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">04</span>Les services et les prix</h3>
+          <p>Le site ne constitue pas une offre de services ferme. Nos services commencent après la signature d'une entente, et c'est cette entente qui fixe les prix, les délais et les responsabilités de chacun.</p>
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">05</span>Les liens vers d'autres sites</h3>
+          <p>Certaines pages mènent à des sites que nous ne gérons pas. Leur contenu et leur politique de confidentialité relèvent de leurs propriétaires.</p>
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">06</span>La disponibilité</h3>
+          <p>Nous tenons le site à jour de notre mieux, mais il peut contenir une erreur ou être indisponible par moments. Dans les limites permises par la loi, Agence WOOP n'est pas responsable des dommages causés par l'utilisation du site.</p>
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">07</span>Le droit applicable</h3>
+          <p>Ces conditions suivent les lois du Québec et les lois du Canada qui s'y appliquent. Un litige relève des tribunaux du Québec, dans le district de Montréal.</p>
+        </article>
+
+        <article class="legal-section">
+          <h3 class="legal-section__title"><span class="legal-section__num">08</span>Nous joindre</h3>
+          <p>Écrivez à <a href="mailto:contact@agence-woop.ca" class="legal-link">contact@agence-woop.ca</a> ou appelez au <a href="tel:+14388152295" class="legal-link legal-link--tel">438 815-2295</a>.</p>
+        </article>
+      </section>
     </div>
   </section>
 
@@ -192,6 +292,36 @@ import Layout from '../layouts/Layout.astro';
 
   @media (min-width: 1024px) {
     .legal-intro { font-size: 18px; }
+  }
+
+  /* Deux parties : politique, puis conditions. La marge entre elles remplace celle que
+     .legal-section:last-child retire à la dernière section de la politique. */
+  .legal-part {
+    /* En-tête fixe : le titre reste visible quand on arrive par l'ancre */
+    scroll-margin-top: 112px;
+  }
+
+  .legal-part + .legal-part { margin-top: 112px; }
+
+  @media (min-width: 768px) {
+    .legal-part + .legal-part { margin-top: 152px; }
+  }
+
+  .legal-part__title {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 1.1;
+    font-size: 30px;
+    color: var(--text-primary);
+    margin-bottom: 40px;
+  }
+
+  @media (min-width: 768px) {
+    .legal-part__title { font-size: 38px; margin-bottom: 48px; }
+  }
+
+  @media (min-width: 1024px) {
+    .legal-part__title { font-size: 44px; }
   }
 
   .legal-section {
@@ -286,17 +416,14 @@ import Layout from '../layouts/Layout.astro';
     display: none;
   }
 
-  .legal-section strong {
-    color: var(--text-primary);
-    font-weight: 600;
-  }
-
   .legal-link {
     color: var(--woop-pink);
     text-decoration: none;
     border-bottom: 1px solid rgba(230, 43, 127, 0.32);
     transition: border-color 200ms ease, color 200ms ease;
   }
+
+  .legal-link--tel { white-space: nowrap; }
 
   .legal-link:hover {
     color: var(--woop-orange);
