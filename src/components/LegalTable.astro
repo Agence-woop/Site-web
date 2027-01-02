@@ -31,6 +31,8 @@ const { label, columns, rows } = Astro.props;
 <style>
   .legal-table {
     width: 100%;
+    /* Première colonne étroite (voir th:first-child), les autres se partagent le reste à parts égales */
+    table-layout: fixed;
     margin: 8px 0 24px;
     border: 1px solid var(--border-subtle);
     border-radius: 14px;
@@ -60,7 +62,7 @@ const { label, columns, rows } = Astro.props;
 
   .legal-table td { border-top: 1px solid var(--border-subtle); }
 
-  .legal-table th:first-child { width: 32%; }
+  .legal-table th:first-child { width: 26%; }
 
   .legal-table td:first-child { color: var(--text-primary); }
 
