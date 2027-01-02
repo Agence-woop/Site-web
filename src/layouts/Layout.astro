@@ -1,4 +1,14 @@
 ---
+// Inter, hébergée sur le site. Garder latin après latin-ext : les deux couvrent l'espace, et la
+// dernière déclarée l'emporte ; dans l'autre ordre, chaque page chargerait latin-ext pour rien.
+import '@fontsource/inter/latin-ext-400.css';
+import '@fontsource/inter/latin-ext-500.css';
+import '@fontsource/inter/latin-ext-600.css';
+import '@fontsource/inter/latin-ext-700.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
 import '../styles/global.css';
 import AuroraBackground from '../components/AuroraBackground.astro';
 import Header from '../components/Header.astro';
@@ -202,10 +212,6 @@ const ogImageUrl = ogImage ? `${SITE_CANONICAL_BASE}${stripBase(ogImage)}` : und
       <meta name="twitter:image:alt" content={OG_IMAGE_ALT} />
     </>
   )}
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   {jsonLd && jsonLd.map((obj) => (
     <script type="application/ld+json" set:html={JSON.stringify(obj)} />

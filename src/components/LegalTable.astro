@@ -1,0 +1,118 @@
+---
+/**
+ * Tableau des pages légales : vrai <table> sur ordinateur ; sous 640 px, chaque ligne devient une
+ * carte empilée, avec le nom de la colonne au-dessus de chaque valeur (attribut data-label).
+ * Les rôles ARIA gardent le tableau lisible par les lecteurs d'écran quand le CSS change display.
+ */
+interface Props {
+  /** Nom du tableau pour les lecteurs d'écran (non affiché) */
+  label: string;
+  columns: string[];
+  rows: string[][];
+}
+
+const { label, columns, rows } = Astro.props;
+---
+<table class="legal-table" role="table" aria-label={label}>
+  <thead role="rowgroup">
+    <tr role="row">
+      {columns.map((column) => <th scope="col" role="columnheader">{column}</th>)}
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    {rows.map((row) => (
+      <tr role="row">
+        {row.map((cell, i) => <td role="cell" data-label={columns[i]}>{cell}</td>)}
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  .legal-table {
+    width: 100%;
+    margin: 8px 0 24px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--bg-card);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .legal-table:last-child { margin-bottom: 0; }
+
+  .legal-table th,
+  .legal-table td {
+    padding: 14px 18px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+
+  .legal-table th {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .legal-table td { border-top: 1px solid var(--border-subtle); }
+
+  .legal-table th:first-child { width: 32%; }
+
+  .legal-table td:first-child { color: var(--text-primary); }
+
+  @media (min-width: 1024px) {
+    .legal-table { font-size: 16px; }
+  }
+
+  @media (max-width: 639.98px) {
+    .legal-table,
+    .legal-table tbody,
+    .legal-table tr,
+    .legal-table td { display: block; }
+
+    .legal-table {
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    /* En-tête masqué à l'œil seulement : chaque valeur affiche le nom de sa colonne */
+    .legal-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .legal-table tbody tr {
+      padding: 18px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      background: var(--bg-card);
+    }
+
+    .legal-table tbody tr + tr { margin-top: 12px; }
+
+    .legal-table td {
+      padding: 0;
+      border-top: 0;
+    }
+
+    .legal-table td + td { margin-top: 12px; }
+
+    .legal-table td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+  }
+</style>

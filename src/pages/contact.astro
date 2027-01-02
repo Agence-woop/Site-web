@@ -98,6 +98,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               <label for="message" class="contact-form__label">Quelques mots sur votre projet</label>
               <textarea id="message" name="message" required rows="4" class="contact-form__input contact-form__textarea"></textarea>
             </div>
+            <p class="contact-form__privacy"><span>Pour savoir comment nous protégeons vos renseignements, consultez notre <a href={`${base}/confidentialite-et-conditions/`}>politique de confidentialité</a>.</span></p>
             <button type="submit" class="contact-form__submit">Envoyer ma demande</button>
           </form>
 
@@ -361,6 +362,36 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .contact-form__textarea {
     resize: vertical;
     min-height: 100px;
+  }
+
+  .contact-form__privacy {
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: center;
+    text-wrap: balance;
+    color: #fff;
+  }
+
+  /* Fond sombre ajusté au texte, ligne par ligne : le blanc seul sur le dégradé reste sous un
+     contraste de 4,5 (3,0 côté orange) */
+  .contact-form__privacy span {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.22);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .contact-form__privacy a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .contact-form__privacy a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 
   .contact-form__submit {
