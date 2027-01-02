@@ -98,7 +98,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               <label for="message" class="contact-form__label">Quelques mots sur votre projet</label>
               <textarea id="message" name="message" required rows="4" class="contact-form__input contact-form__textarea"></textarea>
             </div>
-            <p class="contact-form__privacy">Ces renseignements servent à répondre à votre demande. Ils passent par Formspree, un service situé aux États-Unis. Pour les consulter, les corriger ou les faire effacer, voyez notre <a href={`${base}/confidentialite-et-conditions/`}>politique de confidentialité</a>.</p>
+            <p class="contact-form__privacy"><span>Pour savoir comment nous protégeons vos renseignements, consultez notre <a href={`${base}/confidentialite-et-conditions/`}>politique de confidentialité</a>.</span></p>
             <button type="submit" class="contact-form__submit">Envoyer ma demande</button>
           </form>
 
@@ -364,14 +364,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     min-height: 100px;
   }
 
-  /* Fond assombri : le blanc seul sur le dégradé reste sous un contraste de 4,5 (3,0 côté orange) */
   .contact-form__privacy {
     font-size: 13px;
-    line-height: 1.5;
+    line-height: 1.7;
+    text-align: center;
+    text-wrap: balance;
     color: #fff;
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 10px;
-    padding: 12px 14px;
+  }
+
+  /* Fond sombre ajusté au texte, ligne par ligne : le blanc seul sur le dégradé reste sous un
+     contraste de 4,5 (3,0 côté orange) */
+  .contact-form__privacy span {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.22);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .contact-form__privacy a {
