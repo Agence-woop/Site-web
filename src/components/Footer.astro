@@ -1,8 +1,9 @@
 ---
 import { liveServices } from '../data/services';
+import { ANNEE } from '../utils/annee';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-// Début de la ligne du bas : « © 2026 Agence WOOP » par défaut ; les pages du portfolio y ajoutent
+// Début de la ligne du bas : « © [année en cours] Agence WOOP » par défaut ; les pages du portfolio y ajoutent
 // la mention de droits d'auteur (texte simple).
 const { copyright } = Astro.props as { copyright?: string };
 // Rubrique « Services » : les pages Services en ligne, dans l'ordre du menu de l'en-tête
@@ -70,7 +71,7 @@ const services = liveServices();
       </div>
     </div>
     <div class="footer__bottom">
-      <span>{copyright ?? <Fragment set:html="&copy; 2026 Agence WOOP" />} &middot; <a href={`${base}/confidentialite-et-conditions/`} class="footer__bottom-link">Politique de confidentialit&eacute;</a> &middot; <a href="#" class="footer__bottom-link cky-banner-element">G&eacute;rer les t&eacute;moins</a></span>
+      <span>{copyright ?? `© ${ANNEE} Agence WOOP`} &middot; <a href={`${base}/confidentialite-et-conditions/`} class="footer__bottom-link">Politique de confidentialit&eacute;</a> &middot; <a href="#" class="footer__bottom-link cky-banner-element">G&eacute;rer les t&eacute;moins</a></span>
     </div>
   </div>
 </footer>
