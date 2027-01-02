@@ -219,11 +219,6 @@ const temoins = {
     .legal-hero { padding: 140px 0 40px; }
   }
 
-  .legal-hero .container,
-  .legal-content .container {
-    max-width: 840px;
-  }
-
   .legal-hero__eyebrow {
     display: inline-block;
     font-size: 11px;
@@ -259,6 +254,13 @@ const temoins = {
     font-family: var(--font-display);
     text-transform: uppercase;
     color: var(--text-primary);
+  }
+
+  /* Même étendue du dégradé que les titres de section */
+  .legal-hero__title .gradient-accent {
+    background: var(--woop-gradient) no-repeat left / min(100%, 760px) 100% var(--woop-pink);
+    -webkit-background-clip: text;
+    background-clip: text;
   }
 
   .legal-hero__subtitle {
@@ -343,8 +345,9 @@ const temoins = {
     display: flex;
     align-items: baseline;
     gap: 12px;
-    flex-wrap: wrap;
-    background: var(--woop-gradient);
+    /* Dégradé gardé sur 760 px, puis rose : étiré sur toute la largeur de la page, il laisserait
+       les titres courts presque tout orange */
+    background: var(--woop-gradient) no-repeat left / min(100%, 760px) 100% var(--woop-pink);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -359,6 +362,8 @@ const temoins = {
   }
 
   .legal-section__num {
+    /* Le numéro reste à côté du début du titre, même quand celui-ci passe à la ligne */
+    flex-shrink: 0;
     /* Inherits gradient text from parent — no need to redeclare */
     font-family: var(--font-display);
   }
