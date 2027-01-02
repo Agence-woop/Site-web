@@ -12,6 +12,7 @@ import Laptop from '../../components/portfolio/Laptop.astro';
 import Phone from '../../components/portfolio/Phone.astro';
 import Protect from '../../components/portfolio/Protect.astro';
 import RoundCtrl from '../../components/portfolio/RoundCtrl.astro';
+import { ANNEE } from '../../utils/annee';
 import { SECTEURS, SIZES, fontFaces, fontFamily, getProjets, img, logoCss, logoParts, logoSvg, projetHref, secteurLabel } from '../../data/portfolio';
 import { NB } from '../../utils/typo';
 
@@ -72,7 +73,7 @@ const jsonLd = [
   title="Portfolio : marques, sites web et réseaux sociaux | Agence WOOP"
   description="Identités de marque, sites web et contenus pour les réseaux sociaux conçus par WOOP pour des entreprises en santé, bien-être, esthétique et RH au Québec."
   ogImage={OG_IMAGE}
-  footerCopyright="© 2026 Agence WOOP. Visuels présentés à titre de démonstration, toute réutilisation est interdite."
+  footerCopyright={`© ${ANNEE} Agence WOOP. Visuels présentés à titre de démonstration, toute réutilisation est interdite.`}
   jsonLd={jsonLd}
 >
   <style slot="head" is:inline set:html={fontFaces(projets, { carrouselOnly: true })}></style>

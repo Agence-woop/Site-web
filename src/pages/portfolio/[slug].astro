@@ -14,6 +14,7 @@ import Phone from '../../components/portfolio/Phone.astro';
 import Protect from '../../components/portfolio/Protect.astro';
 import RoundCtrl from '../../components/portfolio/RoundCtrl.astro';
 import { SIZES, fontFaces, fontFamily, getProjets, img, imageEdgeFill, imageSize, projetHref, secteurLabel, vid, videoImageSize, type Projet } from '../../data/portfolio';
+import { ANNEE } from '../../utils/annee';
 import { NB } from '../../utils/typo';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -155,7 +156,7 @@ const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm';
   title={`${p.nom} : identité, site web et réseaux sociaux | Portfolio WOOP`}
   description={description}
   ogImage={OG_IMAGE}
-  footerCopyright={`© 2026 Agence WOOP. ${p.nom} est un projet concept. Visuels présentés à titre de démonstration, toute réutilisation est interdite.`}
+  footerCopyright={`© ${ANNEE} Agence WOOP. ${p.nom} est un projet concept. Visuels présentés à titre de démonstration, toute réutilisation est interdite.`}
   jsonLd={jsonLd}
 >
   <style slot="head" is:inline set:html={fontFaces([p])}></style>

@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Chaque 1er janvier à 5 h 15 UTC (0 h 15 à Montréal) : met à jour l'année du copyright
+  schedule:
+    - cron: '15 5 1 1 *'
 
 permissions:
   contents: read
